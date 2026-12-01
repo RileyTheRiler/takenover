@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Back of the House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=IBM+Plex+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* One visual world: a surveyor's drafting sheet. Plan on the left in Bruno's hand, the day on the right. */
+  --paper: #e6ebe6;
+  --sheet: #f1f4f0;
+  --ink: #1c262a;
+  --graphite: #56626a;
+  --rule: #b4bfba;
+  --scrape: #a3342b;
+  --wool: #7d5a1c;
+  --font-hand: "Architects Daughter", "Segoe Print", "Comic Sans MS", cursive;
+  --font-body: "Literata", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; }
+.app { height: 100%; display: flex; flex-direction: column; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between; padding: 14px 0 10px; border-bottom: 1.5px solid var(--ink); }
+h1 { font-family: var(--font-hand); font-weight: 400; font-size: 1.6rem; line-height: 1.1; margin: 0; letter-spacing: 0.04em; text-transform: uppercase; }
+.tb-sub { margin: 2px 0 0; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--graphite); }
+.tb-day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; }
+#dayTitle { font-weight: 500; }
+#timeLabel { color: var(--graphite); }
+#pips { display: flex; gap: 4px; }
+.pip { width: 11px; height: 11px; border: 1.5px solid var(--ink); }
+.pip.used { background: var(--ink); }
+.pip.now { background: var(--wool); border-color: var(--wool); }
+
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(290px, 380px) minmax(0, 1fr); gap: 28px; padding: 16px 0 18px; }
+.planpane { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+#plan { width: 100%; height: auto; display: block; }
+.floor { fill: var(--sheet); }
+.wall { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.gap { stroke: var(--sheet); stroke-width: 4.5; stroke-linecap: butt; }
+.rlabel { font-family: var(--font-hand); font-size: 11.5px; letter-spacing: 0.06em; fill: var(--ink); }
+.tiny { font-family: var(--font-hand); font-size: 9px; fill: var(--graphite); }
+.street { font-family: var(--font-hand); font-size: 10px; fill: var(--graphite); }
+.smudge { fill: var(--graphite); opacity: 0.3; }
+.stage2 .smudge { opacity: 0.5; }
+.stage2 .wall { stroke-dasharray: 9 2 3 2; animation: tremble 1.4s steps(2, end) infinite; }
+@keyframes tremble { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 6; } }
+.taken .floor { fill: var(--paper); }
+.taken .wall { stroke: var(--scrape); stroke-dasharray: 2 5; stroke-width: 1.6; }
+.taken .rlabel { fill: var(--scrape); opacity: 0.75; }
+.scrapeline { stroke: var(--scrape); stroke-width: 1; opacity: 0.55; }
+.strike { stroke: var(--scrape); stroke-width: 1.4; }
+.here .floor { fill: #e9dfc4; }
+.mark { stroke-width: 1.6; }
+.mark.alma { fill: var(--wool); stroke: var(--wool); }
+.mark.bruno { fill: var(--sheet); stroke: var(--ink); }
+.marktext { font-family: var(--font-mono); font-size: 12px; font-weight: 500; fill: var(--ink); }
+.almatext { fill: #fff; }
+.movable { cursor: pointer; }
+.movable:hover .floor, .movable:focus-visible .floor { fill: #e3e9e0; }
+.movable .wall { stroke: var(--ink); }
+.movable:focus-visible { outline: none; }
+.movable:focus-visible .wall { stroke: var(--wool); stroke-width: 3.5; }
+.oakbar { stroke: var(--ink); stroke-width: 6; }
+.keep { fill: var(--wool); }
+.kd { color: var(--wool); }
+.hands { margin: 0; font-size: 0.85rem; color: var(--ink); }
+#copybox { border: 1px solid var(--ink); padding: 10px; background: var(--sheet); display: flex; flex-direction: column; gap: 8px; }
+#copybox[hidden] { display: none; }
+#copybox label { font-family: var(--font-mono); font-size: 0.72rem; color: var(--graphite); }
+#copytext { width: 100%; height: 9rem; font-family: var(--font-mono); font-size: 0.72rem; }
+.boltmark { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.swing { fill: none; stroke: var(--graphite); stroke-width: 1; stroke-dasharray: 2 2; }
+
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8rem; color: var(--graphite); }
+.legend b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool { font: inherit; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 6px 10px; background: transparent; color: var(--ink); border: 1px solid var(--rule); cursor: pointer; }
+.tool:hover { border-color: var(--ink); }
+#workings { font-family: var(--font-mono); font-size: 0.74rem; line-height: 1.4; border: 1px dashed var(--graphite); padding: 10px; }
+#workings table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+#workings caption { text-align: left; color: var(--graphite); padding-bottom: 4px; }
+#workings th { text-align: left; font-weight: 400; }
+#workings td, #workings th { padding: 1px 6px 1px 0; }
+.wk { margin: 0; overflow-wrap: anywhere; color: var(--graphite); }
+
+.story { min-height: 0; display: flex; flex-direction: column; gap: 12px; max-width: 43rem; }
+#log { flex: 1; min-height: 9rem; overflow-y: auto; background: var(--sheet); border: 1px solid var(--rule); padding: 18px 22px 26px; position: relative; }
+#log > * { opacity: 0.55; transition: opacity 0.3s; }
+#log > .fresh { opacity: 1; }
+#log p { margin: 0 0 0.7em; }
+.e-room { font-family: var(--font-hand); font-weight: 400; font-size: 1.02rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 1.1em 0 0.3em; text-wrap: balance; }
+.e-time { display: flex; align-items: center; gap: 12px; margin: 1.4em 0 0.9em; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--graphite); }
+.e-time::before, .e-time::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.e-b { border-left: 2px solid var(--graphite); padding-left: 12px; }
+.e-snd { border-left: 2px solid var(--scrape); padding-left: 12px; font-style: italic; }
+.e-take { border-left: 2px solid var(--scrape); padding-left: 12px; }
+.e-echo { color: var(--wool); font-style: italic; }
+.e-dream { font-style: italic; padding-left: 1.6em; color: #35424a; }
+.e-shut, .e-sys { font-family: var(--font-mono); font-size: 0.76rem; color: var(--graphite); }
+.e-thought { font-style: italic; color: var(--wool); border-left: 2px solid var(--wool); padding-left: 12px; }
+.e-mem { padding-left: 14px; margin-left: 0; border-left: 2px dotted var(--wool); }
+.e-items { font-family: var(--font-mono); font-size: 0.74rem; color: var(--graphite); }
+.e-dreamq { font-style: italic; font-weight: 600; padding-left: 1.6em; }
+.e-ledger { font-family: var(--font-mono); font-size: 0.86rem; border: 1px solid var(--ink); padding: 8px 12px; background: var(--paper); }
+
+#controls { flex: none; max-height: 46%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.story.ended #controls { max-height: 72%; }
+.story.ended #log { min-height: 5rem; }
+.grp h3 { margin: 0 0 5px; font-family: var(--font-mono); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--graphite); }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.act { font: inherit; font-size: 0.93rem; line-height: 1.3; text-align: left; padding: 7px 12px; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink); cursor: pointer; }
+.act:hover:not(:disabled) { background: #fff; }
+.act:disabled { color: var(--graphite); border-color: var(--rule); border-style: dashed; cursor: default; background: transparent; }
+.act.thought { border-color: var(--wool); color: var(--wool); background: transparent; }
+.act.thought:hover:not(:disabled) { background: var(--sheet); }
+.act.carry { font-size: 0.85rem; border-style: dashed; }
+.act.dream { font-style: italic; }
+.act.go { font-family: var(--font-hand); font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.act.say { border-left: 4px solid var(--graphite); }
+.act.primary { background: var(--ink); color: var(--sheet); }
+.act.primary:hover:not(:disabled) { background: #33424a; }
+button:focus-visible { outline: 3px solid var(--wool); outline-offset: 2px; }
+
+.ending { background: var(--sheet); border: 1.5px solid var(--ink); padding: 18px 22px; }
+.ending h2 { font-family: var(--font-hand); font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.25rem; margin: 0 0 0.5em; }
+.ending h3 { font-family: var(--font-mono); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--graphite); margin: 1.2em 0 0.4em; }
+.ending p { margin: 0 0 0.7em; }
+.ending ul { margin: 0 0 1em; padding-left: 1.1em; font-size: 0.9rem; }
+
+body.dreaming {
+  --paper: #10171b; --sheet: #172127; --ink: #dce4df; --graphite: #8e9c97; --rule: #2f3d44;
+  --scrape: #d5675b; --wool: #d1a04f;
+}
+body { transition: background-color 0.6s, color 0.6s; }
+body.dreaming .here .floor { fill: #2c3236; }
+body.dreaming .movable:hover .floor { fill: #1f2b31; }
+body.dreaming .e-take { color: #e79a90; }
+body.dreaming .e-dream { color: #b7c4bf; }
+body.dreaming .act:hover:not(:disabled) { background: #22303a; }
+body.dreaming .act.primary { color: var(--paper); }
+.e-take { color: #6f211b; }
+@media (max-width: 800px) {
+  html, body { height: auto; }
+  .app { height: auto; padding: 0 16px; }
+  main { display: flex; flex-direction: column; gap: 14px; }
+  .planpane { overflow: visible; }
+  #plan { max-width: 330px; margin: 0 auto; }
+  #log { max-height: 52vh; flex: none; }
+  #controls { max-height: none; overflow: visible; }
+  .story { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage2 .wall { animation: none; }
+  body { transition: none; }
+  #log > * { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="titleblock">
+    <div>
+      <h1>The Back of the House</h1>
+      <p class="tb-sub">Quiroga house, plan at 1:50, drawn B.Q. &middot; prototype v0.3</p>
+    </div>
+    <div class="tb-day">
+      <span id="dayTitle"></span>
+      <span id="pips" aria-hidden="true"></span>
+      <span id="timeLabel"></span>
+    </div>
+  </header>
+  <main>
+    <aside class="planpane" aria-label="Bruno's plan of the house">
+      <svg id="plan" viewBox="0 0 340 460" role="group" aria-label="Floor plan. Select a neighbouring room to walk there."></svg>
+      <ul class="legend">
+        <li><b>A</b> you</li>
+        <li><b>B</b> Bruno</li>
+        <li>Grey smudge: his pencil shakes there</li>
+        <li>Red hatching: scraped off the plan</li>
+        <li><span class="kd" aria-hidden="true">&#9670;</span> A keepsake lies there</li>
+      </ul>
+      <p class="hands" id="hands" aria-live="polite"></p>
+      <div class="tools">
+        <button type="button" class="tool" id="toggleWork" aria-controls="workings" aria-expanded="false">Show the workings</button>
+        <button type="button" class="tool" id="copy">Copy the transcript</button>
+        <button type="button" class="tool" id="restart">Start again</button>
+      </div>
+      <div id="copybox" hidden>
+        <label for="copytext">Your browser blocked the copy. Select all of this text and copy it yourself.</label>
+        <textarea id="copytext" readonly></textarea>
+        <button type="button" class="tool" id="copyclose">Close</button>
+      </div>
+      <div id="workings" hidden></div>
+    </aside>
+    <section class="story" aria-label="The day">
+      <div id="log" aria-live="polite" tabindex="0"></div>
+      <div id="controls"></div>
+    </section>
+  </main>
+</div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*UI*/
+</script>
+</body>
+</html>

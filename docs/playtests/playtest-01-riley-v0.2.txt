@@ -1,0 +1,211 @@
+THE BACK OF THE HOUSE, v0.2 playtest transcript
+State: Day three. The key, ended (Taken). Bruno denial 8, need 5, resentment 0, grief 4.
+
+
+--- Day one. The sound ---
+You are Alma Quiroga. You are forty-one. You live with your brother Bruno in the house your great-grandfather built, and the two of you keep it, room by room, the way other people keep a faith.
+Mornings you clean. Lunch is at noon. In the afternoons you knit and he draws. It is a good life, and you have arranged it so that nothing in it needs to be said.
+[sys] Walking between rooms costs nothing. Everything else you do uses one of the day's eight hours.
+[sys] Thoughts surface as you enter rooms. Letting one stay takes an hour. Pushing it down is free, and it will come back.
+
+## Kitchen
+The kitchen. Two cups drying on the rack, the kettle still warm. The clock over the stove says what it always says at this hour. Bruno has already gone to the back of the house with the duster.
+[items] You could carry the blue bowl.
+[thought] This is the only room where the two of you laugh.
+[sys] You push the thought down. It goes, the way a cork goes.
+
+## Corridor
+The corridor. Nine steps from the vestibule to the oak door. You have counted them since you were six. The oak door is closed.
+[thought] Nine steps. Your feet already know the count.
+[sys] You put it away. There is a place in you for things put away, and it is roomier than it should be.
+
+## Dining room
+The dining room. The long table, laid for four as it has been laid every day of your life. Father's chair at the head, Mother's at the foot, and the two of you along the sides.
+[items] You could carry the four napkin rings.
+[b] Bruno is going round the long table with a cloth, laying four places as he goes.
+[thought] Four places. The thought sits down at the table with you.
+[sys] You fold the thought small and put it somewhere.
+You lay the table for four. Forks left, knives right, the napkins in their rings with the initials. You set a place for your father and a place for your mother, and you do it well.
+[b] Bruno nods at the table as at a column that adds up.
+[b] Bruno goes out, toward the library.
+
+## Mother's room
+Mother's room. The pillow holds a hollow. You smoothed it this month, and last month, and it comes back.
+[items] You could carry Mother's hairbrush.
+[thought] The chair by the bed pulls at you. Nine years in that chair.
+[sys] You let the thought pass you in the doorway without looking at it.
+You sit on the bed. You have never sat on it, only beside it.
+"I was glad," you say, to the room. "When it stopped. Before I was anything else, I was glad. I was so tired, Mother, and I was glad."
+Nothing answers. The room does not forgive you, and it turns out you can live in a room that does not. The hollow in the pillow is only a hollow.
+
+--- Midday ---
+You let the hour go by. It goes.
+You strip the bed and make it again with clean sheets, corners square, the top sheet turned down a hand's width. Nobody has slept in it for nine years. You tuck it in as if someone were about to.
+
+--- Afternoon ---
+[snd] Then, for the first time, the sound. From the dining room: cutlery being laid, piece by piece, for more places than the table has.
+You pull the door to until the latch catches, and you walk away at an ordinary pace. An ordinary pace takes some doing.
+
+## Dining room
+The dining room. There are more chairs than there were. All of them face the head of the table.
+[items] You could carry the four napkin rings.
+
+## Corridor
+The corridor. Nine steps from the vestibule to the oak door. You have counted them since you were six. The oak door is closed.
+You shoot the bolt on the oak door. It goes home with a sound like a full stop. Whatever is back there is back there now, and you are here.
+
+--- Evening ---
+You stand a while with your hands empty. The hour passes anyway.
+You put your palm flat on the oak door and stand there. Through the wood: cutlery being laid, piece by piece, for more places than the table has. You stay until your hand stops shaking. It takes a while.
+
+--- Night ---
+You go to bed without the hour in the front room. Through the wall you can hear Bruno not sleeping.
+[dream] You dream you are carrying a tray down a corridor that tilts toward you. The cloth on the tray rises and falls.
+[dream] You dream of the table laid for forty. Every guest is your father, and all of them are waiting for someone to begin.
+[dreamq] In the dream the door to the dining room stands ajar. Something behind it is waiting to be looked at. If you follow it in, you will sleep late.
+[dream] You sit down at the long table. Every place is laid with a napkin ring, every ring is engraved with your initials, the soup is going cold, and Father is timing you.
+[dream] Bruno is in the dream too. He does not seem surprised to see you. "The telephone," he says. "If it rings, do not let me answer it."
+[dream] Through the wall Bruno says, quite clearly, "It is only the pipes," and then, "Enter that under repairs."
+[take] In the night the sound moves into the library. By morning the door will not open, and neither of you tries it twice. The ledgers are in there. Forty years of the house, in Father's hand and then in Bruno's.
+[take] It takes the ledger from seventeen years ago and the atlas with the sea monsters with it.
+[take] Whatever that ledger recorded, it has stopped recording it for you.
+
+--- Day two. The door ---
+You wake late. Bruno has done the morning cleaning without you and says nothing about it, which is how you know he minded.
+At breakfast Bruno has already scraped last night off the plan with a blade. The shavings lie in the saucer of his cup.
+
+## Kitchen
+The kitchen. Two cups drying on the rack, the kettle still warm. The clock over the stove says what it always says at this hour.
+[items] You could carry the blue bowl.
+[thought] It comes back. This is the only room where the two of you laugh.
+[sys] Down it goes. You have had a great deal of practice.
+You make tea for two and carry his to wherever he is. He takes the cup without looking up, which in this house is thanks.
+
+--- Midday ---
+[snd] The sound again. From Mother's room: the sound of a chair being drawn up to a bed, and a voice kept low for someone sleeping.
+[b] Bruno comes in. He is cooking lunch: rice, an egg each, the tin of peppers he opens on odd days.
+[b] "You bolted it. Good," Bruno says. "That is sensible. That is exactly what I would have done."
+[b] "Pipes," Bruno says. "An old house talks. Father had them lagged, and it did no good." He straightens the cloth on the table.
+[b] Bruno sits at the kitchen table with two plates served. It is noon exactly.
+[b] "I kept your plate until one," Bruno says. "Then I did not."
+You say Mother's name aloud, Dolores, the whole of it. Bruno says she hated it. "She said it sounded like an invoice." You both laugh, and something in the house eases by a hair.
+
+--- Afternoon ---
+[b] Bruno goes out, toward the front room.
+
+## Front room
+The front room. Your chair by the window, your basket beside it, Bruno's drafting table under the good lamp. Twenty years of afternoons have worn two paths in the rug.
+[items] You could carry the photograph from the beach.
+[b] Bruno has ruled a sheet of paper like a ledger page. He is entering the day from memory.
+[b] "I kept your plate until one," Bruno says. "Then I did not."
+[thought] Twenty years of afternoons in that chair.
+[sys] You push the thought down. It goes, the way a cork goes.
+The hour passes.
+[b] Bruno is at the drafting table, drawing the house.
+[b] "You changed her sheets," Bruno says. "It is not the first of the month."
+The hour passes.
+
+--- Evening ---
+[b] Bruno goes out, toward the kitchen.
+The hour passes.
+[b] Bruno comes in. He sits under the good lamp with a pencil he is not using.
+[b] "You stood at that door a long time," Bruno says.
+The hour passes.
+
+--- Night ---
+You sit together until the lamp needs trimming. Nothing is said, and it is the old, good kind of nothing. Then bed.
+[dream] You dream you finish a sleeve, and then another, and another: a garment with a hundred arms and no opening for a head.
+[dream] You dream that you and Bruno talk about the weather for nine years.
+[dreamq] In the dream the door to the kitchen stands ajar. Something behind it is waiting to be looked at. If you follow it in, you will sleep late.
+[dream] You sit at the kitchen table and wait for the kettle. Bruno is there, nine years old, eating bread and milk from the blue bowl. He looks up and says the thing he never says, and the kettle screams over it.
+[dream] Bruno is in the dream too. He does not seem surprised to see you. He is standing outside a door with a tray, and he cannot lift his hand to knock. "Every day," he says. "Every single day."
+[dream] Through the wall Bruno says, "Tell her I did come to the door. Tell her I stood there."
+[take] The night passes. Nothing more goes.
+
+--- Day three. The key ---
+You wake late. Bruno has done the morning cleaning without you and says nothing about it, which is how you know he minded.
+At breakfast Bruno looks rested and distrusts it. "Nothing in the night," he says. "I must have dreamed the rest."
+[b] "I had a dream you were in," Bruno says over his cup. "You were in the house. Well. Where else would you be." He looks at you as though you might know the rest of it.
+
+## Kitchen
+The kitchen. Two cups drying on the rack, the kettle still warm. The clock over the stove says what it always says at this hour.
+[items] You could carry the blue bowl.
+[snd] The sound, on your side of the house now. From the dining room: cutlery being laid, piece by piece, for more places than the table has.
+[thought] It comes back. This is the only room where the two of you laugh.
+[sys] You put it away. There is a place in you for things put away, and it is roomier than it should be.
+
+## Front room
+The front room. The lamp has shifted closer to your chair. Bruno's pencils lie in a row by length, and one is missing from the row.
+[echo] The front room door has a bolt on it now, on the inside, brass, the twin of the one on the oak door.
+[items] You could carry the photograph from the beach.
+[thought] It comes back. Twenty years of afternoons in that chair.
+[sys] You fold the thought small and put it somewhere.
+
+## Vestibule
+The vestibule. A third coat hangs on the hooks, a woman's, in a cut from fourteen years ago. When you look straight at it, it is your own.
+[thought] The key is on the inside.
+[sys] You let the thought pass you in the doorway without looking at it.
+
+## Front room
+The front room. The lamp has shifted closer to your chair. Bruno's pencils lie in a row by length, and one is missing from the row.
+[echo] The front room door has a bolt on it now, on the inside, brass, the twin of the one on the oak door.
+[items] You could carry the photograph from the beach.
+The hour passes.
+
+--- Midday ---
+The hour passes.
+The hour passes.
+
+--- Afternoon ---
+[b] Bruno comes in. He has ruled a sheet of paper like a ledger page. He is entering the day from memory.
+[b] "I kept your plate until one," Bruno says. "Then I did not."
+You say the wind has gone round. Bruno says it will go round again. The subject serves, as it always has.
+[b] Bruno is at the drafting table, drawing the house.
+[b] Bruno draws a wall where a door was. He rules it twice.
+You ask whether the rents have come. "On the first," Bruno says. "They come on the first." You both knew.
+
+--- Evening ---
+[b] Bruno goes out, toward the kitchen.
+The hour passes.
+[b] Bruno comes in. He sits under the good lamp with a pencil he is not using.
+[b] "Leave the door," Bruno says, when you glance toward the corridor. "It is shut. I checked. I checked twice."
+You say the peppers were good. "They are the same peppers," Bruno says, pleased.
+
+--- Night ---
+You sit together until the lamp needs trimming. Nothing is said, and it is the old, good kind of nothing. Then bed.
+[dream] You dream that the front door is a painting of a door.
+[dream] You are back in the dream of the front room. It has been waiting where you left it.
+[dreamq] In the dream the door to the front room stands ajar. Something behind it is waiting to be looked at. If you follow it in, you will sleep late.
+[dream] You wake with your heart going. You lie still and listen to the house until the dark turns into morning.
+[dream] Through the wall Bruno turns over, and is quiet, and you lie listening to him be quiet.
+[take] In the night the sound moves into Mother's room. By morning the door will not open, and neither of you tries it twice. Mother's sheets are in there, and the chair you sat in.
+[take] It does not stop there. It takes the dining room. The long table is in there, with everything that was laid on it.
+[take] Gone with it: the four napkin rings.
+[take] And it takes the front room. Your chair is in there, and your wool, and the good lamp.
+[take] Gone with it: the photograph from the beach.
+[take] Then your bedroom. Your bed is in there, and your wardrobe, and what the wardrobe holds.
+[take] Gone with it: Mother's hairbrush and your old knitting basket.
+[take] The old basket is gone, with what is in its lining. That subject is closed now. You did not close it.
+[take] And it takes Bruno's bedroom. Bruno's plans are in there. Every house he ever drew.
+[take] Gone with it: Bruno's surveying compass.
+[take] Then the kitchen. The kettle is in there, and the peppers, and the table where you ate at noon.
+[take] Gone with it: the blue bowl.
+[take] And it takes the corridor. The corridor on your side of the oak door is gone. Nine steps, or however many it had become.
+
+--- The end ---
+
+=== Taken ===
+On the third night the sound comes through to where you are, and there is no door left to shut on it. You are both in the vestibule before either of you decides to be. Bruno has his watch. You have nothing. Your knitting is on the other side.
+You do not look back down the hall. Bruno takes your arm, or you take his. Outside it is eleven at night, and the street is exactly as it was.
+You lock the front door, because it is your house and that is what one does. Then you let the key fall through the grating of the drain, so that nobody wanders in at this hour and finds the house the way it is.
+You said some of it, at least, before the end. It was true, and it was late.
+- Rooms lost, in order: Library, Mother's room, Dining room, Front room, Your bedroom, Bruno's bedroom, Kitchen, Corridor.
+- Rooms where you did the hard thing: Mother's room, Corridor.
+- Clara's letter stayed in the basket lining, and the house took it.
+- The ledger went with the library before you opened it.
+- You said aloud that you were glad when it ended.
+- You closed a door on the sound.
+- You bolted the oak door yourself.
+- Thoughts you let stay: 0. Thoughts you pushed down: 9. Dreams you followed in: 2.
+- Lost with the rooms: Mother's hairbrush, the ledger from seventeen years ago, the atlas with the sea monsters, the four napkin rings, the blue bowl, your old knitting basket, Bruno's surveying compass and the photograph from the beach.
+- Bruno at the end: denial 8, need 5, resentment 0, grief 4 (each out of 10).
