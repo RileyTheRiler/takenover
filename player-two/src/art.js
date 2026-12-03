@@ -205,10 +205,106 @@ SC.morning = function (v) {
   r(84, 50, 30, 2, '#2a2430');
 };
 
+
+/* ---------- Saturday ---------- */
+
+function wrenDay(x, y) { wren(x, y); }
+
+SC.computer = function (v) {
+  walls('#3c3542'); var o = v.objs || {}, held = v.held || {};
+  r(40, 30, 70, 4, HS.wood); r(44, 34, 3, 18, HS.woodD); r(104, 34, 3, 18, HS.woodD);
+  r(56, 10, 34, 20, '#cfc9c0'); r(59, 13, 28, 14, (v.easy || {}).computer ? '#4f7f9a' : '#2a2e36');
+  if ((v.easy || {}).computer) { r(62, 16, 8, 6, '#e8d9a0'); r(72, 18, 10, 4, '#9fc79a'); }
+  r(68, 30, 10, 3, '#bdb7ae'); r(50, 52, 10, 14, '#bdb7ae');
+  note(80, 12, 8);
+  r(140, 14, 14, 38, '#1c1a20'); r(142, 18, 10, 6, '#a8423a');
+  if (held.computer) { r(128, 34, 10, 14, '#c8743c'); r(132, 22, 2, 14, HS.woodD); r(120, 40, 18, 2, '#e0a95a'); }
+  if (o.disc === 'room') r(84, 27, 8, 3, '#7aa0c8');
+  if (o.picks === 'room') r(96, 27, 5, 3, '#b9b4bf');
+  if (v.wrenRoom === 'computer') wrenDay(160, 56);
+};
+
+SC.brother = function (v) {
+  walls('#3a3f4a'); var o = v.objs || {}, easy = v.easy || {};
+  r(16, 16, 60, 2, HS.wood);
+  if (!easy.brother) for (var i = 0; i < 6; i++) { r(20 + i * 9, 8, 5, 8, '#d6b04a'); r(19 + i * 9, 15, 7, 1, '#e8e2d0'); }
+  r(96, 34, 70, 14, '#5b6a8a'); r(96, 30, 70, 5, '#e8e2d0'); r(100, 48, 4, 6, HS.woodD); r(160, 48, 4, 6, HS.woodD);
+  r(108, 52, 10, 3, '#55505c'); r(138, 52, 10, 3, '#55505c');
+  if (o.controller === 'room') { r(60, 58, 12, 5, '#3d3a44'); r(62, 59, 2, 2, '#8e8a96'); r(68, 59, 2, 2, '#8e8a96'); }
+  r(176, 6, 14, 46, HS.woodD);
+  if (o.jersey === 'room') { r(178, 12, 10, 14, '#a8423a'); r(181, 15, 4, 6, '#e8e2d0'); }
+  note(150, 8, 10);
+  if (v.wrenRoom === 'brother') wrenDay(30, 58);
+};
+
+SC.sister = function (v) {
+  walls('#4a3f52'); var o = v.objs || {};
+  for (var x = 3; x < W; x += 7) r(x, 0, 1, 52, '#544760');
+  r(12, 10, 26, 40, '#e9e3da'); for (var i = 0; i < 4; i++) r(14, 14 + i * 9, 22, 1, '#cfc5b8');
+  if (o.books === 'room') for (i = 0; i < 9; i++) r(15 + (i % 7) * 3, 15 + Math.floor(i / 7) * 9, 2, 7, ['#c87a8a', '#7a9ac8', '#c8b05a', '#8ac89a'][i % 4]);
+  r(56, 32, 44, 4, '#e9e3da'); r(58, 36, 3, 16, '#d6cfc3'); r(95, 36, 3, 16, '#d6cfc3');
+  if (o.pony === 'room') r(66, 29, 7, 3, '#d88ab0');
+  r(80, 26, 4, 6, '#9fc7d8');
+  r(120, 8, 30, 30, '#d6cfc3'); r(123, 11, 24, 24, '#a9b8c8');
+  for (i = 0; i < 4; i++) r(124 + i * 6, 11, 4, 5, '#e9e3da');
+  r(118, 38, 34, 4, '#e9e3da');
+  r(164, 6, 24, 46, '#e9e3da'); r(165, 7, 3, 44, '#2a2430');
+  note(168, 10, 10);
+  if (v.wrenRoom === 'sister') { wrenDay(100, 60); r(108, 54, 16, 8, HS.box); r(110, 56, 12, 1, HS.paper); }
+};
+
+SC.mother = function (v) {
+  walls('#3d3238'); var o = v.objs || {}, held = v.held || {};
+  for (var i = 0; i < 10; i++) r(i * 19, 40 - (i % 3) * 6, 17, 14 + (i % 3) * 6, i % 2 ? '#6b5a62' : '#5a4a52');
+  r(70, 34, 70, 14, '#a59aa8'); r(70, 30, 70, 5, '#d9d0d8'); r(72, 34, 30, 6, '#c9bcc8');
+  r(146, 30, 14, 14, HS.woodD);
+  if (o.clock === 'room') { r(148, 26, 10, 5, '#2a2430'); r(149, 27, 8, 3, '#d0453a'); }
+  if (o.book === 'room') r(150, 31, 8, 2, '#e8c0b0');
+  r(14, 12, 30, 22, '#2e2a2c'); r(17, 15, 22, 15, '#3c4044'); r(14, 34, 30, 6, '#55505c');
+  if (o.tapes === 'room') for (i = 0; i < 5; i++) r(46 + i * 4, 30, 3, 10, '#1c1a20');
+  r(60, 22, 5, 5, held.mother ? '#5a4a52' : '#0f0d12');
+  r(168, 6, 22, 46, '#2a2430'); r(172, 12, 14, 18, '#a9b8c8');
+  if (v.wrenNear) { r(176, 16, 6, 4, HS.hair); r(177, 20, 4, 6, HS.shirt); }
+  note(96, 8, 12);
+};
+
+SC.kitchenDay = function (v) { SC.kitchen(v); wrenDay(40, 52); r(60, 34, 5, 4, '#eeeae0'); };
+SC.laundryDay = function (v) { SC.laundry(v); wrenDay(90, 58); r(52, 22, 10, 4, '#3d3a44'); };
+
+SC.denEvening = function (v) {
+  SC.den(v); r(0, 0, W, H, 'rgba(10,10,30,0.35)');
+  wren(120, 50); r(124, 34, 6, 4, '#b9b4bf'); r(125, 35, 4, 2, LH.moss);
+};
+
+SC.step = function () {
+  r(0, 0, W, 40, '#2b2f4a'); for (var i = 0; i < 20; i++) px((i * 37) % W, (i * 13) % 30, '#8c90b0');
+  r(0, 40, W, 32, '#2f3d2f'); r(120, 52, 30, 6, '#1d2a35');
+  for (var x = 10; x < 80; x += 10) r(x, 30, 1, 20, '#55505c'); r(10, 30, 70, 1, '#55505c');
+  r(150, 10, 40, 42, HS.wall); r(160, 18, 16, 30, HS.woodD); r(150, 50, 40, 4, HS.metalD);
+  wren(160, 54); r(164, 40, 6, 4, '#b9b4bf'); r(165, 41, 4, 2, LH.moss);
+};
+
+SC.lighthouse = function (v) {
+  var P = LH, k = (v.sat && v.sat.keeper) || {}, done = v.phase === 'keeperDone';
+  r(0, 0, W, H, P.deep); stars(P, 22);
+  r(0, 46, W, 26, '#0b1c22'); for (var i = 0; i < 10; i++) r((i * 37) % W, 52 + (i % 3) * 6, 12, 1, P.mid);
+  r(0, 40, 120, 8, P.dark);
+  r(140, 8, 12, 40, P.pale); r(140, 16, 12, 3, P.mid); r(140, 28, 12, 3, P.mid); r(138, 4, 16, 5, P.mid);
+  r(142, 5, 8, 3, k.knock >= 2 && !done ? P.dark : P.lamp);
+  r(152, 20, 6, 1, P.moss); r(156, 21, 2, 3, '#cfc5a8');
+  r(112, 28, 28, 18, P.mid); r(110, 26, 32, 3, P.dark); r(122, 34, 7, 12, done ? P.lamp : P.ink);
+  for (i = 0; i < 4; i++) r(102 + i * 4, 44 - i * 2, 6, 2, P.moss);
+  if (k.lantern) r(118, 36, 2, 3, P.lamp);
+  if (!k.turtle) { r(40, 40, 8, 4, '#6f8f5a'); girl(50, 46, P, false, false); r(10, 38, 14, 8, P.dark); r(26, 38, 12, 8, P.dark); }
+  else r(100, 50, 6, 3, '#6f8f5a');
+  girl(k.lantern ? 96 : 70, 46, P, !k.lantern, true);
+};
+
 function draw(canvas, v) {
   g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, W, H);
   (SC[v.scene] || SC.black)(v);
+  if (v.phase === 'house' && v.day === 'saturday' && v.wrenRoom === v.loc && ['sister', 'computer', 'brother', 'storage', 'mother'].indexOf(v.scene) < 0) wren(170, 62);
 }
 
 window.P2Art = { draw: draw, W: W, H: H };

@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var Game = window.P2.Game;
-var KEY = 'player-two-friday-v1';
+var KEY = 'player-two-friday-v1'; // the same save carries on into Saturday
 var DEBUG = /debug/.test(location.search);
 var $ = function (id) { return document.getElementById(id); };
 var G, lastOut = [];
@@ -57,7 +57,7 @@ function render(focus) {
   if (v.hours !== null || v.cards.length || v.boxes.used) {
     st.hidden = false;
     if (v.hours !== null) {
-      var h = document.createElement('span'); h.textContent = 'EVENING';
+      var h = document.createElement('span'); h.textContent = v.day === 'saturday' ? 'DAYLIGHT' : 'EVENING';
       var pips = document.createElement('span'); pips.className = 'pips';
       pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', v.hours + ' of ' + v.hoursMax + ' hours left');
       for (var i = 0; i < v.hoursMax; i++) { var p = document.createElement('span'); p.className = 'pip' + (i < v.hours ? ' on' : ''); pips.appendChild(p); }
@@ -65,6 +65,7 @@ function render(focus) {
     }
     var b = document.createElement('span'); b.textContent = 'BOXES ' + v.boxes.used + ' / ' + v.boxes.max; st.appendChild(b);
     if (v.cards.length) { var c = document.createElement('span'); c.textContent = 'CARDS ' + v.cards.length; st.appendChild(c); }
+    if (v.phase === 'house' && v.wrenRoom) { var wr = document.createElement('span'); wr.textContent = v.wrenRoom === v.loc ? 'WREN · WITH YOU' : 'WREN · IN HER ROOM'; st.appendChild(wr); }
   } else st.hidden = true;
 
   var n = $('note');
@@ -103,7 +104,7 @@ function render(focus) {
     var endw = document.createElement('div'); endw.className = 'group';
     var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Look at the case board';
     b1.onclick = function () { var d = $('board'); d.open = true; d.querySelector('summary').focus(); };
-    var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'CONTINUE? · Play Friday again';
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'CONTINUE? · Play the weekend again';
     b2.onclick = startOver;
     endw.appendChild(b1); endw.appendChild(b2); box.appendChild(endw);
   }

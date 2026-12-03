@@ -33,6 +33,7 @@ var ROOMS = {
     easy: { label: 'Test the planks', press: 1, distance: 1,
       text: 'You put your shoulder to the planks and push. They hold. They have held for twenty years, and they hold for you.' },
     hard: { label: 'Lift one plank an inch',
+      dayText: 'You fetch the screwdriver from the kitchen drawer and lever the bottom plank an inch from the frame. Daylight comes through the gap, white and salty. You can see a slice of the street and a neighbor\'s mailbox. A sheet of paper is taped to the inside of the door, past the broken glass, and from here you can read YOU\'D BE and no more.',
       text: 'You fetch the screwdriver from the kitchen drawer and lever the bottom plank an inch from the frame. Night air comes through the gap, wet and salty. You can see a slice of the street and a neighbor\'s porch light. A sheet of paper is taped to the inside of the door, past the broken glass, and from here you can read YOU\'D BE and no more.' },
     objects: ['floss', 'candles'],
     stairs: true

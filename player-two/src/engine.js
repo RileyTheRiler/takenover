@@ -1,4 +1,4 @@
-/* Player Two: Friday night slice. Engine.
+/* Player Two: the weekend so far, Friday night through Sunday's second lock. Engine.
    No DOM. Deterministic: the same command list always produces the same transcript.
    Content lives in ./data/*. This file holds rules only. */
 'use strict';
@@ -8,8 +8,18 @@ var HOUSE = require('./data/house.js');
 var HOL = require('./data/hollow.js');
 var ST = require('./data/story.js');
 var WREN = require('./data/wren.js');
+var SAT = {
+  rooms: require('./data/saturday/rooms.js'), scenes: require('./data/saturday/scenes.js'),
+  hollow: require('./data/saturday/hollow.js'), wren: require('./data/saturday/wren.js')
+};
+function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
 
-var R = HOUSE.ROOMS, O = HOUSE.OBJECTS, T = HOUSE.THOUGHTS, F = HOUSE.FRAGMENTS;
+var R = merge(HOUSE.ROOMS, SAT.rooms.ROOMS), O = merge(HOUSE.OBJECTS, SAT.rooms.OBJECTS);
+var T = merge(HOUSE.THOUGHTS, SAT.rooms.THOUGHTS), F = merge(HOUSE.FRAGMENTS, SAT.rooms.FRAGMENTS);
+/* Rooms that can lock on Sunday morning, and the order that breaks a tie. Her own room never locks. */
+var SAT_ORDER = ['laundry', 'front', 'kitchen', 'den', 'dining', 'computer', 'brother', 'sister', 'mother'];
+var SAT_TIES = ['mother', 'dining', 'sister', 'front', 'brother', 'den', 'computer', 'kitchen', 'laundry'];
+var DAYS = { friday: { hours: 6, start: 19 * 60 + 10, label: 'FRIDAY' }, saturday: { hours: SAT.scenes.DAY.hours, start: SAT.scenes.DAY.start, label: 'SATURDAY' } };
 
 /* The old name is never stored and never shown. Wherever the world uses it, the text carries {old},
    and the engine prints this scratched-out mark in its place. */
@@ -48,9 +58,14 @@ Game.prototype.reset = function () {
     w: {}, used: {}, pushIdx: 0,
     hol: { greeted: false, seen: {} },
     night: { beat: 0, choice: null, hard: false },
-    warn: null, lock: null, ended: false
+    warn: null, lock: null, ended: false,
+    day: 'friday', locks: [], lock2: null,
+    sat: { entered: {}, engaged: {}, neighbor: false, call: false, stopping: false, visitedSister: false, actedInSister: false,
+      leftHer: false, cameBack: false, mirror: false, lens: false, lensUsed: {}, warn: null,
+      keeper: { turtle: false, rules: false, noa: false, knock: 0, lantern: false, wait: 0 },
+      night: { beat: 0, choice: null, hard: false } }
   };
-  HOUSE.ORDER.forEach(function (r) { s.p[r] = R[r].start; s.pushedIn[r] = 0; });
+  Object.keys(R).forEach(function (r) { s.p[r] = R[r].start; s.pushedIn[r] = 0; });
   Object.keys(O).forEach(function (o) { s.objs[o] = 'room'; });
   Object.keys(WREN.START).forEach(function (k) { s.w[k] = WREN.START[k]; });
   this.out = []; this.log = []; this.cmds = [];
@@ -77,7 +92,11 @@ Game.prototype.mark = function () { var v = this.view(); this.say('time', v.stam
 Game.prototype.press = function (r, d) { if (R[r]) this.s.p[r] = clamp(this.s.p[r] + d); };
 Game.prototype.wfx = function (fx) { var w = this.s.w; for (var k in fx) w[k] = clamp(w[k] + fx[k]); };
 Game.prototype.stageOf = function (r) { var p = this.s.p[r]; return p >= 7 ? 2 : (p >= 5 ? 1 : 0); };
-Game.prototype.maxPressure = function () { var s = this.s; return Math.max.apply(null, HOUSE.ORDER.map(function (r) { return s.p[r]; })); };
+Game.prototype.dayRooms = function () {
+  var self = this;
+  return this.s.day === 'saturday' ? SAT_ORDER.filter(function (r) { return !self.isLocked(r); }) : HOUSE.ORDER;
+};
+Game.prototype.maxPressure = function () { var s = this.s; return Math.max.apply(null, this.dayRooms().map(function (r) { return s.p[r]; })); };
 Game.prototype.mostAvoided = function () {
   var s = this.s, best = null;
   HOUSE.LOCK_TIES.forEach(function (r) { if (best === null || s.p[r] > s.p[best]) best = r; });
@@ -119,21 +138,29 @@ Game.prototype.voiceShrinks = function (hard, room) {
 /* ---------- house ---------- */
 
 Game.prototype.loud = function (r) {
-  var s = this.s, st = this.stageOf(r);
+  var s = this.s, st = R[r].hub ? 0 : this.stageOf(r);
   for (var i = 1; i <= st; i++) {
     var k = r + i;
     if (!s.loudShown[k]) { s.loudShown[k] = true; if (i === st) this.say('echo', R[r].loud[i - 1]); }
   }
 };
 Game.prototype.enter = function (r) {
-  var s = this.s; s.loc = r;
+  var s = this.s, prev = s.loc, sat = s.day === 'saturday';
+  if (sat) this.satLeave(prev);
+  s.loc = r;
   this.say('room', R[r].name);
-  if (!s.entered[r]) { s.entered[r] = true; this.say('p', R[r].desc); }
+  if (!s.entered[r]) {
+    s.entered[r] = true;
+    if (sat && R[r].opens) this.say('p', R[r].opens);
+    this.say('p', R[r].desc);
+  }
   this.loud(r);
+  if (sat) this.satEnter(r);
 };
 Game.prototype.spend = function () {
   this.s.hours--;
-  var v = this.view(); this.say('time', v.stamp);
+  this.say('time', this.clock());
+  if (this.s.day === 'saturday' && this.s.loc === 'sister') this.s.sat.actedInSister = true;
 };
 Game.prototype.dusk = function () {
   this.s.phase = 'dusk';
@@ -206,11 +233,14 @@ Game.prototype.choices = function () {
         }
         break;
       }
-      if (!s.easy[r]) add('easy', room.easy.label, 'here', { cost: 1 });
-      if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
+      if (!room.hub) {
+        if (!s.easy[r]) add('easy', room.easy.label, 'here', { cost: 1 });
+        if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
+      }
       room.objects.forEach(function (o) { if (s.objs[o] === 'room') add('pick:' + o, O[o].label, 'here'); });
-      room.adj.forEach(function (a) { add('walk:' + a, 'Walk to ' + R[a].the, 'walk'); });
-      if (room.stairs) add('up', 'Go up to your old room', 'walk', { note: 'ends the evening' });
+      this.adjOf(r).forEach(function (a) { add('walk:' + a, self.walkLabel(r, a), 'walk'); });
+      if (s.day === 'friday' && room.stairs) add('up', 'Go up to your old room', 'walk', { note: 'ends the evening' });
+      if (s.day === 'saturday') add('stop', SAT.scenes.stop.label, 'go', { note: 'ends the day' });
       break;
     }
     case 'dusk': add('up', 'Go up to your old room', 'go'); break;
@@ -238,7 +268,7 @@ Game.prototype.choices = function () {
         rs.forEach(function (o) { add('say:' + o.id, o.label, 'say'); });
       } else add('bed', ST.night.bed.label, 'go');
       break;
-    default: break;
+    default: this.satChoices(add); break;
   }
   return c;
 };
@@ -285,6 +315,7 @@ Game.prototype.act = function (id) {
     case 'bridge': return this.bridge(verb, arg);
     case 'case': return this.toNight();
     case 'night': return this.night(verb, arg);
+    default: this.satAct(verb, arg);
   }
 };
 
@@ -326,22 +357,28 @@ Game.prototype.house = function (verb, arg) {
   switch (verb) {
     case 'walk': this.enter(arg); return;
     case 'up': this.goUp(); return;
+    case 'stop': this.stopDay(); return;
     case 'easy':
       this.spend(); s.easy[r] = true;
       this.say('p', room.easy.text);
-      if (room.easy.late && START_MIN + (HOURS - s.hours) * 60 > 22 * 60) this.say('p', room.easy.late);
+      if (room.easy.wrenText && this.wrenHere()) this.out.pop(), this.log.pop(), this.say('p', room.easy.wrenText);
+      if (room.easy.late && this.minutes() > 22 * 60) this.say('p', room.easy.late);
       this.press(r, room.easy.press);
       this.wfx({ distance: room.easy.distance });
       this.fragment(room.easy.fragment);
       this.loud(r);
+      this.wrenRemarks(r);
       break;
     case 'hard':
-      this.spend(); s.held[r] = true; s.engaged[r] = true;
-      this.say('p', room.hard.text);
+      this.spend(); s.held[r] = true; this.engage(r);
+      this.say('p', s.day === 'saturday' && room.hard.dayText ? room.hard.dayText : room.hard.text);
+      if (room.hard.note) { var self2 = this; room.hard.note.forEach(function (t) { self2.say('other', t); }); this.say('p', room.hard.after); }
       this.press(r, PRESS.hard);
       this.wfx(WREN.FX.hard);
       if (room.hard.flag) s.flags[room.hard.flag] = true;
-      this.fragment(room.hard.fragment);
+      if (room.hard.hole) this.emptyHole(); else this.fragment(room.hard.fragment);
+      if (room.hard.card) this.card(room.hard.card);
+      this.wrenRemarks(r);
       break;
     case 'pick':
       ob = O[arg]; s.holding = arg;
@@ -350,12 +387,13 @@ Game.prototype.house = function (verb, arg) {
         this.say('p', ob.desc);
         if (ob.thought && !s.thoughts[ob.thought]) { s.pending = ob.thought; this.say('thought', T[ob.thought].text); }
         this.fragment(ob.fragment);
+        if (s.day === 'saturday') this.wrenOpinion(arg);
       }
       return;
     case 'stay':
       th = s.pending; this.spend();
       this.say('p', T[th].stay);
-      s.thoughts[th] = 'stay'; s.stayed++; s.pending = null; s.engaged[r] = true;
+      s.thoughts[th] = 'stay'; s.stayed++; s.pending = null; this.engage(r);
       this.press(r, PRESS.stay); this.wfx(WREN.FX.stay);
       break;
     case 'push':
@@ -364,19 +402,20 @@ Game.prototype.house = function (verb, arg) {
       s.thoughts[th] = 'push'; s.pushed++; s.pushedIn[r]++; s.pending = null;
       this.press(r, PRESS.push); this.wfx(WREN.FX.push);
       this.loud(r);
-      return;
+      return this.s.day === 'saturday' ? this.satAfter() : undefined;
     case 'keep': case 'donate': case 'toss':
       ob = O[s.holding]; this.spend();
       s.objs[s.holding] = verb;
       if (verb === 'keep') s.boxes.push(s.holding);
       this.say('p', ob.sort[verb]);
       if (verb === 'keep') this.say('sys', 'Box slots used: ' + s.boxes.length + ' of ' + SLOTS + '.');
-      s.holding = null; s.engaged[r] = true;
+      s.holding = null; this.engage(r);
       this.press(r, PRESS.sort);
       break;
-    case 'setdown': s.holding = null; return;
+    case 'setdown': s.holding = null; break;
+    case 'push': break;
   }
-  this.afterHour();
+  if (s.day === 'saturday') this.satAfter(); else this.afterHour();
 };
 
 Game.prototype.chest = function (verb) {
@@ -464,8 +503,9 @@ Game.prototype.night = function (verb, arg) {
 Game.prototype.morning = function () {
   var s = this.s, M = ST.morning;
   s.lock = this.mostAvoided();
+  s.locks.push(s.lock);
   this.wfx(WREN.FX.lock);
-  s.phase = 'end'; this.mark();
+  s.phase = 'friEnd'; this.mark();
   this.say('p', M.recap[s.night.choice]);
   this.say('p', M.locked[s.lock]);
   this.say('p', M.note);
@@ -475,7 +515,6 @@ Game.prototype.morning = function () {
   this.say('sys', this.boxLine());
   this.say('p', s.lock === 'kitchen' ? M.beepLocked : M.beep);
   this.say('hh', M.end);
-  s.ended = true;
 };
 
 Game.prototype.boxLine = function () {
@@ -487,9 +526,10 @@ Game.prototype.boxLine = function () {
 
 /* ---------- view (for the page; never part of the transcript) ---------- */
 
+Game.prototype.minutes = function () { var d = DAYS[this.s.day]; return d.start + (d.hours - this.s.hours) * 60; };
 Game.prototype.clock = function () {
-  var used = HOURS - this.s.hours, m = START_MIN + used * 60;
-  return (m >= 24 * 60 ? 'FRIDAY NIGHT · ' : 'FRIDAY · ') + hhmm(m);
+  var m = this.minutes(), lab = DAYS[this.s.day].label;
+  return (m >= 24 * 60 ? lab + ' NIGHT · ' : lab + ' · ') + hhmm(m);
 };
 Game.prototype.view = function () {
   var s = this.s, ph = s.phase, stamp, heading, scene;
@@ -507,15 +547,17 @@ Game.prototype.view = function () {
     case 'bridge': stamp = HOL.bridge.stamp; heading = HOL.bridge.heading; scene = 'bridge'; break;
     case 'case': stamp = HOL.bridge.stamp; heading = 'The Missing Girl'; scene = 'bridge'; break;
     case 'night': stamp = ST.night.stamp; heading = ST.night.heading; scene = 'kitchenNight'; break;
-    case 'end': stamp = ST.morning.stamp; heading = ST.morning.heading; scene = 'morning'; break;
+    case 'friEnd': stamp = ST.morning.stamp; heading = ST.morning.heading; scene = 'morning'; break;
+    default: { var sv = this.satView(); if (sv) { stamp = sv[0]; heading = sv[1]; scene = sv[2]; } }
   }
   var inHouse = ph === 'house' || ph === 'dusk';
   return {
     phase: ph, stamp: stamp, heading: heading, scene: scene,
     awaitName: ph === 'name', ended: s.ended,
     loc: inHouse ? s.loc : null,
-    note: inHouse ? R[s.loc].note : (ph === 'storage' ? 'DO NOT' : (ph === 'end' ? 'LEAVE THIS ONE FOR ME' : null)),
-    hours: inHouse ? s.hours : null, hoursMax: HOURS,
+    note: inHouse ? R[s.loc].note : (ph === 'storage' ? 'DO NOT' : (ph === 'friEnd' ? 'LEAVE THIS ONE FOR ME' : (ph === 'sunday' ? SAT.rooms.SECOND_NOTES[s.lock2] : null))),
+    hours: inHouse ? s.hours : null, hoursMax: DAYS[s.day].hours, day: s.day, locks: s.locks.slice(), lock2: s.lock2, sat: s.sat,
+    wrenRoom: this.wrenRoom ? this.wrenRoom() : null, wrenNear: s.w.distance <= 3,
     holding: s.holding ? O[s.holding].name : null,
     thought: s.pending ? T[s.pending].text : null,
     boxes: { used: s.boxes.length, max: SLOTS, items: s.boxes.map(function (k) { return O[k].name; }) },
@@ -545,7 +587,9 @@ Game.replay = function (cmds) {
   return g;
 };
 
+require('./saturday.js')(Game, { R: R, O: O, T: T, F: F, SAT: SAT, PRESS: PRESS, WREN: WREN, SAT_ORDER: SAT_ORDER, SAT_TIES: SAT_TIES });
+
 Game.MASK = MASK; Game.HOURS = HOURS; Game.SLOTS = SLOTS; Game.VERBS = VERBS; Game.PRESS = PRESS;
-Game.ROOMS = R; Game.ORDER = HOUSE.ORDER; Game.cleanName = cleanName;
+Game.ROOMS = R; Game.ORDER = HOUSE.ORDER; Game.SAT_ORDER = SAT_ORDER; Game.cleanName = cleanName;
 
 module.exports = Game;

@@ -1,6 +1,6 @@
 # Player Two: Saturday Slice, Build Plan
 
-**Status: draft for Riley's approval (Dec 3, 2026).** Nothing here gets built until Riley signs off. The questions at the end need her answers first.
+**Status: approved by Riley on Dec 3, 2026,** with her answers to the six questions recorded at the end.
 
 The second playable slice: Saturday from 07:12 to the second lock on Sunday morning. Upstairs opens, which holds her teenage years. Wren is in the house all day. Her brother calls, a neighbor brings a casserole, and *Lantern Hollow* opens the Lighthouse Keeper. Target play time: 30 to 40 minutes, played straight on from Friday's CONTINUE?.
 
@@ -61,7 +61,7 @@ If this plan and the docs disagree, the docs win. Ask Riley before changing a lo
 | Wren | Same four variables, carried over from Friday. New rule from the Bible: hurt rises when the protagonist leaves a room as Wren comes in, and falls when she comes back. At low distance the blur starts: Wren in a reflection, and a sentence spoken in unison. |
 | Voice | As Friday. It also applies to the neighbor and the phone call: when the house is loud, she can't correct anyone. |
 | Case board | Saturday's cards come from the brother's room, her mother's room, the computer room, the neighbor, the call, and the lighthouse. A second question opens: *Who locked the doors?* |
-| Memory fragments | At least 5 from the Bible's list for these rooms: the loud afternoon, the tapes, the alarm melody, the hole, and one from her brother's room. |
+| Memory fragments | At least 5 from the Bible's list: the loud afternoon, the tapes, the alarm melody, the hole, and the nightmare. |
 | The keeper's lens | Shows hidden or erased handwriting on any note. Friday's LEAVE THIS ONE FOR ME looks the same through it. Sunday's lock does not. |
 
 ## Writing rules
@@ -81,7 +81,7 @@ If this plan and the docs disagree, the docs win. Ask Riley before changing a lo
 - The deadname never appears in any output, the brother's call included.
 - No generated text contains an em dash.
 - No line repeats within a whole run, Friday and Saturday together.
-- Each room open on Saturday can be the one that locks on Sunday.
+- Each room open on Saturday can be the one that locks on Sunday. Her own room is where she sleeps, so it never locks.
 - Sunday's lock note is always in her handwriting, and the lens always tells it apart from Friday's.
 - The neighbor never addresses Wren or reacts to her.
 - Misgendering appears only in the neighbor's and her brother's dialogue lines, which the test lists by id.
@@ -94,11 +94,15 @@ If this plan and the docs disagree, the docs win. Ask Riley before changing a lo
 - It's published to the same artifact, and the README is updated.
 - Riley has the link and a short list of what to test.
 
-## Questions for Riley before the build
+## Riley's answers (Dec 3, 2026)
 
-1. **Hours.** Nine daytime hours (09:00 to 18:00), plus fixed evening and night beats. More or fewer?
-2. **The neighbor's line.** The Story doc has her ask after "your mother's boy." Keep it word for word, soften it, or cut it?
-3. **Her brother's room.** His real story keeps its shape and loses its facts. Which facts should change in his note, the "kissy boy" fragment, and the pills fragment? Or should I propose replacements for you to approve?
-4. ***Answer it*.** Should *Answer it* arrive with the keeper's lens on Saturday night, or wait for Sunday?
-5. **The computer room.** It sits on the ground floor but opens on Saturday in this plan, because the guitar fragment is "the loud afternoon." Does that timing feel right?
-6. **The hole.** Should the thoughts that come back out of the hole be changed toward hope, toward fear, or toward whatever Wren's distance says at the time?
+| Question | Answer | What it changes in the build |
+| --- | --- | --- |
+| Hours | 9 hours, 09:00 to 18:00 | As planned. |
+| The neighbor's line | Keep "your mother's boy" word for word | Flagged for sensitivity readers. The test allows it only in her dialogue. |
+| Her brother's room | Leave the "kissy boy" and pills memories out of Saturday | His room holds his note, his trophies, the controller, and a jersey. No fragment comes from his room on Saturday. The hard thing is reading his note. Answering it waits for Sunday. |
+| *Answer it* | Sunday | Saturday keeps the hook off. |
+| The computer room | Open it Saturday | Its door was swollen shut on Friday and gives on Saturday. |
+| The hole | Follow Wren's distance | At distance 5 or less, each returned thought comes back gentler. Above 5, it comes back sharper. |
+
+Because the brother's fragments wait, Saturday's fifth fragment is the nightmare from the Bible's list. It comes back on Saturday night if she went into her mother's room.

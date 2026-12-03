@@ -15,7 +15,7 @@ var NAMES = ['Mara', 'June', 'Ada Lovelace', 'Ò', 'x', 'ROSALIND', 'Wren', '  L
 
 function randomRun(rand) {
   var g = new Game(); g.start(); var steps = 0;
-  while (!g.s.ended && steps < 500) {
+  while (!g.s.ended && steps < 1000) {
     steps++;
     if (g.s.phase === 'name') {
       if (rand() < 0.1) g.do('name', '   '); // empty names are refused and never recorded
@@ -68,16 +68,68 @@ var FIXTURE = ['start', ['name', 'Juniper'], 'q:0', 'q:1', 'q:1', 'q:0', 'q:0', 
   'walk:front', 'pick:floss', 'stay', 'up',
   'leave', 'openLate', 'plug', 'continue', '*', 'poster', 'fox', 'notebook', 'cross', 'save', 'night:ask', '*', 'bed'];
 
+/* Saturday: a player who does an hour of work in every room but one, and never walks into that one if it can help it. */
+function avoidRoute(target) {
+  /* A Friday that locks some other room and leaves the target's pressure where Friday put it. */
+  var fri = target === 'dining' ? ['walk:kitchen', 'walk:den', 'pick:guide', 'push', 'setdown', 'pick:blanket', 'push', 'setdown', 'walk:front', 'up'] : routes().dining;
+  var g = script(PROLOGUE.concat(fri, FINISH, ['continue', 'm:drink']));
+  var guard = 0;
+  function first(re) { return g.choices().filter(function (c) { return !c.disabled && re.test(c.id); })[0]; }
+  function pathTo(goal) { // breadth-first over open rooms, never through the target unless it's the only way
+    var prev = {}, q = [g.s.loc], seen = {}; seen[g.s.loc] = 1;
+    while (q.length) { var r = q.shift(); if (r === goal) break;
+      g.adjOf(r).forEach(function (a) { if (!seen[a] && (a !== target || a === goal)) { seen[a] = 1; prev[a] = r; q.push(a); } }); }
+    if (!seen[goal]) { q = [g.s.loc]; seen = {}; seen[g.s.loc] = 1; prev = {};
+      while (q.length) { r = q.shift(); g.adjOf(r).forEach(function (a) { if (!seen[a]) { seen[a] = 1; prev[a] = r; q.push(a); } }); } }
+    if (!seen[goal]) return [];
+    var p = [], c = goal; while (c && c !== g.s.loc) { p.unshift(c); c = prev[c]; } return p;
+  }
+  var todo = Game.SAT_ORDER.filter(function (r) { return r !== target && g.isOpen(r) && !g.settled(r); });
+  while (!g.s.ended && guard++ < 400) {
+    var ph = g.s.phase;
+    if (ph !== 'house') { g.do(g.choices().filter(function (c) { return !c.disabled; })[0].id); continue; }
+    if (g.s.holding) { var c0 = first(/^(push|toss|donate|setdown)$/); g.do(c0.id); continue; }
+    var here = g.s.loc, act = here !== target && (first(/^hard$/) || first(/^pick:/));
+    if (act && todo.indexOf(here) >= 0) { g.do(act.id); if (act.id === 'hard' || !first(/^hard$/)) todo = todo.filter(function (x) { return x !== here; }); continue; }
+    todo = todo.filter(function (x) { return x !== here; });
+    if (!todo.length) { g.do('stop'); continue; }
+    var step = pathTo(todo[0])[0];
+    if (!step) { todo.shift(); continue; }
+    g.do('walk:' + step);
+  }
+  return g;
+}
+
+/* A careful weekend run for the replay fixture: Friday's FIXTURE, then Saturday. */
+var WEEKEND = FIXTURE.concat(['continue', 'm:drink', 'walk:dining', 'walk:front', 'walk:storage', 'walk:brother', 'hard', 'pick:controller', 'stay', 'keep',
+  'nb:notalone', 'walk:kitchen', 'walk:dining', 'walk:front', 'walk:storage', 'walk:mother', 'pick:tapes', 'push', 'toss', 'hard',
+  'walk:storage', 'walk:sister', 'easy', 'call:wren', 'walk:storage', 'walk:front', 'walk:dining', 'pick:ledger', 'stay', 'keep', 'easy',
+  '*', 'plug2', 'turtle', 'rules', 'noa', 'knock', 'knock', 'lantern', 'wait', 'save2', 'n2:sit', '*', 'bed2', 'lens', 'lensFri', 'go']);
+
 function bridgeReplies(house) {
   var g = script(PROLOGUE.concat(house, ['open', 'plug', 'continue']));
   return g.choices();
 }
 
 function dataText() {
-  return ['prologue', 'house', 'hollow', 'story', 'wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
+  return ['prologue', 'house', 'hollow', 'story', 'wren', 'saturday/rooms', 'saturday/scenes', 'saturday/hollow', 'saturday/wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
 }
 function uniqueLines(events) { var s = {}; events.forEach(function (e) { s[e.text] = 1; }); return Object.keys(s); }
-function wrenLineCount() { var W = require('../src/data/wren.js'); return W.bridge.length + W.kitchen.length + W.close.length; }
+function wrenLineCount() {
+  var W = require('../src/data/wren.js'), S = require('../src/data/saturday/wren.js'), n = W.bridge.length + W.kitchen.length + W.close.length;
+  ['morning', 'extra', 'sister', 'afterNeighbor', 'hollow', 'night', 'close'].forEach(function (k) { n += S[k].length; });
+  Object.keys(S.room).forEach(function (k) { n += S.room[k].length; });
+  return n;
+}
+/* Every string in the data that is about her brother or another third party, where he/him/his is right. */
+function thirdParty() {
+  var out = [], SR = require('../src/data/saturday/rooms.js'), SC = require('../src/data/saturday/scenes.js'), SW = require('../src/data/saturday/wren.js');
+  function walk(x) { if (typeof x === 'string') out.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { walk(x[k]); }); }
+  walk(SR.ROOMS.brother); walk([SR.OBJECTS.controller, SR.OBJECTS.jersey, SR.THOUGHTS.controller, SR.THOUGHTS.jersey]);
+  walk(SC.call); walk([SW.opinion.controller, SW.opinion.jersey, SW.opinion.floss, SW.room.brother]);
+  walk(require('../src/data/hollow.js').bridge);
+  return out;
+}
 
 module.exports = { rng: rng, randomRun: randomRun, script: script, PROLOGUE: PROLOGUE, FINISH: FINISH, routes: routes, lockRoutes: lockRoutes,
-  LOUD: LOUD, FIXTURE: FIXTURE, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };
+  LOUD: LOUD, FIXTURE: FIXTURE, WEEKEND: WEEKEND, avoidRoute: avoidRoute, thirdParty: thirdParty, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };
