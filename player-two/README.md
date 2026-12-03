@@ -4,6 +4,10 @@ A short narrative game. A woman returns to her late mother's house to empty it i
 
 *Player Two* grew out of the *House Taken Over* prototype in this repo, and it reuses that engine's patterns.
 
+**Play the Friday night slice:** https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor (or open `dist/index.html` in a browser)
+
+Current version: **Friday slice v0.1** (Dec 3, 2026)
+
 ## Docs
 
 - [Concept](https://claude.ai/artifact/D6EUG1bSS55rtftKjgAzXb)
@@ -16,7 +20,39 @@ A short narrative game. A woman returns to her late mother's house to empty it i
 | --- | --- |
 | `BUILD-PLAN.md` | Spec for the first playable slice, Friday night |
 | `reference/friday-sketch.html` | Riley's Friday sketch, the standard for tone and writing |
+| `src/engine.js` | Rules only, no DOM. Deterministic: a command list replays to the same transcript. |
+| `src/data/prologue.js` | Title, name entry, the questionnaire at 14, the Fox in the Hedge |
+| `src/data/house.js` | The five ground-floor rooms: notes, easy acts, hard things, objects, thoughts, fragments |
+| `src/data/hollow.js` | *Lantern Hollow*, the first night: the bridge, posters, fox, notebook, the case |
+| `src/data/story.js` | Arrival, the stairs, the chest, 2 a.m., and the first lock |
+| `src/data/wren.js` | Wren's starting variables, their changes, and her line pools |
+| `src/art.js` | Pixel scenes on a 192 x 72 canvas, one palette for the house and one for *Lantern Hollow* |
+| `src/ui.js`, `src/template.html` | The page: choices, autosave by command replay, Copy the transcript |
+| `build.py` | Bundles the modules and inlines everything into `dist/index.html` |
+| `tests/test.js`, `tests/lib.js` | Every test from the build plan, plus guards |
+| `tests/fixtures/friday-01.json` | A recorded command list and its exact transcript |
+
+## Build and test
+
+```sh
+cd player-two
+python3 build.py
+node tests/test.js            # all tests; prints PASS or FAIL per check
+node tests/test.js --record   # re-record the replay fixture after a deliberate text change
+P2_DEADNAME="name" node tests/test.js   # optional: also scan every output for a real name, kept out of the repo
+```
+
+Add `?debug` to the page URL to see room pressure and Wren's variables under the footer.
+
+## How the slice plays
+
+- **Prologue.** Press START, type the detective's name, answer the questionnaire at 14, coax the fox out with patience. Her mother calls up the stairs, and the name goes into the speaker's crackle.
+- **Friday, 19:10 to 01:10.** Six hours. Walking is free; each act costs an hour. Every room has her mother's note, an easy act that obeys it, a hard thing that breaks it, two objects to keep, donate, or throw out, and a thought in each object. Six box slots for the weekend.
+- **Pressure.** Rooms run 0 to 10. Easy acts and pushed-down thoughts raise it. Hard things, kept thoughts, and sorting lower it. At bedtime a room she never entered gains 3, and a room she entered without engaging gains 1. The most avoided room locks overnight; the house warns which one from the stairs.
+- **Wren.** Distance 6, closeness 2, hurt 3, hope 4. Lines come from pools picked by those numbers and never repeat.
+- **Voice.** At pressure 7 or more, or Wren distance 8 or more, or on a hard subject, her replies shrink to one word or nothing.
+- **Case board.** Up to 10 cards on Friday. The question *When did the missing girl disappear?* opens on the bridge.
 
 ## Status
 
-Design: concept, story, systems, and bible drafted (Dec 2026). Next: build the Friday night slice described in `BUILD-PLAN.md`.
+Friday slice v0.1 built and tested (Dec 3, 2026). Next: Riley playtests it and answers the Bible's Still open list.

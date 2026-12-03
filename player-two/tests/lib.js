@@ -1,0 +1,83 @@
+/* Helpers for the Friday slice tests: seeded random play, scripted routes, and the replay fixture route. */
+'use strict';
+var Game = require('../src/engine.js');
+
+function rng(seed) { // mulberry32
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+var NAMES = ['Mara', 'June', 'Ada Lovelace', 'Ò', 'x', 'ROSALIND', 'Wren', '  Lee  ', '名前', 'a{old}b', 'Sam—Jo', 'Theodora-Grace Marie'];
+
+function randomRun(rand) {
+  var g = new Game(); g.start(); var steps = 0;
+  while (!g.s.ended && steps < 500) {
+    steps++;
+    if (g.s.phase === 'name') {
+      if (rand() < 0.1) g.do('name', '   '); // empty names are refused and never recorded
+      g.do('name', NAMES[Math.floor(rand() * NAMES.length)]);
+      continue;
+    }
+    var c = g.choices().filter(function (x) { return !x.disabled; });
+    if (!c.length) throw new Error('no choices in phase ' + g.s.phase);
+    if (g.do(c[Math.floor(rand() * c.length)].id) === null) throw new Error('offered choice refused');
+  }
+  return { g: g, steps: steps };
+}
+
+/* '*' takes the first available choice. */
+function script(cmds) {
+  var g = new Game(); g.start();
+  cmds.forEach(function (c, i) {
+    if (c === '*') c = g.choices().filter(function (x) { return !x.disabled; })[0].id;
+    var o = Array.isArray(c) ? g.do(c[0], c[1]) : g.do(c);
+    if (o === null) throw new Error('script step ' + i + ' ' + JSON.stringify(c) + ' unavailable in ' + g.s.phase + ' at ' + g.s.loc);
+  });
+  return g;
+}
+
+var PROLOGUE = ['start', ['name', 'Mara'], 'q:0', 'q:0', 'q:0', 'q:0', 'q:0', 'lantern', 'sit', 'wait', 'later'];
+var FINISH = ['open', 'plug', 'continue', '*', 'cross', 'save', 'night:hold', '*', 'bed'];
+
+/* House routes that make each room the most avoided. */
+function routes() {
+  return {
+    dining: ['walk:kitchen', 'walk:den', 'walk:front', 'up'],
+    den: ['walk:kitchen', 'walk:dining', 'hard', 'walk:front', 'up'],
+    front: ['walk:kitchen', 'walk:dining', 'hard', 'walk:front', 'walk:den', 'pick:guide', 'push', 'toss', 'walk:front', 'up'],
+    kitchen: ['walk:kitchen', 'pick:strainer', 'push', 'setdown', 'pick:menus', 'push', 'setdown', 'walk:dining', 'hard', 'walk:front', 'hard',
+      'walk:den', 'pick:guide', 'stay', 'toss', 'walk:front', 'up'],
+    laundry: ['pick:leash', 'push', 'setdown', 'pick:pins', 'push', 'setdown', 'walk:kitchen', 'pick:strainer', 'stay', 'setdown',
+      'walk:dining', 'hard', 'walk:front', 'hard', 'walk:den', 'pick:blanket', 'stay', 'setdown', 'walk:front', 'up']
+  };
+}
+function lockRoutes() {
+  var r = routes(), out = {};
+  Object.keys(r).forEach(function (k) { out[k] = PROLOGUE.concat(r[k], FINISH); });
+  return out;
+}
+var LOUD = ['walk:kitchen', 'walk:dining', 'pick:folder', 'push', 'setdown', 'pick:ledger', 'push', 'setdown', 'walk:front', 'up'];
+
+/* A careful, varied run: the recorded replay fixture. */
+var FIXTURE = ['start', ['name', 'Juniper'], 'q:0', 'q:1', 'q:1', 'q:0', 'q:0', 'reach', 'call', 'lantern', 'wait', 'sit', 'later',
+  'hard', 'pick:leash', 'push', 'toss', 'walk:kitchen', 'pick:strainer', 'stay', 'keep', 'walk:dining', 'pick:folder', 'push', 'keep',
+  'walk:front', 'pick:floss', 'stay', 'up',
+  'leave', 'openLate', 'plug', 'continue', '*', 'poster', 'fox', 'notebook', 'cross', 'save', 'night:ask', '*', 'bed'];
+
+function bridgeReplies(house) {
+  var g = script(PROLOGUE.concat(house, ['open', 'plug', 'continue']));
+  return g.choices();
+}
+
+function dataText() {
+  return ['prologue', 'house', 'hollow', 'story', 'wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
+}
+function uniqueLines(events) { var s = {}; events.forEach(function (e) { s[e.text] = 1; }); return Object.keys(s); }
+function wrenLineCount() { var W = require('../src/data/wren.js'); return W.bridge.length + W.kitchen.length + W.close.length; }
+
+module.exports = { rng: rng, randomRun: randomRun, script: script, PROLOGUE: PROLOGUE, FINISH: FINISH, routes: routes, lockRoutes: lockRoutes,
+  LOUD: LOUD, FIXTURE: FIXTURE, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };

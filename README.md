@@ -1,5 +1,7 @@
 # The Back of the House
 
+> **Player Two**, the current main project, lives in [`player-two/`](player-two/). Play the Friday night slice: https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor
+
 A small systems prototype for **Common Dream**, after Julio Cortázar's "House Taken Over." Alma and Bruno Quiroga, a sister and brother in their forties, are slowly forced out of their family house by an unseen presence that feeds on what they avoid. You play Alma. Bruno is a fully pre-authored NPC with no runtime AI.
 
 **Play:** open `dist/index.html` in a browser, or the hosted build at https://claude.ai/artifact/4pBbv6z3beAibBpn6etogU

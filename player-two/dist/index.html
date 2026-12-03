@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player Two · Friday Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #191c27; --ink: #eee6d8; --dim: #b9b0a4; --rule: #3a3c4c; --btn: #ded6bc; --btnink: #20232a; --btnhi: #fff4d7;
+  --focus: #ffbe73; --paper: #ece2c8; --paperink: #2a2430; --lh: #1f3f40; --lhink: #d6dca4; --lamp: #f2b04a; --frag: #e9c99a;
+  --hand: "Georgia", serif; --pix: "VT323", ui-monospace, "Courier New", monospace; --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 18px/1.55 Georgia, "Times New Roman", serif; }
+main { max-width: 740px; margin: auto; padding: 18px 20px 40px; }
+header { display: flex; justify-content: space-between; gap: 12px; color: #ded1b7; font: 600 13px/1.6 var(--ui); letter-spacing: .08em; margin-bottom: 10px; }
+canvas { display: block; width: 100%; aspect-ratio: 192 / 72; image-rendering: pixelated; background: #293347; border: 1px solid #777686; }
+#status { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; min-height: 26px; margin-top: 8px; font: 600 12px/1.6 var(--ui); letter-spacing: .08em; color: #ded1b7; }
+#status[hidden] { display: none; }
+.pips { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 6px; }
+.pip { width: 11px; height: 11px; border: 1.5px solid #ded1b7; display: inline-block; }
+.pip.on { background: var(--lamp); border-color: var(--lamp); }
+#note { display: inline-block; margin: 12px 0 0; padding: 6px 12px 5px; background: var(--paper); color: var(--paperink); font: 600 15px/1.3 var(--ui); letter-spacing: .12em; transform: rotate(-1.2deg); box-shadow: 2px 3px 0 rgba(0,0,0,.35); }
+#note[hidden] { display: none; }
+h1 { font: normal clamp(30px, 6vw, 48px)/1.08 Georgia, serif; margin: 14px 0 10px; }
+h1:focus { outline: none; }
+#story p { margin: 0 0 .8em; }
+#story .e-sys { font: 14px/1.5 var(--ui); color: var(--dim); }
+#story .e-hh, #story .e-wren { font: 22px/1.25 var(--pix); background: var(--lh); color: var(--lhink); padding: 6px 12px; border-left: 4px solid var(--lamp); letter-spacing: .03em; white-space: pre-wrap; }
+#story .e-wren { color: #f6eab8; }
+#story .e-thought { font-style: italic; color: #f3e7cf; padding-left: 14px; border-left: 2px solid #8d7f9b; }
+#story .e-frag { color: var(--frag); }
+#story .e-card { font: 600 12px/1.6 var(--ui); letter-spacing: .1em; color: var(--lamp); text-transform: uppercase; }
+#story .e-echo { color: #cdbfd8; font-style: italic; }
+#story .e-say { font-weight: bold; }
+#story .e-house-wren { font-style: normal; }
+#story .muted { color: var(--dim); font-style: italic; }
+#holding { margin: 0 0 12px; font: 13px/1.5 var(--ui); letter-spacing: .06em; color: var(--dim); }
+#holding:empty { display: none; }
+#choices { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.group { display: flex; flex-wrap: wrap; gap: 8px; }
+.glabel { width: 100%; font: 600 11px/1.4 var(--ui); letter-spacing: .12em; color: #a89fb2; text-transform: uppercase; }
+button, input { font: inherit; padding: 10px 15px; border: 1px solid #aaa1a6; border-radius: 4px; }
+button { background: var(--btn); color: var(--btnink); cursor: pointer; text-align: left; }
+button:hover:not(:disabled) { background: var(--btnhi); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button .cost { font: 600 11px/1 var(--ui); letter-spacing: .08em; color: #6b5f52; margin-left: 8px; white-space: nowrap; }
+button.walk { background: transparent; color: var(--ink); border-color: #6c6a7c; }
+button.walk:hover { background: #262a38; }
+button.say { font-family: var(--pix); font-size: 21px; padding: 7px 14px; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+form label { display: block; font: 600 13px/1.6 var(--ui); letter-spacing: .08em; color: #ded1b7; }
+form input { width: 100%; margin: 6px 0 12px; font: 24px/1.2 var(--pix); text-transform: uppercase; background: var(--lh); color: var(--lhink); border-color: var(--lamp); }
+form[hidden] { display: none; }
+details { margin-top: 26px; border-top: 1px solid var(--rule); padding-top: 12px; }
+details[hidden] { display: none; }
+summary { cursor: pointer; font: 600 13px/1.6 var(--ui); letter-spacing: .08em; color: #ded1b7; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.cards li { background: var(--paper); color: var(--paperink); padding: 10px 12px; font: 15px/1.35 Georgia, serif; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+.cards li:nth-child(odd) { transform: rotate(-.6deg); } .cards li:nth-child(even) { transform: rotate(.5deg); }
+.q { font: 22px/1.3 var(--pix); color: var(--lhink); background: var(--lh); padding: 6px 10px; }
+footer { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-top: 1px solid var(--rule); padding-top: 14px; }
+footer button { font: 600 13px/1.4 var(--ui); padding: 8px 12px; background: transparent; color: #ded1b7; border-color: #555366; }
+#copied { font: 13px/1.4 var(--ui); color: var(--dim); }
+#copybox { width: 100%; height: 10rem; font: 12px/1.4 ui-monospace, monospace; margin-top: 10px; }
+#copybox[hidden] { display: none; }
+#debug { font: 12px/1.4 ui-monospace, monospace; color: #8c8a9c; width: 100%; }
+@media (max-width: 520px) { body { font-size: 17px; } main { padding: 12px 14px 30px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header><span>PLAYER TWO</span><span id="stamp"></span></header>
+  <canvas id="scene" width="192" height="72" aria-hidden="true"></canvas>
+  <div id="status" hidden></div>
+  <div id="note" hidden></div>
+  <h1 id="heading" tabindex="-1"></h1>
+  <div id="story" aria-live="polite"></div>
+  <p id="holding"></p>
+  <form id="nameform" hidden autocomplete="off">
+    <label for="name">PLAYER 1 · DETECTIVE NAME</label>
+    <input id="name" required maxlength="16" autocomplete="off" spellcheck="false">
+    <button type="submit">Start the cartridge</button>
+  </form>
+  <div id="choices"></div>
+  <details id="board" hidden>
+    <summary>The Missing Girl · case board</summary>
+    <ul class="cards" id="cards"></ul>
+    <div id="questions"></div>
+  </details>
+  <footer>
+    <button id="copy" type="button">Copy the transcript</button>
+    <button id="restart" type="button">Start over</button>
+    <span id="copied" role="status"></span>
+    <textarea id="copybox" hidden readonly aria-label="Transcript"></textarea>
+    <div id="debug"></div>
+  </footer>
+</main>
+<script>
+var P2 = (function () {
+var defs = {}, cache = {};
+function resolve(from, to) { return posixpath(from, to); }
+function posixpath(from, to) { var base = from.split("/").slice(0, -1), segs = to.split("/");
+  segs.forEach(function (s) { if (s === "..") base.pop(); else if (s !== ".") base.push(s); }); return base.join("/"); }
+function load(name) { if (cache[name]) return cache[name].exports; var m = cache[name] = { exports: {} };
+  defs[name](m, m.exports, function (p) { return load(resolve(name, p)); }); return m.exports; }
+defs["src/data/hollow.js"] = function (module, exports, require) {
+/* Player Two: Lantern Hollow, the first night. Content only.
+   hh lines are the handheld's own screen text. Wren speaks through Player 2's message crawl. */
+'use strict';
+
+module.exports = {
+  boot: {
+    stamp: 'LANTERN HOLLOW', heading: 'Continue?',
+    lines: [
+      ['p', 'You plug the cable into both handhelds and switch on the first. The second wakes up by itself, the way it always did.'],
+      ['hh', 'CONTINUE? FILE 1 · {NAME} · 97%']
+    ]
+  },
+
+  bridge: {
+    stamp: 'CASE FILE 05', heading: 'The bridge',
+    lines: [
+      ['p', 'Lantern Hollow is quiet. Nobody stands in the bakery door. The harbor cat has left his post on the bollard. Every wall in town carries the same poster, MISSING, and on every one somebody has scratched the girl\'s face down to bare paper.'],
+      ['p', 'Your detective stands at the near end of the bridge with her lantern up. The river runs black underneath. On the far bank, a second figure waits.'],
+      ['p', 'Text crawls up from the bottom of your screen one letter at a time, the way Player 2\'s messages always did.'],
+      ['wren', 'WREN: YOU CAME BACK.']
+    ]
+  },
+
+  /* Her reply. The voice rule decides which set she gets. */
+  reply: {
+    full: [
+      { id: 'did', label: 'Type: YEAH. I DID.', say: 'YOU: YEAH. I DID.', fx: { distance: -1, closeness: 1 } },
+      { id: 'weekend', label: 'Type: ONLY FOR THE WEEKEND.', say: 'YOU: ONLY FOR THE WEEKEND.', fx: { distance: 1 } },
+      { id: 'silent', label: 'Type nothing', fx: { distance: 1, hurt: 1 } }
+    ],
+    short: [
+      { id: 'short', label: 'Type: YEAH', say: 'YOU: YEAH', fx: {} },
+      { id: 'silent', label: 'Type nothing', fx: { distance: 1, hurt: 1 } }
+    ],
+    silent: 'Your thumbs rest on the buttons. The cursor blinks under her message, and you send nothing back.'
+  },
+
+  poster: {
+    label: 'Lift the corner of a poster',
+    text: 'You lift the corner of the nearest poster. Older posters lie underneath, pasted one over another, dozens deep. On the very first sheet, at the bottom of the stack, there is no girl yet. There is only the outline of a lantern, drawn in before the paste dried.',
+    card: 'First poster · a lantern'
+  },
+
+  fox: {
+    label: 'Follow the fox under the bridge',
+    text: 'The fox from the hedge is under the bridge, nosing along the bank as if no time has passed. It digs a pencil stub out of the mud and drops it at your detective\'s feet. The yellow paint is dented with bite marks. They fit the gap between your front teeth.',
+    card: 'Pencil stub · your bite marks'
+  },
+
+  notebook: {
+    label: 'Open the detective\'s notebook',
+    lines: [
+      ['hh', 'DETECTIVE NOTEBOOK · 214 ENTRIES'],
+      ['hh', 'fox doesnt like being looked at. look at the hedge instead'],
+      ['hh', 'W says the lighthouse is closed but the light still goes round. so who turns it'],
+      ['hh', 'if you stand on the bridge long enough the posters change. W says they dont. they DO'],
+      ['hh', 'W if you get to the last case first, wait for me'],
+      ['p', 'The spelling is yours. You don\'t remember writing a word of it.']
+    ],
+    card: 'Notebook · wait for me'
+  },
+
+  cross: {
+    label: 'Cross to Wren',
+    text: 'You walk your detective over the bridge. Wren\'s detective doesn\'t come to meet you, and doesn\'t step back. Up close, her lantern has gone out. Yours is enough for both of them.',
+    open: [
+      ['hh', 'CASE 05 · THE MISSING GIRL'],
+      ['wren', 'WREN: THIS IS THE LAST ONE. I SAVED IT.'],
+      ['sys', 'The case board is open. First question: When did the missing girl disappear?']
+    ],
+    question: 'When did the missing girl disappear?'
+  },
+
+  save: {
+    label: 'Save and switch off',
+    lines: [
+      ['hh', 'SAVING. DO NOT TURN OFF THE POWER.'],
+      ['p', 'Both screens go dark together. You lie down on the mattress with the handhelds on your chest, the cable still joining them, and some time after one you sleep.']
+    ]
+  }
+};
+
+};
+defs["src/data/house.js"] = function (module, exports, require) {
+/* Player Two: the ground floor on Friday night. Content only.
+   Each room: a note from her mother, an easy act (obeys the note), a hard thing (breaks it),
+   two objects to sort, and a thought in every object.
+   Pressure runs 0 to 10. Effects are applied by the engine; numbers live here so tuning stays in data. */
+'use strict';
+
+var ROOMS = {
+  laundry: {
+    name: 'The laundry room', the: 'the laundry room', short: 'laundry room',
+    start: 1, adj: ['kitchen'],
+    note: 'SHUT THE BACK DOOR. THE DOGS.',
+    desc: 'A washer and a dryer side by side, the dryer door hanging open as if it just finished. The blinds on the back door are chewed ragged at dog height, and the dogs are years gone. Above the boiler, on a nail in the pipe, hangs a ring of rusted keys. Taped to the back door, in your mother\'s upright capitals: SHUT THE BACK DOOR. THE DOGS.',
+    loud: [
+      'The dryer ticks as it cools, though nobody has run it.',
+      'The back door rattles in its frame, the way it did when the dogs wanted in.'
+    ],
+    easy: { label: 'Stand in the warm air', press: 0, distance: 0,
+      text: 'You stand in front of the open dryer and let the warm air reach your hands. The hour goes by like that. Nothing in the house gets louder.' },
+    hard: { label: 'Take down the keys', fragment: 'keys',
+      text: 'You stand on the detergent box and reach over the boiler. The keys come off the nail with a scrape of rust. Twelve of them, and you can\'t name a single lock they fit.' },
+    objects: ['leash', 'pins']
+  },
+
+  front: {
+    name: 'The front room', the: 'the front room', short: 'front room',
+    start: 4, adj: ['den', 'dining'],
+    note: 'DO NOT REMOVE',
+    desc: 'The front room keeps its curtains shut. Three planks cross the front door, screwed into the frame from the inside, and behind them the glass is still broken from the year of the storm. Pen on the middle plank: DO NOT REMOVE. Floss runs twice around the foot of the banister, white gone grey. The stairs go up into the dark.',
+    loud: [
+      'A draft comes in around the planks and moves the floss across the first stair.',
+      'Something taps on the far side of the planks, patient, like a knuckle that already knows the answer.'
+    ],
+    easy: { label: 'Test the planks', press: 1, distance: 1,
+      text: 'You put your shoulder to the planks and push. They hold. They have held for twenty years, and they hold for you.' },
+    hard: { label: 'Lift one plank an inch',
+      text: 'You fetch the screwdriver from the kitchen drawer and lever the bottom plank an inch from the frame. Night air comes through the gap, wet and salty. You can see a slice of the street and a neighbor\'s porch light. A sheet of paper is taped to the inside of the door, past the broken glass, and from here you can read YOU\'D BE and no more.' },
+    objects: ['floss', 'candles'],
+    stairs: true
+  },
+
+  kitchen: {
+    name: 'The kitchen', the: 'the kitchen', short: 'kitchen',
+    start: 3, adj: ['laundry', 'den', 'dining'],
+    note: 'CLEAN UP AFTER YOURSELF',
+    desc: 'The kitchen smells of cold coffee and dish soap. The tap spits before it runs. A drawer by the stove won\'t close over a fat stack of takeout menus, and a chipped enamel strainer hangs on a hook above the sink. Taped to the cabinet over the kettle: CLEAN UP AFTER YOURSELF.',
+    loud: [
+      'The tap lets go of one drop, then another, at the speed of a slow clock.',
+      'The kettle ticks on the cold burner as if someone lit it.'
+    ],
+    easy: { label: 'Make tea for one', press: 1, distance: 1,
+      text: 'You fill the kettle, wait for the tap to finish spitting, and make one cup. "Okay," you say to the kitchen, about nothing. You wash the cup, dry it, and put it back where it lives.' },
+    hard: { label: 'Leave your cup in the sink', flag: 'twoCups',
+      text: 'You make tea, drink it at the counter, and set the cup in the sink without washing it. It sits there. The house does nothing about it. After a while you take a second cup down from the cabinet and set it beside the first, and you couldn\'t say why.' },
+    objects: ['strainer', 'menus']
+  },
+
+  den: {
+    name: 'The den', the: 'the den', short: 'den',
+    start: 3, adj: ['kitchen', 'front'],
+    note: 'TV OFF AT TEN',
+    desc: 'The den is the darkest room on the floor: wood panels and a brown couch with the cushions sunk. The old TV sits on a cart with its antennas crossed, and a strip of masking tape across the top says TV OFF AT TEN. A crocheted blanket lies folded over the arm of the couch. A TV guide lies open on the cushion, a whole week of it circled.',
+    loud: [
+      'The dead screen holds a small grey copy of the room.',
+      'Through the wall, faint, an audience laughs at something nobody said.'
+    ],
+    easy: { label: 'Watch the sitcom', press: 1, distance: 1, fragment: 'laugh',
+      text: 'You turn the dial until you find it, the same show, still on somewhere at this hour. A family in a bright kitchen talks over each other, and the audience laughs at every pause. You watch until you stop thinking. When you look up, the hour is gone.' },
+    hard: { label: 'Turn it off and sit in the quiet', flag: 'chirp',
+      text: 'You turn the TV off. The picture shrinks to a white dot and goes. You sit on the sunk couch in the quiet for a long time, and the quiet has a sound in it: somewhere above you, a small electronic chirp, twice.' },
+    objects: ['blanket', 'guide']
+  },
+
+  dining: {
+    name: 'The dining room', the: 'the dining room', short: 'dining room',
+    start: 4, adj: ['kitchen', 'front'],
+    note: 'DON\'T TOUCH MY THINGS',
+    desc: 'Nobody ever ate in the dining room. Boxes stand in it floor to ceiling, labeled in your mother\'s capitals by year and subject: TAXES 2011, RECEIPTS, DESK. A path one person wide runs between them to a table you can only see the legs of. A bottle stands in the gap between two boxes, half full, the cap on tight. On the nearest stack: DON\'T TOUCH MY THINGS.',
+    loud: [
+      'Somewhere in the stacks a box shifts and settles.',
+      'The path between the boxes has narrowed. You have to turn sideways now.'
+    ],
+    easy: { label: 'Stack the boxes without opening them', press: 1, distance: 1,
+      text: 'You square the stacks so the corners line up. You read every label and open nothing. When you finish, the room looks exactly the way she kept it.' },
+    hard: { label: 'Open her boxes', fragment: 'uniform',
+      text: 'You choose the box marked DESK and cut the tape. Ledgers, filed in order, every column added twice. Under them, wrapped in a pillowcase, a frame: your school photograph at twelve, in uniform, with a brass plate on the bottom engraved with the name of her firm.' },
+    objects: ['folder', 'ledger']
+  }
+};
+
+var ORDER = ['laundry', 'front', 'kitchen', 'den', 'dining'];
+/* When two rooms tie for most avoided, the earlier one here locks. */
+var LOCK_TIES = ['dining', 'front', 'den', 'kitchen', 'laundry'];
+
+var OBJECTS = {
+  leash: { room: 'laundry', name: 'the dog leash', label: 'Pick up the dog leash',
+    desc: 'A red leash, still clipped to the back doorknob, the clip gone stiff. The loop at the end has a dark patch where one hand always held it.',
+    thought: 'leash', sort: {
+      keep: 'You coil the leash and lay it in a box. It takes up almost no room.',
+      donate: 'The leash goes in the donation tray. Some other dog, some other door.',
+      toss: 'You drop the leash in a black bag. The clip clacks once against the bottom.' } },
+  pins: { room: 'laundry', name: 'the clothespin bag', label: 'Pick up the clothespin bag',
+    desc: 'A cloth bag of wooden clothespins on a hook by the dryer. Someone stitched a pocket onto the front by hand, crooked, in thread that almost matches.',
+    thought: 'pins', sort: {
+      keep: 'The clothespin bag goes in a box. It rattles when you shift the box, a small wooden sound.',
+      donate: 'You set the clothespins in the donation tray. Somebody will hang a wash with them.',
+      toss: 'The clothespins go in the black bag, crooked pocket and all.' } },
+
+  floss: { room: 'front', name: 'the floss on the banister', label: 'Unwind the floss on the banister',
+    desc: 'Dental floss, wound twice around the bottom post of the banister and knotted once. The loose end trails across the first stair and stops. It goes nowhere.',
+    thought: 'floss', sort: {
+      keep: 'You wind the floss around two fingers, slide it off in a loop, and lay it in a box.',
+      toss: 'You cut the floss at the post. It drops across the stair, and you sweep it into the bag.' } },
+  candles: { room: 'front', name: 'the storm candles', label: 'Pick up the storm candles',
+    desc: 'A coffee can of white candle stubs on the windowsill, all burned to the same height. Your mother bought them the week of the storm. Nobody lit them again.',
+    thought: 'candles', sort: {
+      keep: 'The coffee can goes in a box. The stubs knock together softly when you lift it.',
+      donate: 'The candles go in the donation tray. Someone else can keep them in reach.',
+      toss: 'You tip the stubs into the black bag. They weigh less than they look.' } },
+
+  strainer: { room: 'kitchen', name: 'the chipped strainer', label: 'Take down the chipped strainer',
+    desc: 'An enamel strainer, white with a blue rim, chipped to the black metal in three places. Two small holes are punched near the rim, as if somebody once ran a string through it.',
+    thought: 'strainer', sort: {
+      keep: 'You wrap the strainer in a dish towel and lay it in a box.',
+      donate: 'The strainer goes in the donation tray by the back door.',
+      toss: 'The strainer goes in a black bag. The enamel rings once against something hard.' } },
+  menus: { room: 'kitchen', name: 'the takeout menus', label: 'Pull out the takeout menus',
+    desc: 'Forty menus, maybe more, rubber-banded by cuisine. Your mother circled the same dish on every one in the same pen and wrote the price beside it, to check them against.',
+    thought: 'menus', sort: {
+      keep: 'You put the whole stack in a box, rubber bands and all.',
+      toss: 'The menus go in a black bag in their rubber bands, a whole city of dinners.' } },
+
+  blanket: { room: 'den', name: 'the crocheted blanket', label: 'Pick up the crocheted blanket',
+    desc: 'Squares of orange, brown, and a yellow gone the color of weak tea, joined in rows. One corner has come unraveled where someone worked a thread loose during a long show.',
+    thought: 'blanket', sort: {
+      keep: 'You fold the blanket with the loose corner inside and lay it in a box. It fills most of the box.',
+      donate: 'The blanket goes in the donation tray, folded the way she folded it.',
+      toss: 'You stuff the blanket into a black bag and have to sit on the bag to tie it.' } },
+  guide: { room: 'den', name: 'the TV guide', label: 'Pick up the TV guide',
+    desc: 'A TV guide from a week nobody would remember, folded back to Thursday. Your mother circled her programs in pen. Someone else circled others, smaller, in pencil.',
+    thought: 'guide', sort: {
+      keep: 'The TV guide goes in a box, still folded back to Thursday.',
+      toss: 'The TV guide goes in the black bag. Thursday goes with it.' } },
+
+  folder: { room: 'dining', name: 'the school folder', label: 'Pull out the school folder',
+    desc: 'A blue school folder wedged between two boxes. Inside: a permission slip, a spelling test with a gold star, and a sticker name tag, HELLO MY NAME IS, with the name scratched out in blue pen until the paper tore. A note in your mother\'s capitals is paperclipped to it: WHERE IS YOUR NAME TAG.',
+    fragment: 'nametag', thought: 'folder', sort: {
+      keep: 'The folder goes in a box with the name tag still inside it.',
+      toss: 'The folder goes in the black bag. You keep your hand on the bag a moment after.' } },
+  ledger: { room: 'dining', name: 'a ledger from her firm', label: 'Open a ledger from her firm',
+    desc: 'A green ledger with a cracked spine. Every client in a column, every column totaled, every total checked with a small tick. Inside the front cover she wrote her own name and the date she started, in handwriting that slants a little, younger than the capitals.',
+    thought: 'ledger', sort: {
+      keep: 'The ledger goes in a box. It weighs more than a book that size should.',
+      toss: 'The ledger goes in the black bag with the receipts. Every column still adds up.' } }
+};
+
+/* A thought is a sentence in her own voice. Let it stay (an hour, eases the room) or push it down (free, presses the room).
+   answer: reserved for the full game's third verb, "Answer it". Null for every Friday thought. */
+var THOUGHTS = {
+  leash: { text: 'She was gentler with the dogs than with anyone.', answer: null,
+    stay: 'You let the sentence finish. You remember her kneeling on this floor to clip the leash on, talking to the dogs in a voice she kept for them.' },
+  pins: { text: 'I sewed that pocket. Nobody ever asked who did.', answer: null,
+    stay: 'You let it stay. You run your thumb along the crooked stitches, and they hold.' },
+  floss: { text: 'Somebody was supposed to trip on this.', answer: null,
+    stay: 'You let it stay. You sit on the bottom stair with the floss across your knee and listen, the way you once listened here for footsteps.' },
+  candles: { text: 'She kept them in reach for twenty years.', answer: null,
+    stay: 'You let it stay. You stand the can back on the sill, where her hand would find it in the dark.' },
+  strainer: { text: 'We made it into a cable car. It ran from chair to chair all afternoon.', answer: null,
+    stay: 'You let it stay. Two chair backs, a length of string, the strainer swaying across the gap with a toy inside. Somebody was laughing on the other side.' },
+  menus: { text: 'I learned to eat standing up in here.', answer: null,
+    stay: 'You let it stay. You stand at the counter where you always stood and look at the chair nobody pulled out.' },
+  blanket: { text: 'That was my corner. I always took that corner.', answer: null,
+    stay: 'You let it stay. Your fingers find the loose thread before your eyes do.' },
+  guide: { text: 'I circled mine in pencil, small, where she wouldn\'t look.', answer: null,
+    stay: 'You let it stay. You find your own circles, faint as breath: Tuesday at eight, Thursday at half past seven.' },
+  folder: { text: 'Every September she asked me where it went.', answer: null,
+    stay: 'You let it stay. You sit on a box with the folder open on your knees, the way you once sat outside her door with it, waiting to be asked.' },
+  ledger: { text: 'She had good handwriting before she had rules.', answer: null,
+    stay: 'You let it stay. You trace her name inside the cover. The pen pressed lightly back then.' }
+};
+
+/* Pushing a thought down sends it into the hole in her mother's wall upstairs. One line per push; never explained. */
+var PUSH = [
+  'You push it down. Upstairs, in your mother\'s room, something small drops inside the wall.',
+  'You push it down. Somewhere over your head, the plaster takes it without a sound.',
+  'Down it goes. Above you, a soft knock inside the wall, like a coin reaching the bottom of a jar.',
+  'You push it down. Upstairs, the wall in her room settles around it.',
+  'You swallow it. A whisper of grit runs down the inside of a wall upstairs.',
+  'You push it down. The house takes it in, somewhere in her room, somewhere dark.',
+  'Down. Above you, something papery slides an inch and stops.',
+  'You push it down. The wall upstairs holds one more thing now.',
+  'You push it down, and the ceiling ticks once in the corner over the stairs.',
+  'You push it down. In your mother\'s room, the hole in the wall is a little less empty.'
+];
+
+/* Memory fragments: each one also becomes a card on the case board. */
+var FRAGMENTS = {
+  detergent: { card: 'Detergent · the way in',
+    text: 'The detergent reaches you before the light does: warm, clean, the one good smell this house ever had. For a second you are coming home from school through the back door, and nothing has happened yet.' },
+  keys: { card: 'Keys · hidden on purpose',
+    text: 'A voice comes back before the picture does. Your mother in this doorway, shouting liar, and the keys in your coat pocket the whole time. You did hide them. You still can\'t say why.' },
+  laugh: { card: 'Laugh track · through the wall',
+    text: 'The laugh track comes back to you through a wall, years ago, at night. You lay in bed and listened to a family on TV who talked to each other, and you breathed in time with the laughs.' },
+  nametag: { card: 'Name tag · HELLO MY NAME IS {old}',
+    text: 'You lost it the first week of school, in a house where nothing could ever be found, and you took the blame for it. You remember the scratching better than the name. Someone pressed hard.' },
+  uniform: { card: 'Uniform photo · framed for her coworkers',
+    text: 'She kept it on her desk at work. When coworkers asked about her family, she had a picture ready. The face in the frame is waiting for the photograph to be over.' },
+  floss: { card: 'Floss · a trap with one end',
+    text: 'At the fourth stair the floss comes back to you. A trap, meant for your brother and your sister. You sat on this stair a whole afternoon and never worked out how to tie the far end.' }
+};
+
+var STATE_WORDS = { keep: 'Keep it', donate: 'Donate it', toss: 'Throw it out' };
+
+module.exports = { ROOMS: ROOMS, ORDER: ORDER, LOCK_TIES: LOCK_TIES, OBJECTS: OBJECTS, THOUGHTS: THOUGHTS, PUSH: PUSH, FRAGMENTS: FRAGMENTS, STATE_WORDS: STATE_WORDS };
+
+};
+defs["src/data/prologue.js"] = function (module, exports, require) {
+/* Player Two: the prologue, twenty years ago. Content only.
+   Tokens: {name} is the name the player types, {NAME} is the same in capitals. */
+'use strict';
+
+module.exports = {
+  title: {
+    stamp: 'SAVE SLOT 01',
+    heading: 'Lantern Hollow',
+    lines: [
+      ['p', 'A cartridge clicks home. The screen fills with a harbor at dusk, a lighthouse turning, and a girl at the end of a pier holding a lantern up to the dark.'],
+      ['p', 'Beside you on the carpet, a second handheld chimes. The little green link light comes on between them.'],
+      ['hh', 'LANTERN HOLLOW · PRESS START']
+    ]
+  },
+
+  name: {
+    stamp: 'NEW FILE',
+    heading: 'Player 1',
+    lines: [
+      ['p', 'Wren has already typed her name on the second handheld. She turns her screen so you can see it: WREN, with a little lantern drawn after it in the last space.'],
+      ['hh', 'PLAYER 1, ENTER NAME']
+    ],
+    empty: 'The cursor blinks in the empty box. The game waits.',
+    after: [
+      ['hh', 'HELLO, {NAME}.'],
+      ['p', 'The detective on your screen lifts her lantern, as if she heard.']
+    ]
+  },
+
+  quiz: {
+    stamp: 'FILE 01',
+    heading: 'A few questions',
+    intro: 'Before the town lets you in, it wants to know you. Wren answered hers last week. She pretends to watch her own screen while you answer yours.',
+    questions: [
+      { key: 'animal', ask: 'FAVORITE ANIMAL?', options: [
+        { label: 'FOX', value: 'FOX', text: 'Wren nods once, as if you passed a test she set years ago.' },
+        { label: 'CAT', value: 'CAT', text: 'Wren says cats are allowed, but the fox will be jealous.' },
+        { label: 'TURTLE', value: 'TURTLE', text: 'Wren says turtles are the smartest, because they bring their house with them.' }
+      ] },
+      { key: 'grow', ask: 'WHAT DO YOU WANT TO BE WHEN YOU GROW UP?', options: [
+        { label: '[Leave it blank]', value: '', text: 'The cursor blinks in the empty box. You press A, and the game accepts it.' },
+        { label: '[Type something, then hold DELETE]', value: '', text: 'You type three letters. You hold DELETE until the box is empty again. The game accepts that too.' }
+      ] },
+      { key: 'friend', ask: 'WHO IS YOUR BEST FRIEND?', options: [
+        { label: 'WREN', value: 'WREN', text: 'Wren keeps her eyes on her screen. The tips of her ears go red.' },
+        { label: '[Leave it blank]', value: 'WREN', text: 'Wren leans over and types it on your screen herself: WREN. She doesn\'t say a word about it.' }
+      ] },
+      { key: 'afraid', ask: 'WHAT ARE YOU AFRAID OF?', options: [
+        { label: 'THE DARK GLASS DOOR', value: 'THE DARK GLASS DOOR', text: 'Downstairs, the glass back door holds the yard and the dark. You keep your eyes on the screen.' },
+        { label: 'NOTHING', value: 'NOTHING', text: 'The game accepts NOTHING. It has no way to check.' },
+        { label: '[Leave it blank]', value: '', text: 'The box stays empty. Downstairs, the glass back door holds the yard and the dark, the way it does every night.' }
+      ] },
+      { key: 'live', ask: 'IF YOU COULD LIVE ANYWHERE?', options: [
+        { label: 'HERE, IN LANTERN HOLLOW', value: 'HERE, IN LANTERN HOLLOW', text: 'On the title screen behind the questions, the lighthouse turns once.' },
+        { label: 'FAR AWAY', value: 'FAR AWAY', text: 'The game writes FAR AWAY in small capitals and files it.' },
+        { label: '[Leave it blank]', value: '', text: 'You leave it blank. The lighthouse keeps turning.' }
+      ] }
+    ],
+    done: 'THANK YOU, DETECTIVE. YOUR FIRST CASE IS WAITING.'
+  },
+
+  hedge: {
+    stamp: 'TWENTY YEARS AGO',
+    heading: 'The fox in the hedge',
+    open: [
+      ['p', 'Lantern Hollow at night: a lane, a fence, and a hedge as dark as a coat. A red ear sticks out beneath the leaves. Each time your detective takes a step, the ear folds flat.'],
+      ['p', 'On the other screen, Wren\'s detective waits at the end of the lane with her hands behind her back.']
+    ],
+    reach: [
+      'The ear vanishes. Wren slides the volume down on her handheld. "Listen. You can hear it breathing."',
+      'Your detective\'s hand comes back with a fistful of leaves. Something small and quick backs deeper into the hedge.',
+      'You stop halfway. Your thumb hovers over the button, and stays there.'
+    ],
+    call: [
+      '"Here, fox." The words come out of the tiny speaker as three beeps. The ear turns toward the sound and stays where it is.',
+      'You call again. Wren shakes her head without looking up. "It knows you\'re there. That\'s the problem."'
+    ],
+    lantern: 'Your detective sets the lantern down on the path. It throws a round pool of light, and the dark under the hedge looks less deep.',
+    sit: 'On her screen, Wren sits down on the path and leaves the fox a way out. You walk your detective over and sit her down too.',
+    wait: [
+      'You wait. Wren waits. The handhelds hum in your laps.',
+      'A nose comes out of the leaves, then a whisker, then nothing for a while. You keep waiting.',
+      'Downstairs, the dishwasher changes cycles. Neither of you moves.',
+      'Wren hums the town music under her breath, two bars, over and over, quiet enough for a fox.'
+    ],
+    out: [
+      ['p', 'The fox puts one paw into the light. Then the rest of it comes, thin and careful, with a burr caught in its coat. It sniffs your detective\'s sleeve and decides something.'],
+      ['hh', 'CASE CLOSED · THE FOX IN THE HEDGE'],
+      ['hh', 'THE FOX WILL FOLLOW YOU NOW.'],
+      ['p', 'Downstairs a door opens. Your mother calls up the stairs. The name she calls goes into the crackle of the little speaker, and you let it.'],
+      ['p', 'Your thumb is still on the button when the screen goes black. Wren\'s goes black at the same moment.']
+    ]
+  }
+};
+
+};
+defs["src/data/story.js"] = function (module, exports, require) {
+/* Player Two: the frame of Friday night. Arrival, the stairs, the chest, 2 a.m., and the first lock. Content only. */
+'use strict';
+
+module.exports = {
+  arrival: {
+    stamp: 'FRIDAY · 19:10', heading: 'The back door',
+    lines: [
+      ['p', 'Your mother has been dead three weeks. The van comes Monday at nine. You meant to do this in one day, and the drive already took the afternoon.'],
+      ['p', 'Planks cover the front door from the inside, so you come in the way the family always did: around the side, past the empty dog run, and in through the back door to the laundry room, carrying a stack of flat boxes under one arm.']
+    ],
+    frag: 'detergent',
+    rules: [
+      'Friday has six hours of evening left. Walking between rooms is free. Everything else you do takes an hour.',
+      'Objects bring back thoughts. Letting one stay takes an hour. Pushing it down costs nothing.',
+      'You brought six boxes for the whole weekend. What you keep is what you leave with.'
+    ]
+  },
+
+  dusk: {
+    text: 'The light is gone from every window. You have done what you are going to do tonight.',
+    early: 'You leave the rest of the evening downstairs with the lights on.'
+  },
+
+  stairs: {
+    text: 'You count the stairs on the way up without meaning to. Fourteen. You knew it would be fourteen.'
+  },
+
+  storage: {
+    stamp: 'FRIDAY · LATE', heading: 'The storage room',
+    text: 'Your old room has become a storage room. Her overflow fills it to the window: bags of clothes with the tags still on, a stack of picture frames turned to face the wall, an exercise bike wearing a coat. Someone left a bare mattress on the floor. There is a hatch in the ceiling you had forgotten. Under the window sits a packing chest with a sheet of paper taped across the lid: DO NOT, in your mother\'s upright capitals.',
+    warn: 'From downstairs, from {the}, comes the small metallic sound of a latch testing its fit.',
+    open: { label: 'Lift the note and open the chest' },
+    leave: { label: 'Make a bed and leave the chest alone',
+      text: 'You make a bed on the mattress with your coat for a blanket and lie with your back to the chest. The streetlight comes through the blinds in stripes. Some time after midnight, inside the chest, something chirps twice.',
+      chirpAgain: 'It is the same chirp you heard from the den.' },
+    openLate: { label: 'Open the chest' },
+    opened: {
+      text: 'The tape comes away with a strip of paint. Under a folded quilt: two handhelds face to face, a link cable wound around them both, a cartridge already in the first. Each has the same pale crescent worn into the A button, in exactly the same place.',
+      card: 'Two handhelds · worn the same',
+      hh: 'FILE 1 · 97% · LAST PLAYED 20 YEARS AGO'
+    },
+    plug: { label: 'Plug in the link cable' }
+  },
+
+  night: {
+    stamp: 'SATURDAY · 02:00', heading: 'Someone has boiled water',
+    wake: 'The kettle wakes you. Downstairs, someone is setting out cups.',
+    enter: 'Wren is barefoot in the kitchen, in a sweatshirt with the sleeves pulled down over her hands. She looks thirty-one, the age a younger sister would be. She has the kettle off the burner and two cups out. "{name}, hold the strainer."',
+    strainer: {
+      room: 'She takes the strainer down from its hook without looking, the way you find a light switch in your own house.',
+      keep: 'She has unwrapped the strainer from the dish towel in your box. "I would have kept it too."',
+      donate: 'She has fished the strainer out of the donation tray. "Things get damp by that door."',
+      toss: 'The strainer is in her hand. You put it in a black bag at eight o\'clock. She doesn\'t mention that, and neither do you.'
+    },
+    twoCups: 'They are the two cups you left out. She has washed yours.',
+    cableCar: 'You think of the string between the chair backs, and she smiles as if she heard it.',
+    pencil: 'A yellow pencil lies beside the sugar.',
+    choices: {
+      hold: { label: 'Hold the strainer for her',
+        text: 'You hold the strainer over the second cup, and she pours. Your hands remember the angle before you do.' },
+      ask: { label: 'Ask how long she has been here',
+        text: '"Long enough to know that tap spits," Wren says, and moves the cups before it does.' },
+      leave: { label: 'Go back upstairs',
+        text: 'You turn around in the doorway. Behind you Wren says, "Fine. I\'ll be in the kitchen. I\'m always in the kitchen."' }
+    },
+    reply: {
+      full: [
+        { id: 'tell', label: 'Say: "Tell me."', say: '"Tell me," you say.', fx: { closeness: 1, distance: -1 } },
+        { id: 'monday', label: 'Say: "I\'m only here till Monday."', say: '"I\'m only here till Monday," you say.', fx: { distance: 1, hope: -1 } },
+        { id: 'quiet', label: 'Say nothing', fx: { distance: 1 } }
+      ],
+      short: [
+        { id: 'mm', label: 'Say: "Mm."', say: '"Mm."', fx: {} },
+        { id: 'quiet', label: 'Say nothing', fx: { distance: 1 } }
+      ],
+      quiet: 'You say nothing. The fridge hums. Wren lets the quiet be.'
+    },
+    bed: { label: 'Go back to bed' },
+    slept: 'You climb the fourteen stairs, lie down by the chest, and sleep without dreaming.'
+  },
+
+  morning: {
+    stamp: 'SATURDAY · 07:12', heading: 'The first lock',
+    recap: {
+      hold: 'Last night Wren poured while you held the strainer. Your hands remembered the angle.',
+      ask: 'Last night you asked Wren how long she had been here, and she told you about the tap instead.',
+      leave: 'Last night you went back up without a word and lay awake listening to someone wash two cups.'
+    },
+    locked: {
+      laundry: 'The laundry room has locked. You find out from the kitchen side. The door won\'t give, and the back door, the only way in or out of this house, is on the far side of it. Detergent still comes through the keyhole, warm, as if the dryer just stopped.',
+      front: 'The front room has locked. You find out from the top of the stairs: the door at the bottom, which stood open your whole life, is shut, and the knob won\'t turn. You come down another way, a narrow back staircase into the kitchen, though you would have sworn this house had only one.',
+      kitchen: 'The kitchen has locked. Last night Wren made tea in there. This morning the door won\'t give, and through the gap at the bottom you can see the cups upside down on the rack.',
+      den: 'The den has locked. The TV is on behind the door, low, and an audience laughs every few seconds at nothing you can hear.',
+      dining: 'The dining room has locked. On the other side, the boxes shift their weight like people in a waiting room.'
+    },
+    note: 'On the door, taped at eye level, a sheet of paper in your mother\'s upright capitals: LEAVE THIS ONE FOR ME.',
+    hand: 'You stand and look at the capitals for a long time. You would know her hand anywhere.',
+    pushed: 'Under the paper you can feel the ridges of a sentence you stopped yourself from finishing.',
+    stayed: 'You find a pencil and write the words on the back of your hand before they have time to change.',
+    beep: 'From the kitchen comes the soft double beep of two handhelds finding each other.',
+    beepLocked: 'From behind the locked kitchen door comes the soft double beep of two handhelds finding each other.',
+    end: 'CONTINUE?'
+  }
+};
+
+};
+defs["src/data/wren.js"] = function (module, exports, require) {
+/* Player Two: Wren's lines for Friday night.
+   Variables (from the Bible): distance starts 6, closeness 2, hurt 3, hope 4. All clamp to 0..10.
+   Each pool is ordered by priority. The engine takes the first line whose condition holds and that
+   has not been used this run, so no line repeats.
+   when keys: distance, closeness, hurt, hope as [min, max]; pushed = thoughts pushed down (min);
+   hard = the line raises a hard subject, which shrinks her reply to one word or silence. */
+'use strict';
+
+module.exports = {
+  START: { distance: 6, closeness: 2, hurt: 3, hope: 4 },
+
+  /* Changes to Wren's variables from what the player does in the house. */
+  FX: {
+    easy: { distance: 1 },
+    hard: { distance: -1, hope: 1 },
+    stay: { distance: -1 },
+    push: { distance: 1 },
+    avoidMany: { distance: 1 },
+    chestOpen: { distance: -1 },
+    chestLeave: { distance: 1 },
+    cards: { hope: 1 },
+    keptStrainer: { closeness: 1 },
+    hold: { distance: -1, closeness: 1 },
+    ask: {},
+    leave: { distance: 1, closeness: -1, hurt: 2 },
+    lock: { hope: -1 }
+  },
+
+  /* After her reply on the bridge. */
+  bridge: [
+    { id: 'b-near', when: { distance: [0, 4] }, text: 'WREN: I KNEW YOU WOULD OPEN THE CHEST. YOU NEVER COULD LEAVE A RULE ALONE.' },
+    { id: 'b-far', when: { distance: [8, 10] }, text: 'WREN: I ALMOST STOPPED CHECKING. I HAVE A WHOLE LIFE OVER HERE, YOU KNOW. SORT OF.' },
+    { id: 'b-hurt', when: { hurt: [4, 10] }, text: 'WREN: YOU DIDN\'T SAY GOODBYE LAST TIME. YOU JUST STOPPED.' },
+    { id: 'b-quiet', when: {}, text: 'WREN: THE TOWN GOT QUIET WHILE YOU WERE GONE. EVERYBODY IS STILL HERE. THEY STOPPED COMING OUT.' }
+  ],
+
+  /* 2 a.m., after the strainer. */
+  kitchen: [
+    { id: 'k-unison', when: { distance: [0, 3] }, hard: true,
+      text: 'You start to tell her you never told anyone about the cable car, and Wren finishes it for you. "...and you never told anyone. I know. I was there."' },
+    { id: 'k-jaw', when: { pushed: 2 }, hard: false,
+      text: '"You\'re doing the thing with your jaw again." She says it to the kettle.' },
+    { id: 'k-go', when: { distance: [7, 10] }, hard: true,
+      text: '"I could go, you know." Wren turns her cup by the handle. "People do. You did."' },
+    { id: 'k-dryer', when: { closeness: [3, 10] }, hard: false,
+      text: '"You used to do your homework in the laundry room," Wren says. "On the floor in front of the dryer, with the door open, for the warm. You thought nobody knew."' },
+    { id: 'k-boxes', when: {}, hard: false,
+      text: '"Mom kept everything," Wren says. "You\'ll see. She kept the boxes the boxes came in."' }
+  ],
+
+  /* 2 a.m., closing. */
+  close: [
+    { id: 'c-both', when: { distance: [0, 3] }, text: '"Go to bed," you both say at the same moment, and neither of you laughs.' },
+    { id: 'c-hurt', when: { hurt: [4, 10] }, text: 'Wren takes her cup to the window and drinks it with her back to you.' },
+    { id: 'c-shoulder', when: { closeness: [4, 10] }, text: 'Wren bumps your shoulder with hers. "Go back to bed. The van doesn\'t care if you\'re tired."' },
+    { id: 'c-far', when: { distance: [8, 10] }, text: '"Don\'t wait up," Wren says, as if she were the one going out.' },
+    { id: 'c-den', when: { hope: [5, 10] }, text: '"We could do the den tomorrow," Wren says. "Together. If you want."' },
+    { id: 'c-rack', when: {}, text: 'Wren rinses both cups and sets them upside down on the rack. "Go to sleep. I\'ll be here."' }
+  ]
+};
+
+};
+defs["src/engine.js"] = function (module, exports, require) {
+/* Player Two: Friday night slice. Engine.
+   No DOM. Deterministic: the same command list always produces the same transcript.
+   Content lives in ./data/*. This file holds rules only. */
+'use strict';
+
+var PRO = require('./data/prologue.js');
+var HOUSE = require('./data/house.js');
+var HOL = require('./data/hollow.js');
+var ST = require('./data/story.js');
+var WREN = require('./data/wren.js');
+
+var R = HOUSE.ROOMS, O = HOUSE.OBJECTS, T = HOUSE.THOUGHTS, F = HOUSE.FRAGMENTS;
+
+/* The old name is never stored and never shown. Wherever the world uses it, the text carries {old},
+   and the engine prints this scratched-out mark in its place. */
+var MASK = '\u2592\u2592\u2592\u2592\u2592';
+
+var HOURS = 6;          // Friday evening
+var SLOTS = 6;          // box slots for the whole weekend
+var START_MIN = 19 * 60 + 10;
+var VOICE_AT = 7;       // pressure at which her spoken options shrink
+var FAR = 8;            // Wren distance at which her typed replies shrink too
+var PRESS = { push: 2, stay: -2, sort: -1, hard: -4, unentered: 3, idle: 1, hold: -2, leave: 2 };
+
+/* Verbs for a surfaced thought. "answer" arrives in the full game; the hook is here so data can opt in. */
+var VERBS = { stay: true, push: true, answer: false };
+
+function clamp(v) { return Math.max(0, Math.min(10, v)); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function hhmm(min) { var h = Math.floor(min / 60) % 24, m = min % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m; }
+function listNames(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1]; }
+var NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+
+function cleanName(v) {
+  v = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f{}<>]/g, '').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
+  return v.slice(0, 16).trim();
+}
+
+function Game() { this.reset(); }
+
+Game.prototype.reset = function () {
+  var s = this.s = {
+    phase: 'title', name: '', quiz: {}, qi: 0,
+    fox: { calm: 0, lantern: false, sat: false, reach: 0, call: 0, wait: 0 },
+    loc: 'laundry', hours: HOURS, p: {}, entered: {}, engaged: {}, held: {}, easy: {}, loudShown: {},
+    holding: null, pending: null, objs: {}, picked: {}, thoughts: {}, pushedIn: {}, pushed: 0, stayed: 0,
+    boxes: [], cards: [], frags: {}, questions: [], flags: {},
+    w: {}, used: {}, pushIdx: 0,
+    hol: { greeted: false, seen: {} },
+    night: { beat: 0, choice: null, hard: false },
+    warn: null, lock: null, ended: false
+  };
+  HOUSE.ORDER.forEach(function (r) { s.p[r] = R[r].start; s.pushedIn[r] = 0; });
+  Object.keys(O).forEach(function (o) { s.objs[o] = 'room'; });
+  Object.keys(WREN.START).forEach(function (k) { s.w[k] = WREN.START[k]; });
+  this.out = []; this.log = []; this.cmds = [];
+};
+
+/* ---------- output ---------- */
+
+Game.prototype.fmt = function (text, extra) {
+  var s = this.s;
+  text = String(text).replace(/\{name\}/g, s.name).replace(/\{NAME\}/g, s.name.toUpperCase()).replace(/\{old\}/g, MASK);
+  if (extra) for (var k in extra) text = text.split('{' + k + '}').join(extra[k]);
+  return text;
+};
+Game.prototype.say = function (type, text, extra) {
+  var e = { type: type, text: this.fmt(text, extra) };
+  this.out.push(e); this.log.push(e);
+};
+Game.prototype.lines = function (arr) { var self = this; arr.forEach(function (l) { self.say(l[0], l[1]); }); };
+Game.prototype.flush = function () { var o = this.out; this.out = []; return o; };
+Game.prototype.mark = function () { var v = this.view(); this.say('time', v.stamp + ' · ' + v.heading); };
+
+/* ---------- small rules ---------- */
+
+Game.prototype.press = function (r, d) { if (R[r]) this.s.p[r] = clamp(this.s.p[r] + d); };
+Game.prototype.wfx = function (fx) { var w = this.s.w; for (var k in fx) w[k] = clamp(w[k] + fx[k]); };
+Game.prototype.stageOf = function (r) { var p = this.s.p[r]; return p >= 7 ? 2 : (p >= 5 ? 1 : 0); };
+Game.prototype.maxPressure = function () { var s = this.s; return Math.max.apply(null, HOUSE.ORDER.map(function (r) { return s.p[r]; })); };
+Game.prototype.mostAvoided = function () {
+  var s = this.s, best = null;
+  HOUSE.LOCK_TIES.forEach(function (r) { if (best === null || s.p[r] > s.p[best]) best = r; });
+  return best;
+};
+Game.prototype.card = function (text) {
+  text = this.fmt(text);
+  if (this.s.cards.indexOf(text) >= 0) return;
+  this.s.cards.push(text);
+  this.say('card', 'NEW CARD · ' + text);
+};
+Game.prototype.fragment = function (key) {
+  var s = this.s; if (!key || s.frags[key]) return;
+  s.frags[key] = true;
+  this.say('frag', F[key].text);
+  this.card(F[key].card);
+};
+/* Pick the first unused line in a pool whose condition holds. Lines never repeat within a run. */
+Game.prototype.pick = function (pool) {
+  var s = this.s, w = s.w;
+  for (var i = 0; i < pool.length; i++) {
+    var l = pool[i], ok = !s.used[l.id];
+    for (var k in l.when) {
+      if (!ok) break;
+      if (k === 'pushed') ok = s.pushed >= l.when[k];
+      else ok = w[k] >= l.when[k][0] && w[k] <= l.when[k][1];
+    }
+    if (ok) { s.used[l.id] = true; return l; }
+  }
+  return null;
+};
+Game.prototype.voiceShrinks = function (hard, room) {
+  var s = this.s;
+  if (hard) return true;
+  if (room) return s.p[room] >= VOICE_AT;
+  return this.maxPressure() >= VOICE_AT || s.w.distance >= FAR;
+};
+
+/* ---------- house ---------- */
+
+Game.prototype.loud = function (r) {
+  var s = this.s, st = this.stageOf(r);
+  for (var i = 1; i <= st; i++) {
+    var k = r + i;
+    if (!s.loudShown[k]) { s.loudShown[k] = true; if (i === st) this.say('echo', R[r].loud[i - 1]); }
+  }
+};
+Game.prototype.enter = function (r) {
+  var s = this.s; s.loc = r;
+  this.say('room', R[r].name);
+  if (!s.entered[r]) { s.entered[r] = true; this.say('p', R[r].desc); }
+  this.loud(r);
+};
+Game.prototype.spend = function () {
+  this.s.hours--;
+  var v = this.view(); this.say('time', v.stamp);
+};
+Game.prototype.dusk = function () {
+  this.s.phase = 'dusk';
+  this.say('p', ST.dusk.text);
+};
+Game.prototype.afterHour = function () {
+  var s = this.s;
+  if (s.hours > 0 || s.phase !== 'house') return;
+  if (s.holding) {
+    this.say('p', 'The last of the light goes while you stand there. You leave ' + O[s.holding].name + ' where you found it.');
+    s.holding = null; s.pending = null;
+  }
+  this.dusk();
+};
+Game.prototype.nightfall = function () {
+  var s = this.s, never = 0, self = this;
+  HOUSE.ORDER.forEach(function (r) {
+    if (!s.entered[r]) { self.press(r, PRESS.unentered); never++; }
+    else if (!s.engaged[r]) self.press(r, PRESS.idle);
+  });
+  if (never >= 2) this.wfx(WREN.FX.avoidMany);
+  s.warn = this.mostAvoided();
+};
+Game.prototype.goUp = function () {
+  var s = this.s;
+  if (s.phase === 'house') this.say('p', ST.dusk.early);
+  this.nightfall();
+  s.phase = 'storage';
+  this.say('p', ST.stairs.text);
+  if (s.picked.floss) this.fragment('floss');
+  this.mark();
+  this.say('p', ST.storage.text);
+  this.say('echo', ST.storage.warn, { the: R[s.warn].the });
+};
+
+/* ---------- choices ---------- */
+
+Game.prototype.choices = function () {
+  var s = this.s, c = [], self = this;
+  function add(id, label, group, extra) { var o = { id: id, label: label, group: group || 'act' }; for (var k in extra) o[k] = extra[k]; c.push(o); }
+  switch (s.phase) {
+    case 'title': add('start', 'Press START'); break;
+    case 'name': break; // the page asks for a typed name: do('name', value)
+    case 'quiz':
+      PRO.quiz.questions[s.qi].options.forEach(function (o, i) { add('q:' + i, o.label, 'say'); });
+      break;
+    case 'hedge': {
+      var f = s.fox;
+      if (f.reach < PRO.hedge.reach.length) add('reach', 'Reach into the leaves');
+      if (f.call < PRO.hedge.call.length) add('call', 'Call to it');
+      if (!f.lantern) add('lantern', 'Set down the lantern');
+      if (f.lantern && !f.sat) add('sit', 'Sit beside Wren');
+      if (f.lantern && f.wait < PRO.hedge.wait.length) add('wait', 'Wait');
+      break;
+    }
+    case 'hedgeDone': add('later', 'Twenty years later', 'go'); break;
+    case 'house': {
+      var r = s.loc, room = R[r];
+      if (s.holding) {
+        var ob = O[s.holding];
+        if (s.pending) {
+          add('stay', 'Let it stay', 'thought', { cost: 1 });
+          add('push', 'Push it down', 'thought');
+          if (VERBS.answer && T[s.pending].answer) add('answer', 'Answer it', 'thought', { cost: 1 });
+        } else {
+          if (ob.sort.keep) add('keep', 'Keep it', 'sort', { cost: 1, disabled: s.boxes.length >= SLOTS, note: s.boxes.length >= SLOTS ? 'no box slots left' : (SLOTS - s.boxes.length) + ' of ' + SLOTS + ' box slots left' });
+          if (ob.sort.donate) add('donate', 'Donate it', 'sort', { cost: 1 });
+          if (ob.sort.toss) add('toss', 'Throw it out', 'sort', { cost: 1 });
+          add('setdown', 'Set it down', 'sort');
+        }
+        break;
+      }
+      if (!s.easy[r]) add('easy', room.easy.label, 'here', { cost: 1 });
+      if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
+      room.objects.forEach(function (o) { if (s.objs[o] === 'room') add('pick:' + o, O[o].label, 'here'); });
+      room.adj.forEach(function (a) { add('walk:' + a, 'Walk to ' + R[a].the, 'walk'); });
+      if (room.stairs) add('up', 'Go up to your old room', 'walk');
+      break;
+    }
+    case 'dusk': add('up', 'Go up to your old room', 'go'); break;
+    case 'storage': add('open', ST.storage.open.label, 'here', { hard: true }); add('leave', ST.storage.leave.label, 'here'); break;
+    case 'storageWait': add('openLate', ST.storage.openLate.label, 'here', { hard: true }); break;
+    case 'chestOpen': add('plug', ST.storage.plug.label, 'go'); break;
+    case 'boot': add('continue', 'CONTINUE', 'go'); break;
+    case 'bridge':
+      if (!s.hol.greeted) {
+        var set = this.voiceShrinks(false) ? HOL.reply.short : HOL.reply.full;
+        set.forEach(function (o) { add('reply:' + o.id, o.label, 'say'); });
+      } else {
+        if (!s.hol.seen.poster) add('poster', HOL.poster.label, 'here');
+        if (!s.hol.seen.fox) add('fox', HOL.fox.label, 'here');
+        if (!s.hol.seen.notebook) add('notebook', HOL.notebook.label, 'here');
+        add('cross', HOL.cross.label, 'go');
+      }
+      break;
+    case 'case': add('save', HOL.save.label, 'go'); break;
+    case 'night':
+      if (s.night.beat === 0) {
+        ['hold', 'ask', 'leave'].forEach(function (k) { add('night:' + k, ST.night.choices[k].label, 'say'); });
+      } else if (s.night.beat === 1) {
+        var rs = this.voiceShrinks(s.night.hard, 'kitchen') ? ST.night.reply.short : ST.night.reply.full;
+        rs.forEach(function (o) { add('say:' + o.id, o.label, 'say'); });
+      } else add('bed', ST.night.bed.label, 'go');
+      break;
+    default: break;
+  }
+  return c;
+};
+
+/* ---------- commands ---------- */
+
+/* Run one command. Returns the new output, or null if the command isn't available right now. */
+Game.prototype.do = function (id, val) {
+  var s = this.s;
+  if (s.ended) return null;
+  if (id === 'name') {
+    if (s.phase !== 'name') return null;
+    var n = cleanName(val);
+    if (!n) return null;
+    this.cmds.push(['name', n]);
+    this.say('cmd', 'Name: ' + n);
+    s.name = n;
+    this.lines(PRO.name.after);
+    s.phase = 'quiz'; this.mark();
+    this.say('p', PRO.quiz.intro);
+    this.say('hh', PRO.quiz.questions[0].ask);
+    return this.flush();
+  }
+  var ch = this.choices().filter(function (c) { return c.id === id && !c.disabled; })[0];
+  if (!ch) return null;
+  this.cmds.push(id);
+  this.say('cmd', ch.label);
+  this.act(id);
+  return this.flush();
+};
+
+Game.prototype.act = function (id) {
+  var s = this.s, parts = id.split(':'), verb = parts[0], arg = parts[1];
+  switch (s.phase) {
+    case 'title': s.phase = 'name'; this.mark(); this.lines(PRO.name.lines); return;
+    case 'quiz': return this.answerQuiz(+arg);
+    case 'hedge': return this.hedge(verb);
+    case 'hedgeDone': return this.arrive();
+    case 'house': return this.house(verb, arg);
+    case 'dusk': return this.goUp();
+    case 'storage': case 'storageWait': return this.chest(verb);
+    case 'chestOpen': s.phase = 'boot'; this.mark(); this.lines(HOL.boot.lines); return;
+    case 'boot': s.phase = 'bridge'; this.mark(); this.lines(HOL.bridge.lines); return;
+    case 'bridge': return this.bridge(verb, arg);
+    case 'case': return this.toNight();
+    case 'night': return this.night(verb, arg);
+  }
+};
+
+Game.prototype.answerQuiz = function (i) {
+  var s = this.s, q = PRO.quiz.questions[s.qi], o = q.options[i];
+  s.quiz[q.key] = o.value;
+  this.say('p', o.text);
+  s.qi++;
+  if (s.qi < PRO.quiz.questions.length) { this.say('hh', PRO.quiz.questions[s.qi].ask); return; }
+  this.say('hh', PRO.quiz.done);
+  s.phase = 'hedge'; this.mark();
+  this.lines(PRO.hedge.open);
+};
+
+Game.prototype.hedge = function (verb) {
+  var f = this.s.fox, H = PRO.hedge;
+  if (verb === 'reach') { this.say('p', H.reach[f.reach++]); f.calm = Math.max(0, f.calm - 1); }
+  else if (verb === 'call') this.say('p', H.call[f.call++]);
+  else if (verb === 'lantern') { f.lantern = true; f.calm++; this.say('p', H.lantern); }
+  else if (verb === 'sit') { f.sat = true; f.calm++; this.say('p', H.sit); }
+  else if (verb === 'wait') { this.say('p', H.wait[f.wait++]); f.calm++; }
+  if (f.lantern && f.calm >= 3) {
+    this.lines(H.out);
+    this.s.phase = 'hedgeDone';
+  }
+};
+
+Game.prototype.arrive = function () {
+  var s = this.s, A = ST.arrival;
+  s.phase = 'house'; this.mark();
+  this.lines(A.lines);
+  this.fragment(A.frag);
+  var self = this; A.rules.forEach(function (t) { self.say('sys', t); });
+  this.enter('laundry');
+};
+
+Game.prototype.house = function (verb, arg) {
+  var s = this.s, r = s.loc, room = R[r], ob, th;
+  switch (verb) {
+    case 'walk': this.enter(arg); return;
+    case 'up': this.goUp(); return;
+    case 'easy':
+      this.spend(); s.easy[r] = true;
+      this.say('p', room.easy.text);
+      this.press(r, room.easy.press);
+      this.wfx({ distance: room.easy.distance });
+      this.fragment(room.easy.fragment);
+      this.loud(r);
+      break;
+    case 'hard':
+      this.spend(); s.held[r] = true; s.engaged[r] = true;
+      this.say('p', room.hard.text);
+      this.press(r, PRESS.hard);
+      this.wfx(WREN.FX.hard);
+      if (room.hard.flag) s.flags[room.hard.flag] = true;
+      this.fragment(room.hard.fragment);
+      break;
+    case 'pick':
+      ob = O[arg]; s.holding = arg;
+      if (!s.picked[arg]) {
+        s.picked[arg] = true;
+        this.say('p', ob.desc);
+        if (ob.thought && !s.thoughts[ob.thought]) { s.pending = ob.thought; this.say('thought', T[ob.thought].text); }
+        this.fragment(ob.fragment);
+      }
+      return;
+    case 'stay':
+      th = s.pending; this.spend();
+      this.say('p', T[th].stay);
+      s.thoughts[th] = 'stay'; s.stayed++; s.pending = null; s.engaged[r] = true;
+      this.press(r, PRESS.stay); this.wfx(WREN.FX.stay);
+      break;
+    case 'push':
+      th = s.pending;
+      this.say('echo', HOUSE.PUSH[s.pushIdx++ % HOUSE.PUSH.length]);
+      s.thoughts[th] = 'push'; s.pushed++; s.pushedIn[r]++; s.pending = null;
+      this.press(r, PRESS.push); this.wfx(WREN.FX.push);
+      this.loud(r);
+      return;
+    case 'keep': case 'donate': case 'toss':
+      ob = O[s.holding]; this.spend();
+      s.objs[s.holding] = verb;
+      if (verb === 'keep') s.boxes.push(s.holding);
+      this.say('p', ob.sort[verb]);
+      if (verb === 'keep') this.say('sys', 'Box slots used: ' + s.boxes.length + ' of ' + SLOTS + '.');
+      s.holding = null; s.engaged[r] = true;
+      this.press(r, PRESS.sort);
+      break;
+    case 'setdown': s.holding = null; return;
+  }
+  this.afterHour();
+};
+
+Game.prototype.chest = function (verb) {
+  var s = this.s, C = ST.storage;
+  if (verb === 'leave') {
+    this.say('p', C.leave.text);
+    if (s.flags.chirp) this.say('p', C.leave.chirpAgain);
+    this.wfx(WREN.FX.chestLeave);
+    s.phase = 'storageWait';
+    return;
+  }
+  if (verb === 'open') this.wfx(WREN.FX.chestOpen);
+  this.say('p', C.opened.text);
+  this.card(C.opened.card);
+  this.say('hh', C.opened.hh);
+  s.phase = 'chestOpen';
+};
+
+Game.prototype.bridge = function (verb, arg) {
+  var s = this.s, H = HOL;
+  if (verb === 'reply') {
+    var o = H.reply.full.concat(H.reply.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say); else this.say('p', H.reply.silent);
+    this.wfx(o.fx); s.hol.greeted = true;
+    var l = this.pick(WREN.bridge); if (l) this.say('wren', l.text);
+    return;
+  }
+  if (verb === 'cross') {
+    this.say('p', H.cross.text);
+    this.lines(H.cross.open);
+    s.questions.push(H.cross.question);
+    if (s.cards.length >= 5) this.wfx(WREN.FX.cards);
+    s.phase = 'case';
+    return;
+  }
+  var it = H[verb]; s.hol.seen[verb] = true;
+  if (it.lines) this.lines(it.lines); else this.say('p', it.text);
+  this.card(it.card);
+};
+
+Game.prototype.toNight = function () {
+  var s = this.s, N = ST.night;
+  this.lines(HOL.save.lines);
+  s.phase = 'night'; this.mark();
+  this.say('p', N.wake);
+  this.say('p', N.enter);
+  var extra = [N.strainer[s.objs.strainer]];
+  if (s.flags.twoCups) extra.push(N.twoCups);
+  if (s.thoughts.strainer === 'stay') extra.push(N.cableCar);
+  if (s.hol.seen.fox) extra.push(N.pencil);
+  this.say('p', extra.join(' '));
+  if (s.objs.strainer === 'keep') this.wfx(WREN.FX.keptStrainer);
+};
+
+Game.prototype.night = function (verb, arg) {
+  var s = this.s, N = ST.night, l;
+  if (verb === 'night') {
+    s.night.choice = arg;
+    this.say('p', N.choices[arg].text);
+    this.wfx(WREN.FX[arg]);
+    if (arg === 'hold') this.press('kitchen', PRESS.hold);
+    if (arg === 'leave') { this.press('kitchen', PRESS.leave); s.night.beat = 2; return; }
+    l = this.pick(WREN.kitchen);
+    this.say('speech', l.text); s.night.hard = !!l.hard;
+    s.night.beat = 1;
+    return;
+  }
+  if (verb === 'say') {
+    var o = N.reply.full.concat(N.reply.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say); else this.say('p', N.reply.quiet);
+    this.wfx(o.fx);
+    l = this.pick(WREN.close); this.say('speech', l.text);
+    s.night.beat = 2;
+    return;
+  }
+  if (verb === 'bed') { this.say('p', N.slept); this.morning(); }
+};
+
+Game.prototype.morning = function () {
+  var s = this.s, M = ST.morning;
+  s.lock = this.mostAvoided();
+  this.wfx(WREN.FX.lock);
+  s.phase = 'end'; this.mark();
+  this.say('p', M.recap[s.night.choice]);
+  this.say('p', M.locked[s.lock]);
+  this.say('p', M.note);
+  this.say('p', M.hand);
+  if (s.pushedIn[s.lock] > 0) this.say('p', M.pushed);
+  else if (s.stayed > 0) this.say('p', M.stayed);
+  this.say('sys', this.boxLine());
+  this.say('p', s.lock === 'kitchen' ? M.beepLocked : M.beep);
+  this.say('hh', M.end);
+  s.ended = true;
+};
+
+Game.prototype.boxLine = function () {
+  var b = this.s.boxes, left = SLOTS - b.length;
+  if (!b.length) return 'Your six boxes are still flat. You have the rest of the weekend to fill them.';
+  return cap(listNames(b.map(function (k) { return O[k].name; }))) + (b.length === 1 ? ' rides' : ' ride') + ' in your boxes. ' +
+    (left ? cap(NUM[left]) + ' of six ' + (left === 1 ? 'is' : 'are') + ' still flat.' : 'Every box is full.');
+};
+
+/* ---------- view (for the page; never part of the transcript) ---------- */
+
+Game.prototype.clock = function () {
+  var used = HOURS - this.s.hours, m = START_MIN + used * 60;
+  return (m >= 24 * 60 ? 'FRIDAY NIGHT · ' : 'FRIDAY · ') + hhmm(m);
+};
+Game.prototype.view = function () {
+  var s = this.s, ph = s.phase, stamp, heading, scene;
+  switch (ph) {
+    case 'title': stamp = PRO.title.stamp; heading = PRO.title.heading; scene = 'title'; break;
+    case 'name': stamp = PRO.name.stamp; heading = PRO.name.heading; scene = 'handhelds'; break;
+    case 'quiz': stamp = PRO.quiz.stamp; heading = PRO.quiz.heading; scene = 'handhelds'; break;
+    case 'hedge': stamp = PRO.hedge.stamp; heading = PRO.hedge.heading; scene = 'hedge'; break;
+    case 'hedgeDone': stamp = 'CASE CLOSED'; heading = 'A burr in its coat'; scene = 'black'; break;
+    case 'house': stamp = this.clock(); heading = R[s.loc].name; scene = s.loc; break;
+    case 'dusk': stamp = this.clock(); heading = 'The light goes'; scene = s.loc; break;
+    case 'storage': case 'storageWait': stamp = ST.storage.stamp; heading = ST.storage.heading; scene = 'storage'; break;
+    case 'chestOpen': stamp = ST.storage.stamp; heading = 'File 01 · 97%'; scene = 'storage'; break;
+    case 'boot': stamp = HOL.boot.stamp; heading = HOL.boot.heading; scene = 'boot'; break;
+    case 'bridge': stamp = HOL.bridge.stamp; heading = HOL.bridge.heading; scene = 'bridge'; break;
+    case 'case': stamp = HOL.bridge.stamp; heading = 'The Missing Girl'; scene = 'bridge'; break;
+    case 'night': stamp = ST.night.stamp; heading = ST.night.heading; scene = 'kitchenNight'; break;
+    case 'end': stamp = ST.morning.stamp; heading = ST.morning.heading; scene = 'morning'; break;
+  }
+  var inHouse = ph === 'house' || ph === 'dusk';
+  return {
+    phase: ph, stamp: stamp, heading: heading, scene: scene,
+    awaitName: ph === 'name', ended: s.ended,
+    loc: inHouse ? s.loc : null,
+    note: inHouse ? R[s.loc].note : (ph === 'storage' ? 'DO NOT' : (ph === 'end' ? 'LEAVE THIS ONE FOR ME' : null)),
+    hours: inHouse ? s.hours : null, hoursMax: HOURS,
+    holding: s.holding ? O[s.holding].name : null,
+    thought: s.pending ? T[s.pending].text : null,
+    boxes: { used: s.boxes.length, max: SLOTS, items: s.boxes.map(function (k) { return O[k].name; }) },
+    cards: s.cards.slice(), questions: s.questions.slice(),
+    lock: s.lock, objs: s.objs, flags: s.flags, fox: s.fox, hol: s.hol, night: s.night, held: s.held, easy: s.easy,
+    debug: { p: JSON.parse(JSON.stringify(s.p)), w: JSON.parse(JSON.stringify(s.w)) }
+  };
+};
+
+Game.prototype.start = function () { this.mark(); this.lines(PRO.title.lines); return this.flush(); };
+Game.prototype.transcript = function () {
+  return this.log.map(function (e) {
+    if (e.type === 'cmd') return '> ' + e.text;
+    if (e.type === 'time') return '\n== ' + e.text + ' ==';
+    if (e.type === 'room') return '-- ' + e.text + ' --';
+    return e.text;
+  }).join('\n');
+};
+
+/* Rebuild a game from its command list. Throws if a command isn't available at its step. */
+Game.replay = function (cmds) {
+  var g = new Game(); g.start();
+  cmds.forEach(function (c, i) {
+    var r = Array.isArray(c) ? g.do(c[0], c[1]) : g.do(c);
+    if (r === null) throw new Error('replay: command ' + i + ' (' + JSON.stringify(c) + ') is not available');
+  });
+  return g;
+};
+
+Game.MASK = MASK; Game.HOURS = HOURS; Game.SLOTS = SLOTS; Game.VERBS = VERBS; Game.PRESS = PRESS;
+Game.ROOMS = R; Game.ORDER = HOUSE.ORDER; Game.cleanName = cleanName;
+
+module.exports = Game;
+
+};
+return { Game: load("src/engine.js") };
+})();
+</script>
+<script>
+/* Player Two: small pixel scenes on a 192 x 72 canvas.
+   Two palettes: the house (dusty, warm, tired) and Lantern Hollow (a handheld's four greens and one lamp). */
+(function () {
+'use strict';
+var W = 192, H = 72;
+
+var HS = {
+  night: '#1d1a24', wall: '#37313e', line: '#453947', floor: '#61505a', floorD: '#4d3f48',
+  wood: '#806973', woodD: '#5e4b55', dark: '#2a2430', cream: '#e4d3ab', paper: '#ece2c8', light: '#ddbf94',
+  win: '#575b79', winD: '#3e4262', metal: '#9a93a0', metalD: '#6f6877', rust: '#8a5a3c', red: '#a8423a',
+  amber: '#e0a95a', box: '#9c7c5c', boxD: '#7a5e45', green: '#4f6b4a', tv: '#8fb3a8', skin: '#d8b49a',
+  hair: '#3b2a2a', shirt: '#7d86a8', dawn: '#e9c99a'
+};
+var LH = { deep: '#0f2328', dark: '#1f3f40', mid: '#3f6b5b', moss: '#7f9f6a', pale: '#d6dca4', lamp: '#f2b04a', fox: '#e2865a', ink: '#0a1719' };
+
+var g;
+function r(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+function px(x, y, c) { r(x, y, 1, 1, c); }
+
+/* people, very small */
+function girl(x, y, P, lamp, lit) { // a detective, 4 wide, 10 tall, feet at y
+  r(x + 1, y - 10, 3, 3, P.pale); r(x, y - 7, 5, 5, P.mid); r(x + 1, y - 2, 1, 2, P.ink); r(x + 3, y - 2, 1, 2, P.ink);
+  if (lamp) { r(x + 5, y - 6, 2, 3, lit ? P.lamp : P.dark); if (lit) { px(x + 7, y - 6, P.lamp); px(x + 4, y - 7, P.lamp); } }
+}
+function wren(x, y) { // Wren in the house at night: sweatshirt, sleeves over hands
+  r(x + 1, y - 22, 6, 2, HS.hair); r(x, y - 20, 8, 6, HS.hair); r(x + 2, y - 20, 4, 5, HS.skin);
+  r(x, y - 14, 8, 9, HS.shirt); r(x - 1, y - 12, 2, 6, HS.shirt); r(x + 7, y - 12, 2, 6, HS.shirt);
+  r(x + 1, y - 5, 2, 5, HS.dark); r(x + 5, y - 5, 2, 5, HS.dark); r(x + 1, y, 2, 1, HS.skin); r(x + 5, y, 2, 1, HS.skin);
+}
+function stars(P, n) { for (var i = 0; i < n; i++) px((i * 37 + 11) % W, (i * 17 + 3) % 26, i % 3 ? P.moss : P.pale); }
+function note(x, y, w) { r(x, y, w || 8, 5, HS.paper); r(x + 1, y + 1, (w || 8) - 2, 1, HS.dark); r(x + 1, y + 3, (w || 8) - 3, 1, HS.dark); }
+function walls(base) {
+  r(0, 0, W, 52, base || HS.wall);
+  for (var x = 3; x < W; x += 7) r(x, 0, 1, 52, HS.line);
+  r(0, 52, W, 20, HS.floor); r(0, 52, W, 1, HS.floorD);
+}
+function boxStack(x, y, w, h, n) {
+  for (var i = 0; i < n; i++) { var yy = y - (i + 1) * h; r(x, yy, w, h - 1, i % 2 ? HS.box : HS.boxD); r(x + 2, yy + 2, w - 4, 1, HS.paper); }
+}
+
+var SC = {};
+
+SC.title = function () {
+  var P = LH; r(0, 0, W, H, P.deep); stars(P, 30);
+  r(0, 44, W, 28, P.dark); for (var i = 0; i < 14; i++) r((i * 29) % W, 48 + (i % 5) * 4, 9, 1, P.mid);
+  r(150, 14, 9, 30, P.pale); r(150, 20, 9, 2, P.mid); r(150, 30, 9, 2, P.mid); r(149, 10, 11, 4, P.mid); r(152, 11, 5, 2, P.lamp);
+  r(120, 11, 30, 1, P.moss); r(159, 11, 30, 1, P.moss);
+  r(10, 42, 70, 3, P.mid); for (var x = 14; x < 80; x += 12) r(x, 45, 2, 12, P.mid);
+  girl(72, 42, P, true, true); r(76, 33, 6, 6, 'rgba(242,176,74,0.25)');
+};
+
+SC.handhelds = function (v) {
+  r(0, 0, W, H, '#3a3240'); for (var i = 0; i < 40; i++) px((i * 41) % W, (i * 23) % H, '#443a4a');
+  function unit(x, lit) {
+    r(x, 10, 34, 54, '#b9b4bf'); r(x + 1, 11, 32, 1, '#d8d3dc'); r(x + 4, 14, 26, 20, '#2b2b33');
+    r(x + 6, 16, 22, 16, lit ? LH.dark : '#1b1b20');
+    if (lit) { r(x + 8, 18, 18, 2, LH.moss); r(x + 8, 22, 12, 2, LH.mid); r(x + 8, 26, 15, 2, LH.mid); r(x + 22, 27, 2, 3, LH.lamp); }
+    r(x + 6, 42, 9, 3, '#55505c'); r(x + 9, 39, 3, 9, '#55505c'); r(x + 22, 40, 4, 4, '#a8423a'); r(x + 27, 43, 4, 4, '#a8423a');
+    r(x + 23, 41, 2, 1, '#e8c0b0');
+  }
+  unit(36, true); unit(122, true);
+  g.strokeStyle = '#26222c'; g.lineWidth = 1; g.beginPath(); g.moveTo(53, 10); g.bezierCurveTo(70, -6, 120, -6, 139, 10); g.stroke();
+  r(94, 6, 3, 2, '#7ce08a');
+};
+
+SC.hedge = function (v) {
+  var P = LH, f = v.fox || {}, out = v.phase !== 'hedge';
+  r(0, 0, W, H, P.deep); stars(P, 24); r(160, 6, 7, 7, P.pale);
+  r(0, 40, W, 32, P.dark); r(0, 50, W, 6, P.mid);
+  for (var x = 0; x < W; x += 16) r(x, 36, 2, 14, P.moss);
+  r(0, 38, W, 1, P.moss);
+  for (var i = 0; i < 22; i++) r(i * 3, 26 + (i * 7) % 6, 9, 24, i % 2 ? P.dark : P.ink);
+  if (f.lantern) { r(70, 46, 30, 10, 'rgba(242,176,74,0.22)'); r(84, 48, 2, 3, P.lamp); }
+  var fx = out ? 82 : 56;
+  if (out || f.calm >= 1) { r(fx, 52, 9, 4, P.fox); r(fx + 7, 49, 4, 4, P.fox); r(fx + 9, 48, 2, 2, P.fox); px(fx - 1, 53, P.pale); }
+  else r(58, 48, 2, 3, P.fox);
+  girl(f.sat ? 98 : 92, f.sat ? 58 : 56, P, !f.lantern, true);
+  girl(140, f.sat ? 58 : 56, P, false, false);
+};
+
+SC.black = function () { r(0, 0, W, H, '#050507'); r(95, 35, 2, 1, '#202028'); };
+
+SC.laundry = function (v) {
+  walls(); var o = v.objs || {}, held = v.held || {};
+  r(14, 26, 28, 26, '#d9d4cc'); r(14, 26, 28, 3, '#bdb7ae'); r(22, 33, 12, 12, '#8e8a96'); r(24, 35, 8, 8, '#5e5a66');
+  r(46, 26, 28, 26, '#d9d4cc'); r(46, 26, 28, 3, '#bdb7ae'); r(54, 33, 12, 12, HS.dark); r(66, 32, 12, 13, '#cfc9c0'); r(56, 35, 8, 8, '#e7b88a');
+  r(98, 10, 16, 42, HS.metal); r(98, 10, 16, 2, HS.metalD); r(102, 2, 3, 8, HS.metalD); r(95, 4, 26, 2, HS.rust);
+  if (!held.laundry) { px(108, 7, HS.rust); r(106, 8, 4, 3, '#b08a5a'); }
+  r(146, 6, 30, 46, HS.woodD); r(149, 9, 24, 26, HS.winD);
+  for (var y = 10; y < 34; y += 2) r(149, y, 24, 1, '#8b8194');
+  for (var x = 149; x < 173; x += 3) r(x, 30 + (x % 4), 2, 4 - (x % 4), HS.winD);
+  r(168, 36, 3, 2, HS.amber);
+  if (o.leash === 'room') { r(169, 38, 1, 10, HS.red); r(167, 47, 4, 2, HS.red); }
+  if (o.pins === 'room') { r(80, 30, 9, 9, '#b7a17c'); r(82, 34, 5, 3, '#9b8462'); }
+  note(152, 38, 12);
+  r(10, 55, 40, 10, HS.floorD);
+};
+
+SC.front = function (v) {
+  walls(); var o = v.objs || {}, held = v.held || {};
+  r(8, 8, 34, 30, HS.winD); r(6, 6, 10, 36, '#6b3438'); r(34, 6, 10, 36, '#6b3438');
+  r(8, 38, 34, 3, HS.wood);
+  if (o.candles === 'room') { r(22, 32, 7, 6, '#9a8f86'); r(23, 30, 1, 2, HS.cream); r(25, 30, 1, 2, HS.cream); r(27, 30, 1, 2, HS.cream); }
+  r(70, 6, 36, 46, HS.woodD); r(74, 10, 28, 22, '#7d8ab0');
+  g.strokeStyle = HS.cream; g.lineWidth = 1; g.beginPath(); g.moveTo(80, 12); g.lineTo(88, 22); g.lineTo(84, 30); g.moveTo(96, 11); g.lineTo(90, 20); g.stroke();
+  var lift = held.front ? 2 : 0;
+  r(66, 14, 44, 5, HS.wood); r(66, 26, 44, 5, HS.wood); r(66, 38 - lift, 44, 5, HS.wood);
+  if (lift) r(68, 43 - lift, 40, 2, '#c7c08a');
+  [16, 28, 40].forEach(function (y) { px(68, y, HS.dark); px(107, y, HS.dark); });
+  r(80, 27, 14, 2, HS.dark);
+  for (var i = 0; i < 8; i++) r(130 + i * 7, 46 - i * 6, 62 - i * 7, 6, i % 2 ? HS.wood : HS.woodD);
+  r(126, 22, 3, 30, HS.woodD); r(125, 20, 5, 3, HS.wood);
+  g.strokeStyle = HS.wood; g.beginPath(); g.moveTo(128, 22); g.lineTo(186, -20); g.stroke();
+  if (o.floss === 'room') { r(124, 44, 7, 1, '#c9c3ba'); r(124, 46, 7, 1, '#c9c3ba'); r(130, 52, 14, 1, '#b5aea5'); }
+};
+
+SC.kitchen = function (v, night) {
+  walls(night ? '#2d2833' : null); var o = v.objs || {}, f = v.flags || {};
+  r(70, 8, 40, 26, night ? '#1b1d33' : HS.win); r(89, 8, 2, 26, HS.dark); r(70, 20, 40, 2, HS.dark);
+  r(0, 38, W, 4, HS.cream); r(0, 42, W, 14, HS.woodD); for (var x = 10; x < W; x += 30) r(x, 44, 26, 10, HS.wood);
+  r(78, 38, 26, 3, HS.metalD); r(88, 30, 2, 8, HS.metal); r(88, 30, 6, 2, HS.metal);
+  if (o.strainer === 'room' && !night) { r(118, 20, 1, 4, HS.dark); r(114, 24, 10, 5, '#eeeae0'); r(114, 24, 10, 1, '#4a64a8'); px(117, 27, HS.dark); }
+  r(150, 30, 14, 8, HS.dark); r(152, 26, 10, 5, '#3d3a44'); r(156, 24, 2, 2, '#3d3a44');
+  if (o.menus === 'room') { r(24, 42, 20, 4, HS.wood); r(26, 39, 16, 4, '#efe6cf'); r(28, 38, 12, 1, '#c7533f'); }
+  note(152, 12, 12);
+  if (f.twoCups || night) { r(60, 34, 5, 4, '#eeeae0'); r(66, 34, 5, 4, '#e6c9a8'); }
+  if (night) {
+    r(70, 8, 40, 26, 'rgba(0,0,0,0)');
+    r(0, 0, W, H, 'rgba(255,190,120,0.06)');
+    r(124, 6, 8, 3, HS.amber); r(122, 9, 12, 1, 'rgba(224,169,90,0.6)');
+    px(62, 30, '#c9c3cc'); px(63, 28, '#c9c3cc'); px(68, 31, '#c9c3cc'); px(67, 29, '#c9c3cc');
+    wren(40, 52);
+    r(48, 36, 12, 6, '#eeeae0'); r(48, 36, 12, 1, '#4a64a8');
+    if (v.hol && v.hol.seen && v.hol.seen.fox) r(74, 37, 8, 1, '#e6c14a');
+  }
+};
+
+SC.den = function (v) {
+  r(0, 0, W, 52, '#4a3a33'); for (var x = 0; x < W; x += 12) r(x, 0, 1, 52, '#3a2c27');
+  r(0, 52, W, 20, '#5a4640');
+  var on = v.easy && v.easy.den && !(v.held || {}).den;
+  r(30, 44, 30, 10, HS.metalD); r(32, 54, 2, 6, HS.dark); r(56, 54, 2, 6, HS.dark);
+  r(28, 18, 34, 26, '#2e2a2c'); r(31, 21, 24, 19, on ? HS.tv : '#3c4044'); r(57, 24, 3, 2, HS.amber);
+  if (on) { r(34, 26, 8, 6, '#d9e8d8'); r(44, 28, 8, 6, '#c7dccf'); }
+  g.strokeStyle = HS.metal; g.beginPath(); g.moveTo(44, 18); g.lineTo(34, 4); g.moveTo(46, 18); g.lineTo(58, 5); g.stroke();
+  r(34, 16, 22, 2, HS.paper);
+  r(96, 34, 80, 20, '#6b4a36'); r(96, 28, 80, 8, '#5b3e2d'); r(92, 30, 6, 24, '#5b3e2d'); r(174, 30, 6, 24, '#5b3e2d');
+  r(100, 38, 34, 6, '#7a5640'); r(136, 38, 34, 6, '#7a5640');
+  var o = v.objs || {};
+  if (o.blanket === 'room') { for (var i = 0; i < 4; i++) r(166 + (i % 2) * 4, 26 + i * 4, 4, 4, ['#c8743c', '#7a4f32', '#c9b35a', '#c8743c'][i]); }
+  if (o.guide === 'room') { r(118, 34, 12, 5, HS.paper); r(120, 35, 3, 2, HS.red); }
+};
+
+SC.dining = function (v) {
+  walls('#3a3240');
+  boxStack(0, 56, 22, 9, 6); boxStack(22, 56, 20, 8, 7); boxStack(42, 56, 24, 10, 5); boxStack(66, 56, 16, 9, 6);
+  boxStack(110, 56, 18, 9, 6); boxStack(128, 56, 22, 8, 7); boxStack(150, 56, 20, 10, 5); boxStack(170, 56, 22, 9, 6);
+  r(84, 20, 24, 36, '#2a2430'); r(86, 44, 2, 12, HS.woodD); r(104, 44, 2, 12, HS.woodD); r(84, 42, 24, 3, HS.wood);
+  r(82, 30, 3, 9, HS.green); r(83, 28, 1, 2, HS.green);
+  note(44, 14, 12);
+  if ((v.objs || {}).folder === 'room') r(108, 38, 2, 12, '#4a64a8');
+};
+
+SC.storage = function (v) {
+  walls('#332d39');
+  r(60, 6, 50, 30, '#161624'); for (var y = 8; y < 36; y += 3) r(60, y, 50, 1, 'rgba(230,200,140,0.35)');
+  r(76, 0, 18, 4, HS.woodD); r(77, 1, 16, 2, HS.dark);
+  r(66, 38, 38, 14, HS.wood); r(66, 38, 38, 2, HS.light); r(84, 42, 3, 3, HS.metal);
+  if (v.phase === 'storage' || v.phase === 'storageWait') note(78, 39, 14);
+  else { r(72, 34, 10, 6, '#b9b4bf'); r(88, 34, 10, 6, '#b9b4bf'); r(74, 35, 6, 3, LH.moss); r(90, 35, 6, 3, LH.moss); }
+  r(10, 56, 50, 8, '#c9c0b8'); r(10, 56, 50, 2, '#ddd6cf'); r(12, 53, 12, 4, '#ddd6cf');
+  boxStack(120, 56, 20, 9, 4); boxStack(142, 56, 16, 8, 5); r(162, 30, 22, 26, '#4a4450');
+  for (var i = 0; i < 4; i++) r(6 + i * 12, 30, 10, 22, ['#5b5470', '#6a5a4a', '#4f5f5a', '#6b4a52'][i]);
+};
+
+SC.boot = function () {
+  r(0, 0, W, H, '#151219');
+  function unit(x) { r(x, 12, 40, 50, '#8d8994'); r(x + 4, 16, 32, 22, '#222228'); r(x + 6, 18, 28, 18, LH.dark); r(x + 9, 22, 22, 2, LH.pale); r(x + 9, 27, 14, 2, LH.moss); r(x + 9, 31, 18, 2, LH.moss); }
+  unit(40); unit(112); r(80, 40, 32, 1, '#2b2b33'); r(94, 8, 3, 2, '#7ce08a');
+};
+
+SC.bridge = function (v) {
+  var P = LH, seen = (v.hol && v.hol.seen) || {}, crossed = v.phase === 'case';
+  r(0, 0, W, H, P.deep); stars(P, 26);
+  for (var i = 0; i < 10; i++) { var x = i * 21 - 4, h = 8 + (i * 7) % 12; r(x, 30 - h, 16, h, P.ink); r(x + 4, 33 - h, 3, 3, i % 3 ? P.dark : P.lamp); }
+  r(0, 30, W, 12, P.dark); r(0, 42, W, 30, '#0b1c22'); for (i = 0; i < 12; i++) r((i * 31) % W, 48 + (i % 4) * 5, 12, 1, P.mid);
+  r(20, 36, 152, 4, P.mid); r(20, 33, 152, 1, P.moss);
+  for (var px2 = 24; px2 < 172; px2 += 12) r(px2, 33, 1, 4, P.moss);
+  g.strokeStyle = P.mid; g.lineWidth = 2; g.beginPath(); g.moveTo(20, 40); g.quadraticCurveTo(96, 62, 172, 40); g.stroke(); g.lineWidth = 1;
+  for (i = 0; i < 4; i++) { var x0 = 40 + i * 32; r(x0, 25, 9, 8, seen.poster && i === 0 ? '#e9e2bf' : P.pale); r(x0 + 2, 27, 5, 4, '#a7ad86'); px(x0 + 3, 28, P.dark); }
+  if (seen.fox) { r(92, 50, 8, 3, P.fox); r(98, 48, 3, 3, P.fox); }
+  if (crossed) { girl(160, 36, P, true, true); girl(168, 36, P, true, false); }
+  else { girl(14, 36, P, true, true); girl(176, 36, P, false, false); }
+};
+
+SC.kitchenNight = function (v) { SC.kitchen(v, true); };
+
+SC.morning = function (v) {
+  r(0, 0, W, 52, '#5c5266'); for (var x = 3; x < W; x += 7) r(x, 0, 1, 52, '#665b70');
+  r(0, 52, W, 20, '#7a6670');
+  r(10, 6, 22, 30, HS.dawn); r(20, 6, 2, 30, '#5c5266'); r(10, 20, 22, 2, '#5c5266');
+  g.fillStyle = 'rgba(233,201,154,0.25)'; g.beginPath(); g.moveTo(10, 36); g.lineTo(32, 36); g.lineTo(90, 72); g.lineTo(30, 72); g.fill();
+  r(82, 6, 34, 46, HS.woodD); r(84, 8, 30, 44, HS.wood); r(108, 30, 3, 3, HS.amber);
+  r(90, 18, 18, 12, HS.paper); for (var i = 0; i < 3; i++) r(92, 20 + i * 3, 13 - i * 2, 1, HS.dark);
+  r(84, 50, 30, 2, '#2a2430');
+};
+
+function draw(canvas, v) {
+  g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, W, H);
+  (SC[v.scene] || SC.black)(v);
+}
+
+window.P2Art = { draw: draw, W: W, H: H };
+})();
+
+</script>
+<script>
+/* Player Two: page code. The engine knows nothing about the page; this file draws what the engine says. */
+(function () {
+'use strict';
+var Game = window.P2.Game;
+var KEY = 'player-two-friday-v1';
+var DEBUG = /debug/.test(location.search);
+var $ = function (id) { return document.getElementById(id); };
+var G, lastOut = [];
+
+var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1 };
+var ORDER = ['thought', 'sort', 'say', 'here', 'act', 'walk', 'go'];
+var GLABEL = { here: 'Here', walk: 'Walk', thought: 'A thought comes back', sort: 'What to do with it' };
+
+function store(cmds) { try { localStorage.setItem(KEY, JSON.stringify(cmds)); } catch (e) { /* storage may be unavailable */ } }
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+
+function fresh() { G = new Game(); lastOut = G.start(); }
+
+function restore() {
+  var cmds = load();
+  fresh();
+  if (!cmds || !cmds.length) return;
+  try {
+    var out = lastOut;
+    cmds.forEach(function (c) {
+      var o = Array.isArray(c) ? G.do(c[0], c[1]) : G.do(c);
+      if (o === null) throw new Error('bad save');
+      out = o;
+    });
+    lastOut = out;
+  } catch (e) { fresh(); store([]); }
+}
+
+function run(id, val) {
+  var o = G.do(id, val);
+  if (o === null) return false;
+  lastOut = o;
+  store(G.cmds);
+  render(true);
+  return true;
+}
+
+function para(e) {
+  var d = document.createElement('p');
+  d.className = 'e-' + e.type;
+  d.textContent = e.text;
+  return d;
+}
+
+function render(focus) {
+  var v = G.view();
+  $('stamp').textContent = v.stamp;
+  $('heading').textContent = v.heading;
+  window.P2Art.draw($('scene'), v);
+
+  var st = $('status'); st.replaceChildren();
+  if (v.hours !== null || v.cards.length || v.boxes.used) {
+    st.hidden = false;
+    if (v.hours !== null) {
+      var h = document.createElement('span'); h.textContent = 'EVENING';
+      var pips = document.createElement('span'); pips.className = 'pips';
+      pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', v.hours + ' of ' + v.hoursMax + ' hours left');
+      for (var i = 0; i < v.hoursMax; i++) { var p = document.createElement('span'); p.className = 'pip' + (i < v.hours ? ' on' : ''); pips.appendChild(p); }
+      h.appendChild(pips); st.appendChild(h);
+    }
+    var b = document.createElement('span'); b.textContent = 'BOXES ' + v.boxes.used + ' / ' + v.boxes.max; st.appendChild(b);
+    if (v.cards.length) { var c = document.createElement('span'); c.textContent = 'CARDS ' + v.cards.length; st.appendChild(c); }
+  } else st.hidden = true;
+
+  var n = $('note');
+  if (v.note) { n.hidden = false; n.textContent = v.note; } else n.hidden = true;
+
+  var story = $('story'); story.replaceChildren();
+  var shown = lastOut.filter(function (e) { return SHOW[e.type]; });
+  shown.forEach(function (e) { story.appendChild(para(e)); });
+  if (!shown.length && v.phase === 'house' && !v.holding) {
+    var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'The room is as you left it.'; story.appendChild(m);
+  }
+  $('holding').textContent = v.holding ? 'IN YOUR HANDS · ' + v.holding.toUpperCase() : '';
+
+  var form = $('nameform'); form.hidden = !v.awaitName;
+
+  var box = $('choices'); box.replaceChildren();
+  var groups = {};
+  G.choices().forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
+  ORDER.forEach(function (gname) {
+    if (!groups[gname]) return;
+    var wrap = document.createElement('div'); wrap.className = 'group';
+    if (GLABEL[gname]) { var l = document.createElement('div'); l.className = 'glabel'; l.textContent = GLABEL[gname]; wrap.appendChild(l); }
+    groups[gname].forEach(function (c) {
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.className = gname === 'walk' ? 'walk' : (gname === 'say' && v.scene !== 'kitchenNight' ? 'say' : '');
+      btn.textContent = c.label;
+      if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = '1 HOUR'; btn.appendChild(s); }
+      if (c.note) { var s2 = document.createElement('span'); s2.className = 'cost'; s2.textContent = c.note.toUpperCase(); btn.appendChild(s2); }
+      if (c.disabled) btn.disabled = true;
+      btn.onclick = function () { run(c.id); };
+      wrap.appendChild(btn);
+    });
+    box.appendChild(wrap);
+  });
+  if (v.ended) {
+    var endw = document.createElement('div'); endw.className = 'group';
+    var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Look at the case board';
+    b1.onclick = function () { var d = $('board'); d.open = true; d.querySelector('summary').focus(); };
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'CONTINUE? · Play Friday again';
+    b2.onclick = startOver;
+    endw.appendChild(b1); endw.appendChild(b2); box.appendChild(endw);
+  }
+
+  var board = $('board');
+  if (v.cards.length) {
+    board.hidden = false;
+    var ul = $('cards'); ul.replaceChildren();
+    v.cards.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    var qs = $('questions'); qs.replaceChildren();
+    v.questions.forEach(function (q) { var d = document.createElement('p'); d.className = 'q'; d.textContent = 'OPEN QUESTION · ' + q; qs.appendChild(d); });
+  } else board.hidden = true;
+
+  $('debug').textContent = DEBUG ? 'pressure ' + JSON.stringify(v.debug.p) + ' · wren ' + JSON.stringify(v.debug.w) + ' · cmds ' + G.cmds.length : '';
+
+  if (focus) { if (v.awaitName) $('name').focus(); else $('heading').focus(); }
+}
+
+function startOver() { store([]); fresh(); render(true); window.scrollTo(0, 0); }
+
+$('nameform').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!run('name', $('name').value)) $('name').focus();
+});
+/* Browser dialogs are blocked inside the artifact frame, so the button asks twice instead. */
+var armed = null;
+$('restart').onclick = function () {
+  var b = $('restart');
+  if (armed) { clearTimeout(armed); armed = null; b.textContent = 'Start over'; startOver(); return; }
+  b.textContent = 'Tap again to erase this run';
+  armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
+};
+$('copy').onclick = function () {
+  var text = 'PLAYER TWO · FRIDAY NIGHT SLICE · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('copied').textContent = 'Transcript copied.'; }, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+};
+
+restore();
+render(false);
+})();
+
+</script>
+</body>
+</html>
