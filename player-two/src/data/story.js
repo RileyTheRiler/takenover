@@ -50,7 +50,7 @@ module.exports = {
       room: 'She takes the strainer down from its hook without looking, the way you find a light switch in your own house.',
       keep: 'She has unwrapped the strainer from the dish towel in your box. "I would have kept it too."',
       donate: 'She has fished the strainer out of the donation tray. "Things get damp by that door."',
-      toss: 'The strainer is in her hand. You put it in a black bag at eight o\'clock. She doesn\'t mention that, and neither do you.'
+      toss: 'The strainer is in her hand. You put it in a black bag earlier tonight. She doesn\'t mention that, and neither do you.'
     },
     twoCups: 'They are the two cups you left out. She has washed yours.',
     cableCar: 'You think of the string between the chair backs, and she smiles as if she heard it.',
@@ -65,7 +65,7 @@ module.exports = {
     },
     reply: {
       full: [
-        { id: 'tell', label: 'Say: "Tell me."', say: '"Tell me," you say.', fx: { closeness: 1, distance: -1 } },
+        { id: 'know', label: 'Say: "I know."', say: '"I know," you say.', fx: { closeness: 1, distance: -1 } },
         { id: 'monday', label: 'Say: "I\'m only here till Monday."', say: '"I\'m only here till Monday," you say.', fx: { distance: 1, hope: -1 } },
         { id: 'quiet', label: 'Say nothing', fx: { distance: 1 } }
       ],
@@ -76,7 +76,12 @@ module.exports = {
       quiet: 'You say nothing. The fridge hums. Wren lets the quiet be.'
     },
     bed: { label: 'Go back to bed' },
-    slept: 'You climb the fourteen stairs, lie down by the chest, and sleep without dreaming.'
+    slept: 'You climb the fourteen stairs, lie down by the chest, and sleep without dreaming.',
+    sleptAlone: 'You climb the fourteen stairs and lie down by the chest. Downstairs the water runs for a long time, and then it stops.',
+    shift: {
+      toKitchen: 'Behind you, the kitchen door\'s latch clicks once, testing its fit.',
+      offKitchen: 'The kitchen door swings easy on its hinges behind you, as if it changed its mind.'
+    }
   },
 
   morning: {
@@ -84,7 +89,7 @@ module.exports = {
     recap: {
       hold: 'Last night Wren poured while you held the strainer. Your hands remembered the angle.',
       ask: 'Last night you asked Wren how long she had been here, and she told you about the tap instead.',
-      leave: 'Last night you went back up without a word and lay awake listening to someone wash two cups.'
+      leave: 'Last night you went back up without a word. You fell asleep to the sound of someone washing two cups.'
     },
     locked: {
       laundry: 'The laundry room has locked. You find out from the kitchen side. The door won\'t give, and the back door, the only way in or out of this house, is on the far side of it. Detergent still comes through the keyhole, warm, as if the dryer just stopped.',

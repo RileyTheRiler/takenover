@@ -210,7 +210,7 @@ Game.prototype.choices = function () {
       if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
       room.objects.forEach(function (o) { if (s.objs[o] === 'room') add('pick:' + o, O[o].label, 'here'); });
       room.adj.forEach(function (a) { add('walk:' + a, 'Walk to ' + R[a].the, 'walk'); });
-      if (room.stairs) add('up', 'Go up to your old room', 'walk');
+      if (room.stairs) add('up', 'Go up to your old room', 'walk', { note: 'ends the evening' });
       break;
     }
     case 'dusk': add('up', 'Go up to your old room', 'go'); break;
@@ -329,6 +329,7 @@ Game.prototype.house = function (verb, arg) {
     case 'easy':
       this.spend(); s.easy[r] = true;
       this.say('p', room.easy.text);
+      if (room.easy.late && START_MIN + (HOURS - s.hours) * 60 > 22 * 60) this.say('p', room.easy.late);
       this.press(r, room.easy.press);
       this.wfx({ distance: room.easy.distance });
       this.fragment(room.easy.fragment);
@@ -437,7 +438,13 @@ Game.prototype.night = function (verb, arg) {
     this.say('p', N.choices[arg].text);
     this.wfx(WREN.FX[arg]);
     if (arg === 'hold') this.press('kitchen', PRESS.hold);
-    if (arg === 'leave') { this.press('kitchen', PRESS.leave); s.night.beat = 2; return; }
+    if (arg === 'leave') this.press('kitchen', PRESS.leave);
+    var lead = this.mostAvoided();
+    if (lead !== s.warn && (lead === 'kitchen' || s.warn === 'kitchen')) {
+      this.say('echo', lead === 'kitchen' ? N.shift.toKitchen : N.shift.offKitchen);
+      s.warn = lead;
+    }
+    if (arg === 'leave') { s.night.beat = 2; return; }
     l = this.pick(WREN.kitchen);
     this.say('speech', l.text); s.night.hard = !!l.hard;
     s.night.beat = 1;
@@ -451,7 +458,7 @@ Game.prototype.night = function (verb, arg) {
     s.night.beat = 2;
     return;
   }
-  if (verb === 'bed') { this.say('p', N.slept); this.morning(); }
+  if (verb === 'bed') { this.say('p', s.night.choice === 'leave' ? N.sleptAlone : N.slept); this.morning(); }
 };
 
 Game.prototype.morning = function () {

@@ -64,7 +64,8 @@ var ROOMS = {
       'Through the wall, faint, an audience laughs at something nobody said.'
     ],
     easy: { label: 'Watch the sitcom', press: 1, distance: 1, fragment: 'laugh',
-      text: 'You turn the dial until you find it, the same show, still on somewhere at this hour. A family in a bright kitchen talks over each other, and the audience laughs at every pause. You watch until you stop thinking. When you look up, the hour is gone.' },
+      text: 'You turn the dial until you find it, the same show, still on somewhere at this hour. A family in a bright kitchen talks over each other, and the audience laughs at every pause. You watch until you stop thinking. When you look up, the hour is gone.',
+      late: 'It is past ten. You keep the volume low enough for her rule to sleep through it.' },
     hard: { label: 'Turn it off and sit in the quiet', flag: 'chirp',
       text: 'You turn the TV off. The picture shrinks to a white dot and goes. You sit on the sunk couch in the quiet for a long time, and the quiet has a sound in it: somewhere above you, a small electronic chirp, twice.' },
     objects: ['blanket', 'guide']

@@ -6,7 +6,7 @@ A short narrative game. A woman returns to her late mother's house to empty it i
 
 **Play the Friday night slice:** https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor (or open `dist/index.html` in a browser)
 
-Current version: **Friday slice v0.1** (Dec 3, 2026)
+Current version: **Friday slice v0.2** (Dec 3, 2026). A save from v0.1 may start over once, because one reply changed.
 
 ## Docs
 
@@ -19,6 +19,7 @@ Current version: **Friday slice v0.1** (Dec 3, 2026)
 | Path | What it is |
 | --- | --- |
 | `BUILD-PLAN.md` | Spec for the first playable slice, Friday night |
+| `BUILD-PLAN-SATURDAY.md` | Draft spec for Saturday, waiting on Riley's answers |
 | `reference/friday-sketch.html` | Riley's Friday sketch, the standard for tone and writing |
 | `src/engine.js` | Rules only, no DOM. Deterministic: a command list replays to the same transcript. |
 | `src/data/prologue.js` | Title, name entry, the questionnaire at 14, the Fox in the Hedge |
@@ -53,6 +54,13 @@ Add `?debug` to the page URL to see room pressure and Wren's variables under the
 - **Voice.** At pressure 7 or more, or Wren distance 8 or more, or on a hard subject, her replies shrink to one word or nothing.
 - **Case board.** Up to 10 cards on Friday. The question *When did the missing girl disappear?* opens on the bridge.
 
+## Changelog
+
+| Version | Date | What changed |
+| --- | --- | --- |
+| v0.2 | Dec 3, 2026 | Playtest pass. Walking out on Wren at 2 a.m. no longer ends in a dreamless sleep. If 2 a.m. changes which room leads, the kitchen door says so, so the bedtime warning always matches the lock. Watching the sitcom after ten acknowledges her rule. "Go up to your old room" warns that it ends the evening. Her 2 a.m. reply "Tell me." became "I know." The strainer line no longer names a wrong hour. Three new tests guard these. |
+| v0.1 | Dec 3, 2026 | The Friday night slice, built from BUILD-PLAN.md. |
+
 ## Status
 
-Friday slice v0.1 built and tested (Dec 3, 2026). Next: Riley playtests it and answers the Bible's Still open list.
+Friday slice v0.2. Riley answered the Bible's open questions on Dec 3. Next: Riley plays it, and answers the questions at the end of BUILD-PLAN-SATURDAY.md.
