@@ -300,11 +300,88 @@ SC.lighthouse = function (v) {
   girl(k.lantern ? 96 : 70, 46, P, !k.lantern, true);
 };
 
+/* ---------- Sunday ---------- */
+
+SC.attic = function (v) {
+  var o = v.objs || {}, held = v.held || {};
+  r(0, 0, W, H, '#2c2630');
+  g.fillStyle = '#463b45'; g.beginPath(); g.moveTo(0, 52); g.lineTo(96, 4); g.lineTo(192, 52); g.fill();
+  for (var i = 0; i < 9; i++) { r(8 + i * 22, 50 - Math.abs(4 - i) * 0, 2, 20, '#5e4b55'); }
+  r(0, 52, W, 20, '#5a4a40'); for (i = 0; i < W; i += 24) r(i, 52, 22, 2, '#6b5a4e');
+  r(88, 14, 16, 10, '#d9c28e'); r(95, 14, 2, 10, '#463b45'); r(88, 18, 16, 2, '#463b45');
+  g.fillStyle = 'rgba(217,194,142,0.18)'; g.beginPath(); g.moveTo(88, 24); g.lineTo(104, 24); g.lineTo(130, 72); g.lineTo(70, 72); g.fill();
+  boxStack(18, 66, 22, 8, 3); boxStack(44, 66, 18, 8, 2); boxStack(150, 66, 24, 8, 3);
+  if (!held.attic) { r(46, 46, 14, 3, HS.paper); }
+  r(112, 54, 26, 12, '#8a5a3c'); r(112, 52, 26, 3, '#a06a48');
+  if (o.mask === 'room') { r(120, 49, 8, 6, '#ece2c8'); r(122, 52, 4, 1, '#a8423a'); }
+  r(66, 8, 1, 14, HS.metalD);
+  if (o.coats === 'room') { r(62, 20, 10, 20, '#2f3a5a'); r(64, 22, 6, 14, '#3a4870'); }
+  if (o.diary === 'room') r(158, 40, 7, 5, '#8a5a3c');
+  r(176, 58, 10, 14, '#7a6670'); for (i = 0; i < 4; i++) r(176, 60 + i * 3, 10, 1, '#9a8790');
+};
+
+SC.vanity = function (v) {
+  walls('#4a3f52');
+  r(60, 6, 72, 40, '#d6cfc3'); r(64, 10, 64, 32, '#a9b8c8');
+  g.fillStyle = 'rgba(233,227,218,0.35)'; g.fillRect(64, 10, 64, 32);
+  for (var i = 0; i < 6; i++) r(66 + i * 10, 10, 7, 6, '#e9e3da');
+  r(84, 22, 22, 18, 'rgba(120,110,140,0.35)');
+  r(54, 46, 84, 5, '#e9e3da'); r(58, 51, 4, 14, '#d6cfc3'); r(130, 51, 4, 14, '#d6cfc3');
+  r(90, 44, 3, 3, '#d6b04a'); r(90, 42, 3, 2, '#7a3a4a');
+  r(84, 58, 24, 6, '#b8a8c0');
+  wren(160, 64); boxStack(14, 66, 20, 8, 2);
+};
+
+SC.schoolyard = function (v) {
+  var P = LH, k = (v.sun && v.sun.coats) || {}, done = v.phase === 'coatsDone';
+  r(0, 0, W, H, P.deep); stars(P, 16);
+  r(0, 44, W, 28, P.dark); r(0, 44, W, 1, P.mid);
+  r(20, 14, 60, 30, P.mid); r(24, 18, 10, 8, P.lamp); r(40, 18, 10, 8, P.dark); r(56, 18, 10, 8, P.lamp); r(44, 32, 12, 12, P.ink);
+  r(18, 10, 64, 4, P.moss);
+  r(110, 30, 2, 18, P.pale); r(150, 30, 2, 18, P.pale); r(110, 30, 42, 2, P.pale);
+  r(176, 6, 4, 14, P.pale); r(175, 4, 6, 3, P.lamp);
+  r(118, 47, 5, 8, '#c8504a'); r(119, 43, 3, 3, P.pale);
+  r(136, 47, 5, 8, P.moss); r(137, 43, 3, 3, P.pale);
+  r(96, 41, 5, 12, P.ink); r(97, 37, 3, 3, P.pale);
+  girl(k.kneel ? 128 : 84, k.kneel ? 54 : 54, P, !k.kneel, true);
+  if (k.kneel) r(124, 52, 2, 3, P.lamp);
+  if (k.fox) { r(150, 52, 6, 3, P.fox); r(155, 50, 3, 3, P.fox); }
+  if (done) { r(117, 46, 7, 1, P.lamp); r(135, 46, 7, 1, P.lamp); }
+};
+
+SC.dream = function (v) {
+  r(0, 0, W, H, '#1e1d2a');
+  for (var x = 0; x < W; x += 7) r(x, 0, 1, 52, '#26243a');
+  r(0, 52, W, 20, '#2c2a3e');
+  g.fillStyle = '#34324a'; g.beginPath(); g.moveTo(0, 72); g.lineTo(80, 52); g.lineTo(112, 52); g.lineTo(192, 72); g.fill();
+  r(8, 14, 16, 38, '#3e3a50'); r(168, 14, 16, 38, '#3e3a50');
+  r(62, 12, 26, 40, '#8f8c98'); r(104, 12, 26, 40, '#8f8c98');
+  r(64, 14, 22, 38, '#a3a0ab'); r(106, 14, 22, 38, '#a3a0ab');
+  r(71, 20, 8, 10, '#d8d4dc'); r(113, 20, 8, 10, '#d8d4dc');
+  r(74, 21, 2, 2, '#2c2a3e'); r(73, 23, 4, 4, '#2c2a3e'); r(73, 27, 1, 2, '#2c2a3e'); r(76, 27, 1, 2, '#2c2a3e');
+  r(116, 21, 2, 2, '#2c2a3e'); r(115, 23, 4, 2, '#2c2a3e'); r(114, 25, 6, 2, '#2c2a3e'); r(115, 27, 1, 2, '#2c2a3e'); r(118, 27, 1, 2, '#2c2a3e');
+  r(82, 34, 2, 2, '#d8d4dc'); r(108, 34, 2, 2, '#d8d4dc');
+  var d = v.sun && v.sun.door;
+  if (d === 'hall') wren(100, 64);
+  if (d === 'skirt') r(106, 14, 22, 38, '#e9e0c8');
+};
+
+SC.dawn = function (v) {
+  r(0, 0, W, 52, '#2a2838'); for (var x = 3; x < W; x += 7) r(x, 0, 1, 52, '#33304a');
+  r(0, 52, W, 20, '#3e3646');
+  r(10, 6, 22, 30, '#4a4a6e'); r(10, 30, 22, 6, '#7a6a8a'); r(20, 6, 2, 30, '#2a2838'); r(10, 20, 22, 2, '#2a2838');
+  r(82, 6, 34, 46, HS.woodD); r(84, 8, 30, 44, HS.wood); r(108, 30, 3, 3, HS.amber);
+  r(90, 18, 18, 12, HS.paper); for (var i = 0; i < 3; i++) r(92, 20 + i * 3, 13 - i * 2, 1, HS.dark);
+  r(84, 50, 30, 2, '#2a2430');
+  r(150, 60, 8, 3, '#8d8994'); r(160, 60, 8, 3, '#8d8994'); r(158, 61, 2, 1, '#7fd18a');
+};
+
 function draw(canvas, v) {
   g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, W, H);
   (SC[v.scene] || SC.black)(v);
-  if (v.phase === 'house' && v.day === 'saturday' && v.wrenRoom === v.loc && ['sister', 'computer', 'brother', 'storage', 'mother'].indexOf(v.scene) < 0) wren(170, 62);
+  if (v.scene === 'storage' && v.day === 'sunday') { r(84, 0, 26, 6, '#1a1620'); for (var i = 0; i < 7; i++) r(88, 2 + i * 7, 18, 1, HS.metal); r(88, 0, 1, 48, HS.metal); r(105, 0, 1, 48, HS.metal); }
+  if (v.phase === 'house' && v.day !== 'friday' && v.wrenRoom === v.loc && ['sister', 'computer', 'brother', 'storage', 'mother', 'attic'].indexOf(v.scene) < 0) wren(170, 62);
 }
 
 window.P2Art = { draw: draw, W: W, H: H };

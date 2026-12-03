@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Player Two · Friday and Saturday</title>
+<title>Player Two · Friday to Monday</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -37,6 +37,8 @@ h1:focus { outline: none; }
 #story .e-card { font: 600 12px/1.6 var(--ui); letter-spacing: .1em; color: var(--lamp); text-transform: uppercase; }
 #story .e-echo { color: #cdbfd8; font-style: italic; }
 #story .e-say { font-weight: bold; }
+#story .e-other { color: #e6dccb; padding-left: 14px; border-left: 2px solid #6f6877; }
+#story .e-mine { font: italic 19px/1.4 var(--hand); color: #f3e7cf; padding-left: 22px; transform: rotate(-.6deg); }
 #story .e-house-wren { font-style: normal; }
 #story .muted { color: var(--dim); font-style: italic; }
 #holding { margin: 0 0 12px; font: 13px/1.5 var(--ui); letter-spacing: .06em; color: var(--dim); }
@@ -1155,6 +1157,479 @@ module.exports = {
 };
 
 };
+defs["src/data/sunday/hollow.js"] = function (module, exports, require) {
+/* Player Two: Lantern Hollow, the third night. The Swapped Coats. Content only. */
+'use strict';
+
+module.exports = {
+  boot: {
+    lines: [
+      ['p', 'Upstairs, the second handheld is waiting on the mattress again, its link light already green. You plug the cable into yours.'],
+      ['hh', 'CONTINUE? FILE 1 · {NAME} · 98% · CASE FILE 07']
+    ]
+  },
+  coats: {
+    stamp: 'CASE FILE 07', heading: 'The swapped coats',
+    lines: [
+      ['p', 'The schoolyard at the top of the town, after the last bell. Two girls stand by the gate in coats that don\'t fit them: Hadley in a red coat with the sleeves past her fingers, Soraya in a green one that won\'t button. Their teacher reads the name tag inside each collar and calls each girl by it. Neither girl answers.'],
+      ['hh', 'TEACHER: PUT YOUR OWN COATS ON, GIRLS. IT\'S GETTING DARK.'],
+      ['p', 'They have been standing there since the bell. Down the hill, the lighthouse comes on.']
+    ],
+    cocoon: 'Far off on the lighthouse rail, the cocoon shifts once in the wind.'
+  },
+  tags: { label: 'Read the name tags',
+    text: 'The tags are sewn in by hand. The red coat says SORAYA. The green coat says HADLEY. The girl in the red coat keeps her chin up, as if she is waiting to be asked something else.' },
+  teacher: { label: 'Ask the teacher',
+    lines: [
+      ['hh', 'TEACHER: THE TAGS DON\'T LIE, DETECTIVE. A COAT KNOWS WHOSE IT IS.'],
+      ['p', 'She has been saying it all afternoon. The girls have been hearing it all afternoon.']
+    ] },
+  fox: { label: 'Let the fox look around', card: 'Swapped Coats · SWAP? YES!!',
+    text: 'The fox trots a circle around the girls and noses something out from under the bench: a note folded small. One hand wrote SWAP? and another hand wrote YES!! underneath, pressing so hard the pen went through.' },
+  kneel: { label: 'Crouch down to their height',
+    text: 'Your detective sets the lantern on the ground and crouches by the gate, lower than the teacher, level with the girls. The girl in the green coat looks at you for the first time.' },
+  ask: { label: 'Ask them their names',
+    text: 'You don\'t read the tags. You ask. The girl in the red coat looks at the teacher, and down at the coat, and back at you.' },
+  wait: [
+    'You wait. The teacher opens her mouth, and closes it again.',
+    'You wait. Down the hill, the harbor bell rings the half hour.',
+    'You wait. The girl in the green coat lets out a breath she has been holding since lunch.'
+  ],
+  waitLabel: 'Wait',
+  solved: [
+    ['p', '"Hadley," says the girl in the red coat. "Soraya," says the girl in the green one. "We swapped because we wanted to," Hadley says. "We knew who we were the whole time. You just kept reading the collars."'],
+    ['p', 'The teacher looks at the tags, and at the girls, and writes their names on the back of her hand in pen so she won\'t forget.'],
+    ['hh', 'CASE CLOSED · THE SWAPPED COATS'],
+    ['hh', 'YOU HAVE A NEW QUESTION: WHO ARE YOU WHEN NOBODY IS NAMING YOU?']
+  ],
+  card: 'Swapped Coats · who are you when nobody is naming you',
+  save: { label: 'Save and switch off' }
+};
+
+};
+defs["src/data/sunday/rooms.js"] = function (module, exports, require) {
+/* Player Two: Sunday's rooms. The attic off her old room, the acts that only open on Sunday, the answers,
+   the closer looks, and the third lock's notes. Content only. Same shapes as ../saturday/rooms.js. */
+'use strict';
+
+var ROOMS = {
+  attic: {
+    name: 'The attic', the: 'the attic', short: 'attic', day: 'sunday',
+    start: 4, adj: ['storage'], adjLabel: { storage: 'Climb down the ladder' },
+    note: '',
+    desc: 'The ladder creaks under you, and your head comes up into warm, still air. The attic runs the length of the house under a roof you could touch. Boxes stand on boards laid across the joists, marked in your mother\'s capitals: BABY CLOTHES, XMAS, SCHOOL, KIDS, MINE. A toy box sits under the one small window. Two coats hang together on a single nail in the beam. You look for the note, out of habit. There isn\'t one. Nobody ever wrote a rule for up here.',
+    loud: [
+      'The insulation ticks in the heat, like something small walking.',
+      'Down the ladder, the hatch frame creaks, as if someone below put a hand on it.'
+    ],
+    easy: { label: 'Carry the boxes down without opening them', press: 1, distance: 1,
+      text: 'You carry the boxes down the ladder one at a time, held out in front of you so you can\'t read the labels on the sides. Fourteen trips. You stack them in your old room and don\'t open a single one.' },
+    hard: { label: 'Open the box marked KIDS', fragment: 'storm', card: 'Photographs · two children, and no girl',
+      text: 'The box marked KIDS is full of photographs in paper sleeves: birthdays, a beach, the front step in matching coats, a first day of school. Every one shows two children, your brother, taller each year, and you beside him in whatever he grew out of. You go through them twice. There is no girl in any of them. The years after the storm are rubbed thin, as if someone held them too often, or never at all.' },
+    look: { label: 'Look closer at the photographs', after: 'held', card: 'Q · When did I learn that face?',
+      text: 'In every photograph after the first few, you make the same face: chin down, smile on, eyes somewhere past the camera. It holds still through a birthday, a beach, a school hallway, a picture of you holding a cat. Only the cat changes.' },
+    objects: ['questionnaire', 'mask', 'diary', 'coats']
+  }
+};
+
+var OBJECTS = {
+  questionnaire: { room: 'attic', name: 'the questionnaire', label: 'Pick up the printed questionnaire', quiz: true,
+    desc: 'In the box marked SCHOOL, under report cards, a page printed off the family computer in faded ink: the questions from the start of Lantern Hollow. Someone answered them in pencil. You did. A second column runs down the right side of the page, empty, as if the printer always meant to ask twice.',
+    sort: {
+      keep: 'You fold the questionnaire in half along the line between the two columns and lay it in a box.',
+      toss: 'The questionnaire goes in the black bag. It lands face up.' } },
+  mask: { room: 'attic', name: 'the paper-plate mask', label: 'Pick up the paper-plate mask',
+    desc: 'In the toy box, under a jump rope: a paper plate on a loop of elastic, from a school play. Two eyeholes cut a little uneven, and a smile drawn on in red marker, wide, gone over and over until the plate went soft there.',
+    thought: 'mask',
+    look: { label: 'Look closer at the mask', card: 'Q · Did I ever take it off?',
+      text: 'The elastic has stretched to nothing on one side, from wearing. On the back of the plate, in your own early pencil, one word: ME.' },
+    sort: {
+      keep: 'You lay the mask face down in a box, the elastic folded under it.',
+      donate: 'The mask goes in the donation tray, smile up. Some kid can be a sun in a school play.',
+      toss: 'The mask goes in the black bag. The smile looks up at you until the bag folds over it.' } },
+  diary: { room: 'attic', name: 'your mother\'s diary', label: 'Open the box marked MINE',
+    desc: 'The box marked MINE holds one thing: a diary with a little brass lock that was never locked. Her handwriting inside is round and slanted and young, nothing you would know for hers. On page after page, the same few words in the margins: the name of a beach in Florida, a street, a house with a porch. She wrote them down again and again. The last entry is from the year before your brother was born.',
+    thought: 'diary',
+    look: { label: 'Look closer at the margins', card: 'Q · What did I ever write down that I wanted?',
+      text: 'Beside the name of the beach, every time, she drew the same small square house with one window lit. Forty, fifty times. Some of the houses have a girl on the porch, drawn very small.' },
+    sort: {
+      keep: 'You close the diary and lay it in a box. The little lock clicks shut for the first time.',
+      toss: 'The diary goes in the black bag. Then you take it out, and put it back in the box marked MINE.' } },
+  coats: { room: 'attic', name: 'the two coats', label: 'Take down the two coats',
+    desc: 'Two navy coats on one nail, one inside the other: the same coat in two sizes, with wooden toggles, bought a year apart for two children. The small one hangs inside the big one, the way you carry something to keep it from the rain.',
+    thought: 'coats',
+    look: { label: 'Look closer at the collars', card: 'Q · Who chose my coat?',
+      text: 'Both coats have a name tag sewn into the collar. On the small one, somebody unpicked the name stitch by stitch and left the tag on, blank.' },
+    sort: {
+      keep: 'You fold the small coat and lay it in a box. The big one stays on the nail.',
+      donate: 'Both coats go in the donation tray, still one inside the other.',
+      toss: 'The coats go in the black bag together. The toggles knock like teeth.' } }
+};
+
+var THOUGHTS = {
+  mask: { text: 'I was good at it. Everyone said I was a natural.',
+    stay: 'You let it stay. A gym full of folding chairs, everyone clapping, and you inside the plate the whole time, unsure which part of the clapping was yours.' },
+  diary: { text: 'She wrote it down instead of going. I never even wrote it down.',
+    stay: 'You let it stay. Her round young letters, and the house with one window lit, drawn so many times the pen knew it by heart.' },
+  coats: { text: 'I wore his for a year, until mine came.',
+    stay: 'You let it stay. The cuffs rolled twice, and the pocket that already had his sweet wrappers in it.' }
+};
+
+/* Answer it: what she says to a cruel thought, the way the detective calms a frightened animal. */
+var ANSWERS = {
+  mask: 'You sit down on the boards with the mask in your lap and talk to the thought the way you talked to the fox in the hedge. "You were small," you tell it. "You made something to keep you safe, and it worked. You can set it down now." It settles, slowly, the way an animal settles once it knows nobody is going to grab.',
+  diary: '"You wrote a whole notebook in Lantern Hollow," you tell it, quietly, the way the detective waited at the keeper\'s door. "You wrote it down where it was safe. You can write it somewhere else now." It stops pacing.',
+  floss: '"You were a kid," you tell it, and you sit down on the stair beside it. "You tied one end and couldn\'t do the other. You wanted somebody to notice the stairs." The thought lies down, the way a dog does when you stop standing over it.',
+  folder: '"You were a kid in a house where nothing could be found," you tell it, slowly, as if it might bolt. "Losing a name tag there was the most ordinary thing in the world." It stops circling.',
+  pins: '"I\'m asking," you tell it. "Who sewed it?" Then you answer out loud, to the empty room: "I did." It settles like a cat finding the warm spot.',
+  menus: '"You can sit down now," you tell it. You pull out a chair, and you sit in it, and the thought sits down too.',
+  guide: '"You still circled them," you tell it. "In a house like that, small was brave." It lets you put the pencil down.',
+  disc: '"You built them a house with no way out because outside was frightening," you tell it, gently. "It doesn\'t have to frighten you forever." It goes quiet, and stays quiet.',
+  books: '"You don\'t have to remember when," you tell it, patiently, the way you would wait at a hedge. "You read them. They\'re in you somewhere, and that counts." It lets you close the cover.'
+};
+
+/* Look closer on objects from earlier days, when she picks them up on Sunday. */
+var LOOKS = {
+  pony: { label: 'Look closer at the name on the back', card: 'Q · Whose game was it really?',
+    text: 'The name on the back, in silver gel pen, is rubbed away except for the first letter. It\'s {initial}.' },
+  picks: { label: 'Look closer at the tin', card: 'Q · Who was I playing for?',
+    text: 'Under the picks, taped to the bottom of the tin, a ticket stub from a show you don\'t remember going to, and two seats, side by side.' }
+};
+
+/* Acts that only open on Sunday, one per room. */
+var ACTS = {
+  brother: { label: 'Answer his note', card: 'His note · answered in your hand', fragments: ['girls', 'blame'],
+    unread: 'Behind the shelf bracket, folded small enough to hide in a fist, his note in a twelve-year-old\'s capitals: HOW TO BE A MAN, and four rules, the fourth torn off at LOOK AFTER.',
+    text: 'You unfold his note on your knee. Under his four rules, in your own smaller hand, you write four answers.',
+    note: ['1. CRY WHERE YOU NEED TO.', '2. REST ON SUNDAY.', '3. LET HER SAY WHAT SHE SAYS.', '4. LOOK AFTER YOURSELF.'],
+    after: 'You fold it back along his creases and tuck it behind the bracket where he hid it. Somebody else can find it in twenty years.' },
+  sister: { label: 'Sit at the vanity', late: 6, lateNote: 'after 15:00', fragment: 'lipstick',
+    text: 'Wren\'s things are mostly in boxes now. The vanity is the last thing in the room still set up: the mirror with its photographs turned to the wall, a stool with a cushion gone flat. You sit. The drawer sticks, then gives. Rolled to the back is a lipstick in a gold case worn silver at the edges. You know the click the cap will make before you take it off.' }
+};
+
+var VANITY = {
+  back: { label: 'Put it back where it was',
+    text: 'You put the cap on until it clicks, and roll the lipstick to the back of the drawer, exactly where it was. You still know how. Behind you, on the floor among the boxes, Wren watches you do it in the mirror and says nothing at all.',
+    fx: { closeness: 1 } },
+  try: { label: 'Try it',
+    text: 'You take the cap off. The color is darker than you thought, a plum gone brown with time, and it smells of wax and something sweet. In the mirror there is only a blur behind the turned-over photographs, and it doesn\'t matter. Behind you, on the floor among the boxes, Wren looks up and grins. "Finally," she says. "That was always yours."',
+    fx: { closeness: 1, distance: -1, hope: 1 } }
+};
+
+var FRAGMENTS = {
+  storm: { card: 'The storm night · counted in the dark',
+    text: 'The house shakes. The power is gone, and all of you sit in the hall away from the windows while the wind tries every door. In the dark a hand taps each shoulder to keep everyone counted: one, two, and then a third time, on a shoulder you can\'t see.' },
+  lipstick: { card: 'The lipstick · everything put back',
+    text: 'Afternoons when the house was empty. Trying things on, one at a time, in this mirror, and putting every one of them back exactly where it was, cap clicked, drawer shut, before the back door opened.' },
+  girls: { card: 'The girls · a name they made up',
+    text: 'A circle of girls by the lockers, and you at the edge of it, wanting in. They made up a name for you and sang it, and you laughed along, so it would sound like a joke you were in on. At home you told nobody.' },
+  blame: { card: 'The blame · you didn\'t do it',
+    text: 'Something went missing from her room, and somebody had to have taken it. She stood in the doorway and waited for one of you to say it. You knew it wasn\'t you, and you said so, again and again, until saying it was the thing you were in trouble for.' }
+};
+
+/* Sunday's own note, the second lock, can be answered once she has answered two thoughts. */
+var NOTE2_ANSWERS = {
+  laundry: '"Some doors can stay open," you tell it. "The dogs are gone. Nobody is getting out who doesn\'t want to."',
+  front: '"Somebody stayed," you tell it. "She\'s making coffee right now. And I came back. That counts too."',
+  kitchen: '"It\'s my kitchen this weekend," you tell it. "I can make a little noise in it."',
+  den: '"I was a kid who laughed at the TV," you tell it. "That was exactly enough."',
+  dining: '"I touched some things," you tell it. "Nothing broke that wasn\'t broken already."',
+  computer: '"I want to hear it," you tell it. "I count."',
+  brother: '"He wrote his rules when he was twelve," you tell it. "I\'m thirty-four. I can cry where I like."',
+  sister: '"She\'s been alone long enough," you tell it. "So have I."',
+  mother: '"I kept it shut for twenty years," you tell it. "I\'d like to try it the other way."'
+};
+
+/* The third lock, Monday before dawn. Her hand again, continuing her mother's rules. */
+var THIRD_NOTES = {
+  laundry: 'NOBODY IS COMING HOME.',
+  front: 'STAY WHERE THEY CAN\'T SEE YOU.',
+  kitchen: 'LEAVE NO TRACE.',
+  den: 'LAUGH WHEN THEY LAUGH.',
+  dining: 'DON\'T OPEN WHAT YOU CAN\'T CLOSE.',
+  computer: 'TURN IT DOWN.',
+  brother: 'BE WHAT THEY NEED.',
+  sister: 'SHE ISN\'T YOURS.',
+  mother: 'SMILE FOR THE PICTURE.'
+};
+var LOCKED3 = {
+  laundry: 'The laundry room has locked. Under the door comes the smell of detergent, faint, then fainter.',
+  front: 'The front room has locked, and the planks and the stairs with it. You find the narrow back staircase without having to look for it now.',
+  kitchen: 'The kitchen has locked. The kettle is on the far side of the door, and nobody is boiling it.',
+  den: 'The den has locked. Behind the door a studio audience laughs at the same joke, and again, and again.',
+  dining: 'The dining room has locked. Something heavy has settled against the inside of the door, the way a box settles.',
+  computer: 'The computer room has locked. Through the door, the old fan spins up and down, like someone trying to breathe quietly.',
+  brother: 'Your brother\'s room has locked. A weight rolls across the floor behind the door and comes to rest against it.',
+  sister: 'The sister\'s room has locked. Under the door lies a strip of light from the vanity lamp, which nobody switched on.',
+  mother: 'Your mother\'s room has locked. Behind the door the VCR is rewinding, a long, thin whine.'
+};
+
+/* Sunday's new way through the house: the ladder. The back staircase, the yard, and the pantry door live in src/saturday.js. */
+var ADJ_SUN = { storage: ['attic'] };
+
+module.exports = { ROOMS: ROOMS, OBJECTS: OBJECTS, THOUGHTS: THOUGHTS, ANSWERS: ANSWERS, LOOKS: LOOKS, ACTS: ACTS, VANITY: VANITY,
+  FRAGMENTS: FRAGMENTS, NOTE2_ANSWERS: NOTE2_ANSWERS, THIRD_NOTES: THIRD_NOTES, LOCKED3: LOCKED3, ADJ_SUN: ADJ_SUN };
+
+};
+defs["src/data/sunday/scenes.js"] = function (module, exports, require) {
+/* Player Two: Sunday's scenes, from waking under the hatch to the third lock before dawn on Monday. Content only.
+   Nobody misgenders her on Sunday: the neighbor and her brother don't speak, and the estate agent's text uses no name. */
+'use strict';
+
+module.exports = {
+  DAY: { hours: 9, start: 9 * 60, agentAt: 3, wrenSister: 5 },
+
+  satEnd: { label: 'CONTINUE' },
+
+  morning: {
+    stamp: 'SUNDAY · 07:30', heading: 'Under the hatch',
+    wake: 'You wake on the floor of your old room, under the hatch. Sometime in the night it dropped open, and a folding ladder hangs down into the room, its feet a hand\'s width off the carpet. Warm, dusty air comes down it.',
+    kitchen: 'Downstairs, Wren has the coffee going. She has found the good mugs, the ones with the gold rims, and set two out.',
+    laundry: 'Downstairs, Wren has the coffee going on top of the dryer again. She has found the good mugs, the ones with the gold rims, and set them on the folding shelf.',
+    choices: {
+      drink: { label: 'Drink it with her', text: 'You drink it standing side by side, looking at the yard. The pond out back has a skin of leaves on it.', fx: { closeness: 1 } },
+      take: { label: 'Take it up to the attic', text: 'You take the mug toward the stairs. Behind you, Wren pours hers back into the pot.', fx: { hurt: 1, distance: 1 } }
+    },
+    rules: [
+      'Sunday has nine hours of daylight. The attic is open.',
+      'Some thoughts can be answered now. Answering takes an hour.',
+      'Some things reward a closer look. Looking closer costs nothing, and a loud room hides it.'
+    ],
+    heavy: 'It is a heavy morning. Getting started on anything will take longer than it should.',
+    heavyCost: 'It takes you two hours to start.'
+  },
+
+  stop: { label: 'Stop for the day', text: 'You stop. Whatever is left, the van can have.' },
+
+  agent: 'Your phone buzzes. A text from the estate agent, with no name in it: Van confirmed for Monday at 9. Please leave all keys in the laundry room.',
+
+  attic: { first: 'Wren stops at the foot of the ladder. "Not up there," she says. "Spiders. Also her. She went up there when she was angry." She stays at the bottom and calls her questions up to you instead.' },
+
+  sister: { early: 'The vanity is the only thing in the room still set up. It can wait until later in the day.' },
+
+  note2: {
+    label: 'Answer the note on the {short} door',
+    text: 'You go and stand at the {short} door and read the note again: {note}',
+    then: 'Then you answer it, out loud and quietly, the way the detective talks to something frightened.',
+    open: 'The tape lets go of one corner, then the other. The note comes down into your hand, and the door swings open an inch.',
+    card: 'The second note · answered, and the door opened'
+  },
+
+  evening: {
+    stamp: 'SUNDAY · 18:00', heading: 'The case board',
+    den: 'Wren is on the couch in the den with the second handheld and the sound off. She has your case board open on her screen, every card you have found laid out in rows.',
+    step: 'Wren is on the back step with the second handheld and the sound off. She has your case board open on her screen, every card you have found laid out in rows.',
+    choices: {
+      board: { label: 'Look at the case board with her', step: 'Sit beside her and look at the board',
+        text: 'You sit down beside her, and she tilts the screen so you can both see. She points at cards without touching the glass, one, then another, the way you would point out a constellation.',
+        fx: { closeness: 1, distance: -1 } },
+      play: { label: 'Play your own handheld beside her',
+        text: 'You get your handheld and sit at the other end. For an hour the only sound is two thumbs on two sets of buttons, slightly out of time.',
+        fx: { closeness: 1 } },
+      early: { label: 'Go up early',
+        text: 'You say good night from the doorway. "Sure," Wren says to the screen.',
+        fx: { hurt: 1, distance: 1 } }
+    },
+    question: 'A third question opens on the case board: Who is Wren?',
+    wrenSays: '"You have to say who she is," Wren says, without looking up. "I can\'t say it for you."',
+    warn: 'Somewhere in the house, in {the}, a latch tries itself against the strike plate, and holds.',
+    hurtSkip: 'You never went up to her room today. Wren doesn\'t bring it up, and you notice her not bringing it up.'
+  },
+
+  sleep: { lines: 'Both screens go dark together. You fall asleep in your clothes on top of the quilt, and you dream.' },
+
+  dream: {
+    stamp: 'SUNDAY NIGHT', heading: 'Two doors',
+    lines: [
+      ['p', 'You are walking the upstairs hall, and it is longer than it should be. Between your brother\'s door and the sister\'s door stand two doors that were never there, plain and grey, like the ones in a train station or a school, each with a little figure on a metal plate. One figure wears trousers. The other wears a skirt.'],
+      ['p', 'Nobody else is in the hall. Nobody is waiting for you to choose. You have chosen without looking up ten thousand times, and here, for once, you can take as long as you like.']
+    ],
+    choices: {
+      skirt: { label: 'Go through the door with the skirt',
+        text: 'The door opens on an ordinary room: a row of sinks, a hand dryer, a window of frosted glass with morning behind it. A woman at the far sink is fixing her hair. She glances over the way anyone glances at anyone, and goes back to her hair. You wash your hands. The water runs warm on the first try. Nobody looks twice. You dry your hands and stand there a while, because you can.',
+        fx: { distance: -1, hope: 1 } },
+      trousers: { label: 'Go through the door with the trousers',
+        text: 'You push the door you always push. Inside it is the same as every one you have ever walked into: the tiles, the hum of the light, eyes down, done fast, out. You know the whole routine by heart. Your hands do it without you. Back in the hall, the other door is still there.',
+        fx: {} },
+      hall: { label: 'Stay in the hall',
+        text: 'You stay in the hall, between the two doors. After a while Wren comes up the stairs in her socks and stands beside you, shoulder to shoulder, looking at the doors with you. "You don\'t have to pick tonight," she says. "They\'ll still be here."',
+        fx: { closeness: 1 } }
+    },
+    wake: 'The hall folds up like a map. You wake to the kettle.'
+  },
+
+  night: {
+    stamp: 'MONDAY · 02:00', heading: 'The kettle, the last time',
+    kitchen: 'Wren is at the stove with both hands around a cup she hasn\'t filled yet. The window over the sink is black, and the two of you are in it.',
+    laundry: 'Wren is sitting on the dryer with the kettle beside her, swinging her heels against the door. The window is black, and the two of you are in it.',
+    choices: {
+      sit: { label: 'Sit down across from her', text: 'You sit. She fills both cups, and pushes yours across, and keeps her hands around hers.', fx: { closeness: 1 } },
+      leave: { label: 'Go back upstairs', text: 'You turn back toward the stairs. Wren doesn\'t say anything this time. The kettle clicks off by itself.', fx: { hurt: 2, distance: 1, closeness: -1 } }
+    },
+    ask: {
+      full: [
+        { id: 'ask', label: 'Ask her: "Who are you when nobody is naming you?"', say: '"Who are you," you ask her, "when nobody is naming you?"', asks: true, fx: { distance: -1 } },
+        { id: 'day', label: 'Say: "Long day."', say: '"Long day," you say.', fx: {} },
+        { id: 'hush', label: 'Say nothing', fx: { distance: 1 } }
+      ],
+      short: [
+        { id: 'who', label: 'Say: "Who are you?"', say: '"Who are you?"', asks: true, fx: {} },
+        { id: 'hush', label: 'Say nothing', fx: { distance: 1 } }
+      ],
+      hush: 'You say nothing. Wren blows across her cup and watches the steam bend.'
+    },
+    bed: { label: 'Go back to bed' },
+    slept: 'You climb the fourteen stairs. You don\'t sleep, quite. You lie there and listen to the house getting ready for morning.',
+    sleptAlone: 'You climb the fourteen stairs. Below you, one cup goes into the sink, and the other stays on the table, full.'
+  },
+
+  lock3: {
+    stamp: 'MONDAY · 04:30', heading: 'The third lock',
+    freed: 'The door you answered yesterday still stands open an inch.',
+    note: 'On the door, taped at eye level, in capitals that look like your mother\'s: {note}',
+    know: 'You know the E\'s now.',
+    lens: { label: 'Hold the keeper\'s lens up to the note',
+      text: 'Through the keeper\'s lens the capitals let go of their shape, and the hand underneath shows plainly: smaller, slanted to the right, pressed so hard the pencil tore the paper on the last letter.',
+      card: 'Third note · your hand, pressed through' },
+    garage: 'Downstairs, in the garage, KEEP OUT has slipped off its nail and lies face down on the concrete. The ladder to the garage attic is down.',
+    go: { label: 'CONTINUE' },
+    left: 'The van comes at nine. ',
+    beep: 'Upstairs, both handhelds are on, and the link light between them is green and steady.',
+    end: 'CONTINUE? FILE 1 · 99%'
+  },
+
+  /* The questionnaire, answered again at 34. Her answers at 14 come from the prologue. */
+  quiz: {
+    name: { ask: 'WHAT\'S YOUR NAME? · AT 14: {NAME}',
+      text: 'At fourteen you wrote it without stopping. At thirty-four the pencil stops above the box. You skip it. You\'ll come back to it.' },
+    questions: [
+      { key: 'animal', ask: 'FAVORITE ANIMAL?',
+        full: [{ id: 'fox', label: 'FOX', v: 'FOX' }, { id: 'cat', label: 'CAT', v: 'CAT' }, { id: 'turtle', label: 'TURTLE', v: 'TURTLE' }],
+        same: 'You write {v} again, in pen this time, beside the pencil.',
+        diff: 'You write {v} beside the old answer. The two of them sit there together, both true.' },
+      { key: 'grow', ask: 'WHAT DO YOU WANT TO BE WHEN YOU GROW UP?',
+        full: [{ id: 'blank', label: '[Leave it blank]', text: 'You leave it blank again. Twenty years, and the box is the same size.' },
+          { id: 'idk', label: 'Write: I DON\'T KNOW YET', curious: 1, text: 'You write I DON\'T KNOW YET. It is the first time anything has been in the box.' }],
+        short: [{ id: 'blank', label: '[Leave it blank]', text: 'You leave it blank again. Twenty years, and the box is the same size.' },
+          { id: 'mark', label: '[Draw a question mark]', curious: 1, text: 'You draw a question mark, small, in the corner of the box. It is the first mark the box has ever had.' }] },
+      { key: 'friend', ask: 'WHO IS YOUR BEST FRIEND?',
+        full: [{ id: 'wren', label: 'WREN', text: 'You write WREN. Downstairs, a cupboard door closes, gently.' },
+          { id: 'blank', label: '[Leave it blank]', text: 'You leave it blank. When you look back, WREN is written in the box in pencil, leaning the way your letters lean.' }] },
+      { key: 'afraid', ask: 'WHAT ARE YOU AFRAID OF?',
+        full: [{ id: 'door', label: 'THE DARK GLASS DOOR', text: 'You write THE DARK GLASS DOOR. Some answers keep.' },
+          { id: 'seen', label: 'BEING SEEN', curious: 1, fx: { distance: -1 }, text: 'You write BEING SEEN, and look at it, and leave it there.' },
+          { id: 'nothing', label: 'NOTHING', text: 'You write NOTHING. The paper has no way to check either.' }],
+        short: [{ id: 'nothing', label: 'NOTHING', text: 'You write NOTHING. The paper has no way to check either.' },
+          { id: 'blank', label: '[Leave it blank]', text: 'You leave it blank. The pencil leaves a small dent in the box anyway.' }] },
+      { key: 'live', ask: 'IF YOU COULD LIVE ANYWHERE?',
+        full: [{ id: 'here', label: 'HERE, IN LANTERN HOLLOW', text: 'You write HERE, IN LANTERN HOLLOW, and you smile at it before you can stop yourself.' },
+          { id: 'far', label: 'FAR AWAY', text: 'You write FAR AWAY, and think of your apartment, which is far away, and which has never once felt like the answer.' },
+          { id: 'name', label: 'SOMEWHERE THEY KNOW MY NAME', curious: 1, fx: { hope: 1 }, text: 'You write SOMEWHERE THEY KNOW MY NAME. Then you look up at the first line, still empty, for a long time.' }],
+        short: [{ id: 'far', label: 'FAR AWAY', text: 'You write FAR AWAY, and think of your apartment, which is far away, and which has never once felt like the answer.' },
+          { id: 'blank', label: '[Leave it blank]', text: 'You leave it blank. The last line of the page stays empty, the way it was.' }] }
+    ],
+    blank: '(BLANK)',
+    done: 'Two columns now, twenty years apart, in two different pencils.',
+    card: 'Questionnaire · two columns, one name missing'
+  }
+};
+
+};
+defs["src/data/sunday/wren.js"] = function (module, exports, require) {
+/* Player Two: Wren on Sunday, plus her afternoon scene on Saturday. Pools are ordered by priority; the engine takes
+   the first unused line whose condition holds. when keys as in ../wren.js, plus curious (how often she has looked closer)
+   and answered (thoughts answered today). Lines never repeat across the whole weekend. */
+'use strict';
+
+module.exports = {
+  /* Saturday afternoon, in her room: Sit with her. */
+  withWren: {
+    open: 'You sit down on the carpet across the box from her. Wren hands you one end of a sweater to fold without asking. "I always wanted to know what you meant to put in the blank," she says. "What you wanted to be when you grew up. You left it empty, and I watched you do it."',
+    full: [
+      { id: 'det', label: 'Say: "Someone like the detective."', say: '"Someone like her," you say, and nod at the handheld on the bed.', curious: 1, fx: { closeness: 1, distance: -1 },
+        reply: 'Wren folds in one sleeve, then the other. "That\'s allowed," she says. "That was always allowed."' },
+      { id: 'none', label: 'Say: "I don\'t remember wanting anything."', say: '"I don\'t remember wanting anything," you say.', fx: { closeness: 1 },
+        reply: '"You wanted things," Wren says. "You just wanted them very quietly."' },
+      { id: 'quiet', label: 'Say nothing', fx: {},
+        reply: 'You fold your end of the sweater. Wren folds hers. You meet in the middle.' }
+    ],
+    short: [
+      { id: 'dunno', label: 'Say: "Dunno."', say: '"Dunno."', fx: { closeness: 1 },
+        reply: '"Yeah," Wren says. "Me neither. I just thought one of us should."' },
+      { id: 'quiet', label: 'Say nothing', fx: {},
+        reply: 'You fold your end of the sweater. Wren folds hers. You meet in the middle.' }
+    ],
+    face: 'Then Wren looks up and makes a face at you: chin down, a smile switched on, eyes somewhere past your shoulder. "That one," she says. "You still do that one. You did it for the neighbor." You hadn\'t known you had a face for it.'
+  },
+
+  morning: [
+    { id: 'u-m-near', when: { distance: [0, 3] }, text: 'Wren hands you your mug, and you both say "Thanks" at the same moment, and she makes a face at you over the rim.' },
+    { id: 'u-m-curious', when: { curious: [1, 10] }, text: '"You were thinking so loud last night I could hear it through the floor," Wren says.' },
+    { id: 'u-m-hurt', when: { hurt: [5, 10] }, text: 'Wren leaves your mug on the counter and goes to stand at the back door with hers.' },
+    { id: 'u-m-far', when: { distance: [8, 10] }, text: '"I found a bus schedule in the drawer with the menus," Wren says. "Still good, mostly. Just so you know."' },
+    { id: 'u-m-hatch', when: {}, text: '"Attic\'s open," Wren says. "I heard the ladder come down at three. I didn\'t go look."' }
+  ],
+
+  room: {
+    laundry: [{ id: 'u-r-laundry', when: {}, text: 'Wren hops up on the dryer and kicks her heels against the door, the way you weren\'t allowed to.' }],
+    front: [{ id: 'u-r-front', when: {}, text: 'Wren counts the stairs under her breath. She gets fourteen. So do you.' }],
+    kitchen: [{ id: 'u-r-kitchen', when: {}, text: 'Wren eats a spoonful of the neighbor\'s casserole cold, straight from the dish, and offers you the spoon.' }],
+    den: [{ id: 'u-r-den', when: {}, text: 'Wren pulls the couch cushions off to look for change, and finds a guitar pick, and gives it to you.' }],
+    dining: [{ id: 'u-r-dining', when: {}, text: 'Wren runs a finger down a stack of ledgers. "Every year she said she\'d stop," she says. "Every year, another one."' }],
+    computer: [{ id: 'u-r-computer', when: {}, text: 'Wren spins once in the desk chair and stops herself with her foot.' }],
+    brother: [{ id: 'u-r-brother', when: {}, text: 'Wren sits on his bed and bounces once, just to make it squeak.' }],
+    sister: [{ id: 'u-r-sister', when: {}, text: 'Wren tapes a box shut and writes WREN on it, and then, under it, smaller, a lantern.' }],
+    mother: [{ id: 'u-r-mother', when: {}, text: 'Wren comes one step into the room today, and no further.' }],
+    attic: [{ id: 'u-r-attic', when: {}, text: 'From the foot of the ladder Wren calls up: "Is the toy box still there? Don\'t tell me. Yes. Tell me."' }]
+  },
+  extra: [
+    { id: 'u-x-finish', when: { distance: [0, 3] }, text: 'You start to say something about the van, and Wren finishes the sentence, word for word, before you get there.' },
+    { id: 'u-x-twice', when: { curious: [1, 10] }, text: '"You keep looking at things twice," Wren says. "You used to do that. Before."' },
+    { id: 'u-x-tape', when: {}, text: 'Wren tears the tape with her teeth, because the scissors are always somewhere else.' }
+  ],
+
+  opinion: {
+    questionnaire: '"Read yours," Wren calls up the ladder. "Mine are the same. I copied. Don\'t tell."',
+    mask: '"Is that the mask?" Wren calls up, and then she is quiet for a while. "You wore it for a week after the play," she says. "To dinner. To bed. She thought it was cute."',
+    diary: '"She never let anybody touch that," Wren calls up the ladder. "Touch it for me."',
+    coats: '"Navy," Wren calls up. "Always navy. You asked for red once. Once."'
+  },
+
+  sister: [
+    { id: 'u-s-hurt', when: { hurt: [5, 10] }, text: 'Wren has the door half shut again. The box marked WREN is taped closed.' },
+    { id: 'u-s-near', when: { distance: [0, 3] }, text: 'Wren is sitting at the vanity with her back to the mirror when you come in. She gets up and gives you the stool without a word.' },
+    { id: 'u-s-pack', when: {}, text: 'Wren has packed almost everything. She sits on the floor among the boxes with her knees up, reading the back of the pony game.' }
+  ],
+
+  hollow: [
+    { id: 'u-h-near', when: { distance: [0, 3] }, text: 'WREN: I SWAPPED COATS WITH SOMEBODY ONCE. I CAN\'T REMEMBER WHO ENDED UP WITH WHICH.' },
+    { id: 'u-h-far', when: { distance: [8, 10] }, text: 'WREN: I\'LL WAIT AT THE GATE. SCHOOLS GIVE ME THE CREEPS.' },
+    { id: 'u-h-hurt', when: { hurt: [5, 10] }, text: 'WREN: YOU\'LL WORK IT OUT. YOU ALWAYS DO, EVENTUALLY.' },
+    { id: 'u-h-tags', when: {}, text: 'WREN: THAT TEACHER HAS BEEN READING THOSE TAGS ALL AFTERNOON. NOBODY IS ANSWERING HER.' }
+  ],
+
+  /* Monday, 2 a.m., when she asks the question from the Swapped Coats. */
+  deep: [
+    { id: 'u-d-near', when: { distance: [0, 3] }, hard: true, text: '"When nobody is naming me?" Wren turns her cup until the handle points at you. "Then I\'m whoever you are when you stop holding your breath. I\'ve been waiting a long time for you to breathe out."' },
+    { id: 'u-d-far', when: { distance: [7, 10] }, hard: true, text: '"Somebody with a bag by the door," Wren says. "Somebody who doesn\'t wait in kitchens. I could be her. I could go and be her tomorrow."' },
+    { id: 'u-d-curious', when: { curious: [2, 10] }, hard: false, text: '"Curious," Wren says, and smiles as if it stings a little. "That\'s new. That\'s you, actually. I\'ve been the curious one for twenty years."' },
+    { id: 'u-d-hurt', when: { hurt: [6, 10] }, hard: false, text: '"Tired," Wren says. "That\'s who. Ask me again when you mean it."' },
+    { id: 'u-d-quiz', when: {}, hard: false, text: '"The girl in the questionnaire," Wren says. "The one who answered everything except what she wanted to be. I always thought she\'d come back and fill it in."' }
+  ],
+  /* Monday, 2 a.m., when she doesn't ask. */
+  plain: [
+    { id: 'u-k-answered', when: { answered: [2, 10] }, text: '"You talked back to them today," Wren says. "The thoughts. I heard you through the ceiling. You were nice to them."' },
+    { id: 'u-k-last', when: {}, text: '"Last kettle," Wren says. "Tomorrow they take the stove."' }
+  ],
+  close: [
+    { id: 'u-c-both', when: { distance: [0, 3] }, text: 'You both reach for the light switch, and your hands arrive at the same time.' },
+    { id: 'u-c-hurt', when: { hurt: [7, 10] }, text: 'Wren goes up the stairs ahead of you without saying good night.' },
+    { id: 'u-c-close', when: { closeness: [8, 10] }, text: '"One more day," Wren says, and bumps your shoulder on the way past. "Then we see."' },
+    { id: 'u-c-sleep', when: {}, text: '"Sleep," Wren says. "The van doesn\'t care if you\'re tired. I do."' }
+  ]
+};
+
+};
 defs["src/data/wren.js"] = function (module, exports, require) {
 /* Player Two: Wren's lines for Friday night.
    Variables (from the Bible): distance starts 6, closeness 2, hurt 3, hope 4. All clamp to 0..10.
@@ -1219,7 +1694,7 @@ module.exports = {
 
 };
 defs["src/engine.js"] = function (module, exports, require) {
-/* Player Two: the weekend so far, Friday night through Sunday's second lock. Engine.
+/* Player Two: the weekend so far, Friday night through Monday's third lock. Engine.
    No DOM. Deterministic: the same command list always produces the same transcript.
    Content lives in ./data/*. This file holds rules only. */
 'use strict';
@@ -1233,14 +1708,19 @@ var SAT = {
   rooms: require('./data/saturday/rooms.js'), scenes: require('./data/saturday/scenes.js'),
   hollow: require('./data/saturday/hollow.js'), wren: require('./data/saturday/wren.js')
 };
+var SUN = {
+  rooms: require('./data/sunday/rooms.js'), scenes: require('./data/sunday/scenes.js'),
+  hollow: require('./data/sunday/hollow.js'), wren: require('./data/sunday/wren.js')
+};
 function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
 
-var R = merge(HOUSE.ROOMS, SAT.rooms.ROOMS), O = merge(HOUSE.OBJECTS, SAT.rooms.OBJECTS);
-var T = merge(HOUSE.THOUGHTS, SAT.rooms.THOUGHTS), F = merge(HOUSE.FRAGMENTS, SAT.rooms.FRAGMENTS);
+var R = merge(merge(HOUSE.ROOMS, SAT.rooms.ROOMS), SUN.rooms.ROOMS), O = merge(merge(HOUSE.OBJECTS, SAT.rooms.OBJECTS), SUN.rooms.OBJECTS);
+var T = merge(merge(HOUSE.THOUGHTS, SAT.rooms.THOUGHTS), SUN.rooms.THOUGHTS), F = merge(merge(HOUSE.FRAGMENTS, SAT.rooms.FRAGMENTS), SUN.rooms.FRAGMENTS);
 /* Rooms that can lock on Sunday morning, and the order that breaks a tie. Her own room never locks. */
 var SAT_ORDER = ['laundry', 'front', 'kitchen', 'den', 'dining', 'computer', 'brother', 'sister', 'mother'];
 var SAT_TIES = ['mother', 'dining', 'sister', 'front', 'brother', 'den', 'computer', 'kitchen', 'laundry'];
-var DAYS = { friday: { hours: 6, start: 19 * 60 + 10, label: 'FRIDAY' }, saturday: { hours: SAT.scenes.DAY.hours, start: SAT.scenes.DAY.start, label: 'SATURDAY' } };
+var DAYS = { friday: { hours: 6, start: 19 * 60 + 10, label: 'FRIDAY' }, saturday: { hours: SAT.scenes.DAY.hours, start: SAT.scenes.DAY.start, label: 'SATURDAY' },
+  sunday: { hours: SUN.scenes.DAY.hours, start: SUN.scenes.DAY.start, label: 'SUNDAY' } };
 
 /* The old name is never stored and never shown. Wherever the world uses it, the text carries {old},
    and the engine prints this scratched-out mark in its place. */
@@ -1251,10 +1731,10 @@ var SLOTS = 6;          // box slots for the whole weekend
 var START_MIN = 19 * 60 + 10;
 var VOICE_AT = 7;       // pressure at which her spoken options shrink
 var FAR = 8;            // Wren distance at which her typed replies shrink too
-var PRESS = { push: 2, stay: -2, sort: -1, hard: -4, unentered: 3, idle: 1, hold: -2, leave: 2 };
+var PRESS = { push: 2, stay: -2, sort: -1, hard: -4, unentered: 3, idle: 1, hold: -2, leave: 2, answer: -3, note: -3 };
 
-/* Verbs for a surfaced thought. "answer" arrives in the full game; the hook is here so data can opt in. */
-var VERBS = { stay: true, push: true, answer: false };
+/* Verbs for a surfaced thought. "answer" opens on Sunday, for thoughts that have an answer in data/sunday/rooms.js. */
+var VERBS = { stay: true, push: true, answer: 'sunday' };
 
 function clamp(v) { return Math.max(0, Math.min(10, v)); }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -1284,7 +1764,11 @@ Game.prototype.reset = function () {
     sat: { entered: {}, engaged: {}, neighbor: false, call: false, stopping: false, visitedSister: false, actedInSister: false,
       leftHer: false, cameBack: false, mirror: false, lens: false, lensUsed: {}, warn: null,
       keeper: { turtle: false, rules: false, noa: false, knock: 0, lantern: false, wait: 0 },
-      night: { beat: 0, choice: null, hard: false } }
+      night: { beat: 0, choice: null, hard: false }, withWren: false },
+    curious: 0,
+    sun: { entered: {}, engaged: {}, acts: {}, looked: {}, answered: 0, heavy: false, agent: false, stopping: false, lock3: null, warn: null,
+      freed: null, visitedSister: false, quizI: -1, quiz: {}, vanity: null, door: null, asked: false, lensUsed: false, attic: false,
+      coats: { tags: false, teacher: false, fox: false, kneel: false, ask: false, wait: 0 }, night: { beat: 0, choice: null, hard: false } }
   };
   Object.keys(R).forEach(function (r) { s.p[r] = R[r].start; s.pushedIn[r] = 0; });
   Object.keys(O).forEach(function (o) { s.objs[o] = 'room'; });
@@ -1296,7 +1780,8 @@ Game.prototype.reset = function () {
 
 Game.prototype.fmt = function (text, extra) {
   var s = this.s;
-  text = String(text).replace(/\{name\}/g, s.name).replace(/\{NAME\}/g, s.name.toUpperCase()).replace(/\{old\}/g, MASK);
+  text = String(text).replace(/\{name\}/g, s.name).replace(/\{NAME\}/g, s.name.toUpperCase()).replace(/\{old\}/g, MASK)
+    .replace(/\{initial\}/g, s.name.charAt(0).toUpperCase());
   if (extra) for (var k in extra) text = text.split('{' + k + '}').join(extra[k]);
   return text;
 };
@@ -1315,7 +1800,8 @@ Game.prototype.wfx = function (fx) { var w = this.s.w; for (var k in fx) w[k] = 
 Game.prototype.stageOf = function (r) { var p = this.s.p[r]; return p >= 7 ? 2 : (p >= 5 ? 1 : 0); };
 Game.prototype.dayRooms = function () {
   var self = this;
-  return this.s.day === 'saturday' ? SAT_ORDER.filter(function (r) { return !self.isLocked(r); }) : HOUSE.ORDER;
+  if (this.s.day === 'friday') return HOUSE.ORDER;
+  return SAT_ORDER.concat(this.s.day === 'sunday' ? ['attic'] : []).filter(function (r) { return !self.isLocked(r); });
 };
 Game.prototype.maxPressure = function () { var s = this.s; return Math.max.apply(null, this.dayRooms().map(function (r) { return s.p[r]; })); };
 Game.prototype.mostAvoided = function () {
@@ -1343,6 +1829,7 @@ Game.prototype.pick = function (pool) {
     for (var k in l.when) {
       if (!ok) break;
       if (k === 'pushed') ok = s.pushed >= l.when[k];
+      else if (k === 'curious' || k === 'answered') { var v = k === 'curious' ? s.curious : s.sun.answered; ok = v >= l.when[k][0] && v <= l.when[k][1]; }
       else ok = w[k] >= l.when[k][0] && w[k] <= l.when[k][1];
     }
     if (ok) { s.used[l.id] = true; return l; }
@@ -1368,20 +1855,24 @@ Game.prototype.loud = function (r) {
 Game.prototype.enter = function (r) {
   var s = this.s, prev = s.loc, sat = s.day === 'saturday';
   if (sat) this.satLeave(prev);
+  if (s.day === 'sunday') this.sunLeave(prev);
   s.loc = r;
   this.say('room', R[r].name);
   if (!s.entered[r]) {
     s.entered[r] = true;
-    if (sat && R[r].opens) this.say('p', R[r].opens);
+    if (s.day !== 'friday' && R[r].opens) this.say('p', R[r].opens);
     this.say('p', R[r].desc);
   }
   this.loud(r);
   if (sat) this.satEnter(r);
+  if (s.day === 'sunday') this.sunEnter(r);
 };
 Game.prototype.spend = function () {
-  this.s.hours--;
+  var s = this.s;
+  if (s.day === 'sunday' && this.heavyNow()) { s.sun.heavy = 'used'; if (s.hours > 1) s.hours--; this.say('echo', SUN.scenes.morning.heavyCost); }
+  s.hours--;
   this.say('time', this.clock());
-  if (this.s.day === 'saturday' && this.s.loc === 'sister') this.s.sat.actedInSister = true;
+  if (s.day === 'saturday' && s.loc === 'sister') s.sat.actedInSister = true;
 };
 Game.prototype.dusk = function () {
   this.s.phase = 'dusk';
@@ -1440,28 +1931,32 @@ Game.prototype.choices = function () {
     case 'hedgeDone': add('later', 'Twenty years later', 'go'); break;
     case 'house': {
       var r = s.loc, room = R[r];
+      var cost = this.heavyNow() ? 2 : 1;
       if (s.holding) {
         var ob = O[s.holding];
         if (s.pending) {
-          add('stay', 'Let it stay', 'thought', { cost: 1 });
+          add('stay', 'Let it stay', 'thought', { cost: cost });
           add('push', 'Push it down', 'thought');
-          if (VERBS.answer && T[s.pending].answer) add('answer', 'Answer it', 'thought', { cost: 1 });
+          if (this.canAnswer(s.pending)) add('answer', 'Answer it', 'thought', { cost: cost });
         } else {
-          if (ob.sort.keep) add('keep', 'Keep it', 'sort', { cost: 1, disabled: s.boxes.length >= SLOTS, note: s.boxes.length >= SLOTS ? 'no box slots left' : (SLOTS - s.boxes.length) + ' of ' + SLOTS + ' box slots left' });
-          if (ob.sort.donate) add('donate', 'Donate it', 'sort', { cost: 1 });
-          if (ob.sort.toss) add('toss', 'Throw it out', 'sort', { cost: 1 });
+          var lk = this.lookFor(s.holding); if (lk) add('look', lk.label, 'sort', { note: 'free' });
+          if (ob.sort.keep) add('keep', 'Keep it', 'sort', { cost: cost, disabled: s.boxes.length >= SLOTS, note: s.boxes.length >= SLOTS ? 'no box slots left' : (SLOTS - s.boxes.length) + ' of ' + SLOTS + ' box slots left' });
+          if (ob.sort.donate) add('donate', 'Donate it', 'sort', { cost: cost });
+          if (ob.sort.toss) add('toss', 'Throw it out', 'sort', { cost: cost });
           add('setdown', 'Set it down', 'sort');
         }
         break;
       }
       if (!room.hub) {
-        if (!s.easy[r]) add('easy', room.easy.label, 'here', { cost: 1 });
-        if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
+        if (!s.easy[r]) add('easy', room.easy.label, 'here', { cost: cost });
+        if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: cost, hard: true });
       }
+      if (s.day === 'saturday') this.satHouseChoices(add, cost);
+      if (s.day === 'sunday') this.sunHouseChoices(add, cost);
       room.objects.forEach(function (o) { if (s.objs[o] === 'room') add('pick:' + o, O[o].label, 'here'); });
       this.adjOf(r).forEach(function (a) { add('walk:' + a, self.walkLabel(r, a), 'walk'); });
       if (s.day === 'friday' && room.stairs) add('up', 'Go up to your old room', 'walk', { note: 'ends the evening' });
-      if (s.day === 'saturday') add('stop', SAT.scenes.stop.label, 'go', { note: 'ends the day' });
+      if (s.day !== 'friday') add('stop', (s.day === 'sunday' ? SUN : SAT).scenes.stop.label, 'go', { note: 'ends the day' });
       break;
     }
     case 'dusk': add('up', 'Go up to your old room', 'go'); break;
@@ -1489,7 +1984,7 @@ Game.prototype.choices = function () {
         rs.forEach(function (o) { add('say:' + o.id, o.label, 'say'); });
       } else add('bed', ST.night.bed.label, 'go');
       break;
-    default: this.satChoices(add); break;
+    default: if (!this.satChoices(add)) this.sunChoices(add); break;
   }
   return c;
 };
@@ -1536,7 +2031,7 @@ Game.prototype.act = function (id) {
     case 'bridge': return this.bridge(verb, arg);
     case 'case': return this.toNight();
     case 'night': return this.night(verb, arg);
-    default: this.satAct(verb, arg);
+    default: if (!this.satAct(verb, arg)) this.sunAct(verb, arg);
   }
 };
 
@@ -1608,9 +2103,21 @@ Game.prototype.house = function (verb, arg) {
         this.say('p', ob.desc);
         if (ob.thought && !s.thoughts[ob.thought]) { s.pending = ob.thought; this.say('thought', T[ob.thought].text); }
         this.fragment(ob.fragment);
-        if (s.day === 'saturday') this.wrenOpinion(arg);
+        if (s.day !== 'friday') this.wrenOpinion(arg);
+        if (ob.quiz) return this.startQuiz();
       }
       return;
+    case 'answer':
+      th = s.pending; this.spend();
+      this.say('p', SUN.rooms.ANSWERS[th]);
+      s.thoughts[th] = 'answer'; s.sun.answered++; s.pending = null; this.engage(r);
+      this.press(r, PRESS.answer); this.wfx({ distance: -1, hope: 1 });
+      break;
+    case 'look': this.lookCloser(s.holding); return;
+    case 'looked': this.lookCloser(null); return;
+    case 'sitwith': this.sitWith(); return;
+    case 'act': this.sunRoomAct(r); return;
+    case 'note2': this.answerNote2(); break;
     case 'stay':
       th = s.pending; this.spend();
       this.say('p', T[th].stay);
@@ -1623,7 +2130,7 @@ Game.prototype.house = function (verb, arg) {
       s.thoughts[th] = 'push'; s.pushed++; s.pushedIn[r]++; s.pending = null;
       this.press(r, PRESS.push); this.wfx(WREN.FX.push);
       this.loud(r);
-      return this.s.day === 'saturday' ? this.satAfter() : undefined;
+      return this.dayAfter();
     case 'keep': case 'donate': case 'toss':
       ob = O[s.holding]; this.spend();
       s.objs[s.holding] = verb;
@@ -1636,7 +2143,11 @@ Game.prototype.house = function (verb, arg) {
     case 'setdown': s.holding = null; break;
     case 'push': break;
   }
-  if (s.day === 'saturday') this.satAfter(); else this.afterHour();
+  this.dayAfter();
+};
+Game.prototype.dayAfter = function () {
+  var d = this.s.day;
+  if (d === 'saturday') this.satAfter(); else if (d === 'sunday') this.sunAfter(); else this.afterHour();
 };
 
 Game.prototype.chest = function (verb) {
@@ -1769,15 +2280,16 @@ Game.prototype.view = function () {
     case 'case': stamp = HOL.bridge.stamp; heading = 'The Missing Girl'; scene = 'bridge'; break;
     case 'night': stamp = ST.night.stamp; heading = ST.night.heading; scene = 'kitchenNight'; break;
     case 'friEnd': stamp = ST.morning.stamp; heading = ST.morning.heading; scene = 'morning'; break;
-    default: { var sv = this.satView(); if (sv) { stamp = sv[0]; heading = sv[1]; scene = sv[2]; } }
+    default: { var sv = this.satView() || this.sunView(); if (sv) { stamp = sv[0]; heading = sv[1]; scene = sv[2]; } }
   }
   var inHouse = ph === 'house' || ph === 'dusk';
   return {
     phase: ph, stamp: stamp, heading: heading, scene: scene,
     awaitName: ph === 'name', ended: s.ended,
     loc: inHouse ? s.loc : null,
-    note: inHouse ? R[s.loc].note : (ph === 'storage' ? 'DO NOT' : (ph === 'friEnd' ? 'LEAVE THIS ONE FOR ME' : (ph === 'sunday' ? SAT.rooms.SECOND_NOTES[s.lock2] : null))),
-    hours: inHouse ? s.hours : null, hoursMax: DAYS[s.day].hours, day: s.day, locks: s.locks.slice(), lock2: s.lock2, sat: s.sat,
+    note: inHouse ? (R[s.loc].note || null) : (ph === 'storage' ? 'DO NOT' : (ph === 'friEnd' ? 'LEAVE THIS ONE FOR ME' : (ph === 'sunday' || ph === 'satEnd' ? SAT.rooms.SECOND_NOTES[s.lock2] :
+      (ph === 'lock3' ? SUN.rooms.THIRD_NOTES[s.sun.lock3] : null)))),
+    hours: inHouse ? s.hours : null, hoursMax: DAYS[s.day].hours, day: s.day, locks: s.locks.slice(), lock2: s.lock2, sat: s.sat, sun: s.sun,
     wrenRoom: this.wrenRoom ? this.wrenRoom() : null, wrenNear: s.w.distance <= 3,
     holding: s.holding ? O[s.holding].name : null,
     thought: s.pending ? T[s.pending].text : null,
@@ -1808,7 +2320,9 @@ Game.replay = function (cmds) {
   return g;
 };
 
-require('./saturday.js')(Game, { R: R, O: O, T: T, F: F, SAT: SAT, PRESS: PRESS, WREN: WREN, SAT_ORDER: SAT_ORDER, SAT_TIES: SAT_TIES });
+var X = { R: R, O: O, T: T, F: F, SAT: SAT, SUN: SUN, PRESS: PRESS, WREN: WREN, SAT_ORDER: SAT_ORDER, SAT_TIES: SAT_TIES, VOICE_AT: VOICE_AT };
+require('./saturday.js')(Game, X);
+require('./sunday.js')(Game, X);
 
 Game.MASK = MASK; Game.HOURS = HOURS; Game.SLOTS = SLOTS; Game.VERBS = VERBS; Game.PRESS = PRESS;
 Game.ROOMS = R; Game.ORDER = HOUSE.ORDER; Game.SAT_ORDER = SAT_ORDER; Game.cleanName = cleanName;
@@ -1830,24 +2344,52 @@ module.exports = function (Game, X) {
   P.isOpen = function (r) {
     var room = R[r];
     if (!room) return false;
-    if (room.day === 'saturday' && this.s.day !== 'saturday') return false;
+    if (room.day === 'saturday' && this.s.day === 'friday') return false;
+    if (room.day === 'sunday' && this.s.day !== 'sunday') return false;
     return !this.isLocked(r);
   };
   P.adjOf = function (r) {
-    var self = this, a = R[r].adj.slice();
-    if (this.s.day === 'saturday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
-    return a.filter(function (x) { return self.isOpen(x); });
+    var self = this;
+    return this.rawAdj(r).filter(function (x) { return self.isOpen(x); });
+  };
+  /* Every way out of a room today, locked or not. When the front room is locked, the back staircase joins the kitchen to her old room. */
+  P.rawAdj = function (r) {
+    var d = this.s.day, a = R[r].adj.slice(), SU = X.SUN.rooms;
+    if (d !== 'friday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
+    if (d === 'sunday' && SU.ADJ_SUN[r]) a = a.concat(SU.ADJ_SUN[r]);
+    /* The back staircase comes down in the kitchen, or by the boiler in the laundry room if the kitchen is locked.
+       It appears whenever the front stairs can't be reached: the front room is locked, or the den and dining room both are. */
+    if (d !== 'friday' && (this.isLocked('front') || (this.isLocked('den') && this.isLocked('dining')))) {
+      var foot = this.isLocked('kitchen') ? 'laundry' : 'kitchen';
+      if (r === foot) a.push('storage');
+      if (r === 'storage') a.push(foot);
+      /* With the den and the front room both shut, the computer room opens onto the kitchen by the pantry door. */
+      if (this.isLocked('den') && !this.isLocked('kitchen')) { if (r === 'computer') a.push('kitchen'); if (r === 'kitchen') a.push('computer'); }
+    }
+    /* When the kitchen is locked, the yard joins the laundry room to the glass back door of the den and the side door of the dining room. */
+    if (d !== 'friday' && this.isLocked('kitchen')) {
+      if (r === 'laundry') a.push('den', 'dining');
+      if (r === 'den' || r === 'dining') a.push('laundry');
+    }
+    return a;
   };
   P.walkLabel = function (from, to) {
     var l = (R[from].adjLabel && R[from].adjLabel[to]) || (from === 'front' && SR.ADJ_LABEL[to]);
+    if (to === 'storage' && (from === 'kitchen' || from === 'laundry')) l = 'Take the back staircase up';
+    if (from === 'storage' && (to === 'kitchen' || to === 'laundry')) l = 'Take the back staircase down';
+    if ((from === 'computer' && to === 'kitchen') || (from === 'kitchen' && to === 'computer')) l = 'Go through the pantry door';
+    if (from === 'storage' && to === 'attic') l = 'Climb the ladder to the attic';
+    if (this.isLocked('kitchen') && (from === 'laundry' || to === 'laundry') && R[from].adj.indexOf(to) < 0 && from !== 'storage' && to !== 'storage') l = to === 'laundry' ? 'Go around by the yard to the laundry room' : 'Go around by the yard to ' + R[to].the;
     return l || 'Walk to ' + R[to].the;
   };
-  P.usedHours = function () { return DAY.hours - this.s.hours; };
+  P.usedHours = function () { return (this.s.day === 'sunday' ? X.SUN.scenes.DAY : DAY).hours - this.s.hours; };
   /* Where Wren is during Saturday's day: at your side until 13:00, then packing in her room. */
   P.wrenRoom = function () {
     var s = this.s;
-    if (s.day !== 'saturday' || s.phase !== 'house') return null;
-    return this.usedHours() < DAY.wrenSister ? s.loc : 'sister';
+    if (s.day === 'friday' || s.phase !== 'house') return null;
+    var at = s.day === 'sunday' ? X.SUN.scenes.DAY.wrenSister : DAY.wrenSister;
+    if (this.usedHours() < at) return s.loc;
+    return this.isLocked('sister') ? this.wrenKitchen() : 'sister';
   };
   P.wrenHere = function () { return this.wrenRoom() === this.s.loc && !R[this.s.loc].hub; };
   P.wrenKitchen = function () { return this.isLocked('kitchen') ? 'laundry' : 'kitchen'; };
@@ -1857,7 +2399,7 @@ module.exports = function (Game, X) {
     if (!s.easy[r] || !s.held[r]) return false;
     return room.objects.every(function (o) { return s.objs[o] !== 'room'; });
   };
-  P.engage = function (r) { if (this.s.day === 'saturday') this.s.sat.engaged[r] = true; else this.s.engaged[r] = true; };
+  P.engage = function (r) { var d = this.s.day; if (d === 'saturday') this.s.sat.engaged[r] = true; else if (d === 'sunday') this.s.sun.engaged[r] = true; else this.s.engaged[r] = true; };
   P.mostAvoided2 = function () {
     var s = this.s, self = this, best = null;
     X.SAT_TIES.forEach(function (r) { if (self.isLocked(r)) return; if (best === null || s.p[r] > s.p[best]) best = r; });
@@ -1904,12 +2446,36 @@ module.exports = function (Game, X) {
   };
   P.wrenRemarks = function (r) {
     if (!this.wrenHere()) return;
-    var l = this.pick(SW.room[r] || []) || this.pick(SW.extra);
+    var W = this.s.day === 'sunday' ? X.SUN.wren : SW;
+    var l = this.pick(W.room[r] || []) || this.pick(W.extra);
     if (l) this.say('speech', l.text);
   };
   P.wrenOpinion = function (o) {
-    if (!this.wrenHere() || !SW.opinion[o]) return;
-    this.say('speech', SW.opinion[o]);
+    var op = SW.opinion[o] || X.SUN.wren.opinion[o];
+    if (!this.wrenHere() || !op) return;
+    this.say('speech', op);
+  };
+
+  /* ---------- Saturday afternoon: sit with Wren in her room ---------- */
+
+  P.satHouseChoices = function (add, cost) {
+    var s = this.s;
+    if (s.loc === 'sister' && this.usedHours() >= DAY.wrenSister && this.wrenRoom() === 'sister' && !s.sat.withWren) add('sitwith', 'Sit with her', 'here', { cost: cost });
+  };
+  P.sitWith = function () {
+    var s = this.s, WW = X.SUN.wren.withWren;
+    this.spend(); s.sat.withWren = true; this.engage('sister');
+    this.say('p', WW.open);
+    s.phase = 'withWren';
+  };
+  P.withWrenReply = function (arg) {
+    var s = this.s, WW = X.SUN.wren.withWren, o = WW.full.concat(WW.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say);
+    this.say('speech', o.reply);
+    this.wfx(o.fx); if (o.curious) s.curious += o.curious;
+    this.say('p', WW.face);
+    s.phase = 'house';
+    this.satAfter();
   };
   P.emptyHole = function () {
     var s = this.s, self = this, back = 0, gentle = s.w.distance <= 5;
@@ -1934,6 +2500,7 @@ module.exports = function (Game, X) {
     if (s.hours <= 0) return this.endDay();
   };
   P.stopDay = function () {
+    if (this.s.day === 'sunday') return this.sunStop();
     this.say('p', SC.stop.text);
     this.s.sat.stopping = true;
     this.endDay();
@@ -2090,7 +2657,7 @@ module.exports = function (Game, X) {
     this.say('sys', 'Two days left. ' + this.boxLine());
     this.say('p', U.beep);
     this.say('hh', U.end);
-    s.ended = true;
+    s.phase = 'satEnd';
   };
 
   /* ---------- choices for Saturday's phases ---------- */
@@ -2099,6 +2666,11 @@ module.exports = function (Game, X) {
     var s = this.s, S = s.sat, self = this, set, rs;
     switch (s.phase) {
       case 'friEnd': add('continue', SC.friEnd.label, 'go'); return true;
+      case 'withWren': {
+        var WW = X.SUN.wren.withWren;
+        (this.voiceShrinks(false, 'sister') ? WW.short : WW.full).forEach(function (o) { add('ww:' + o.id, o.label, 'say'); });
+        return true;
+      }
       case 'satMorning':
         ['drink', 'take'].forEach(function (k) { add('m:' + k, SC.morning.choices[k].label, 'say'); });
         return true;
@@ -2149,6 +2721,7 @@ module.exports = function (Game, X) {
   P.satAct = function (verb, arg) {
     switch (this.s.phase) {
       case 'friEnd': this.startSaturday(); return true;
+      case 'withWren': this.withWrenReply(arg); return true;
       case 'satMorning': this.satMorning(arg); return true;
       case 'neighbor': this.neighborReply(arg); return true;
       case 'call': this.callReply(arg); return true;
@@ -2167,6 +2740,7 @@ module.exports = function (Game, X) {
     var s = this.s, ph = s.phase;
     switch (ph) {
       case 'satMorning': return [SC.morning.stamp, SC.morning.heading, this.wrenKitchen() + 'Day'];
+      case 'withWren': return [this.clock(), 'Her room', 'sister'];
       case 'neighbor': return [SC.neighbor.stamp, SC.neighbor.heading, this.isLocked('laundry') ? 'front' : 'laundry'];
       case 'call': return [SC.call.stamp, SC.call.heading, s.loc];
       case 'evening': return [SC.evening.stamp, SC.evening.heading, this.isLocked('den') ? 'step' : 'denEvening'];
@@ -2174,6 +2748,383 @@ module.exports = function (Game, X) {
       case 'keeper': case 'keeperDone': return [SH.keeper.stamp, SH.keeper.heading, 'lighthouse'];
       case 'night2': return [SC.night.stamp, SC.night.heading, 'kitchenNight'];
       case 'sunday': return [SC.sunday.stamp, SC.sunday.heading, 'morning'];
+    }
+    return null;
+  };
+};
+
+};
+defs["src/sunday.js"] = function (module, exports, require) {
+/* Player Two: Sunday rules, mixed into the Game from engine.js.
+   Sunday runs from Saturday's CONTINUE? to the third lock before dawn on Monday. No DOM, deterministic. */
+'use strict';
+
+module.exports = function (Game, X) {
+  var R = X.R, O = X.O, T = X.T, PRESS = X.PRESS, WREN = X.WREN;
+  var SU = X.SUN.rooms, SS = X.SUN.scenes, SH = X.SUN.hollow, SW = X.SUN.wren, DAY = SS.DAY;
+  var SAT_SECOND = X.SAT.rooms.SECOND_NOTES;
+  var P = Game.prototype;
+  var LOCKABLE = X.SAT_ORDER; // her own room and the attic never lock
+
+  P.heavyNow = function () { return this.s.day === 'sunday' && this.s.sun.heavy === true; };
+  P.canAnswer = function (th) { return this.s.day === 'sunday' && !!SU.ANSWERS[th]; };
+  P.loudHere = function () { return this.s.p[this.s.loc] >= X.VOICE_AT; };
+  /* The closer look an object offers right now, if any. Fear doesn't wonder: a loud room hides it. */
+  P.lookFor = function (k) {
+    var s = this.s;
+    if (s.day !== 'sunday' || !k || this.loudHere() || s.sun.looked[k]) return null;
+    return (O[k] && O[k].look) || SU.LOOKS[k] || null;
+  };
+  P.lookCloser = function (k) {
+    var s = this.s, lk = k ? this.lookFor(k) : R[s.loc].look;
+    s.sun.looked[k || s.loc] = true; s.curious++;
+    this.say('p', lk.text);
+    this.card(lk.card);
+  };
+  /* Rooms that share a door with the given room, whichever side the door is listed on. */
+  P.touches = function (a, b) { return this.rawAdj(a).indexOf(b) >= 0 || this.rawAdj(b).indexOf(a) >= 0; };
+  P.mostAvoided3 = function () {
+    var s = this.s, self = this, best = null;
+    X.SAT_TIES.forEach(function (r) {
+      if (self.isLocked(r) || r === s.sun.freed) return;
+      if (best === null || s.p[r] > s.p[best]) best = r;
+    });
+    return best;
+  };
+
+  /* ---------- Saturday's end leads into Sunday morning ---------- */
+
+  P.startSunday = function () {
+    var s = this.s, M = SS.morning, home = this.wrenKitchen();
+    s.day = 'sunday'; s.hours = DAY.hours; s.loc = home;
+    s.phase = 'sunMorning'; this.mark();
+    this.say('p', M.wake);
+    this.say('p', M[home]);
+    var l = this.pick(SW.morning); this.say('speech', l.text);
+  };
+  P.sunMorning = function (arg) {
+    var s = this.s, M = SS.morning, c = M.choices[arg], self = this;
+    this.say('p', c.text); this.wfx(c.fx);
+    M.rules.forEach(function (t) { self.say('sys', t); });
+    if (this.maxPressure() >= X.VOICE_AT || s.w.distance >= 8) { s.sun.heavy = true; this.say('echo', M.heavy); }
+    s.phase = 'house';
+    this.say('time', this.clock());
+    this.enter(s.loc);
+  };
+
+  /* ---------- Sunday hooks inside the house ---------- */
+
+  P.sunLeave = function () {};
+  P.sunEnter = function (r) {
+    var s = this.s, U = s.sun;
+    U.entered[r] = true;
+    if (r === 'attic' && !U.attic && this.wrenRoom() === 'attic') { U.attic = true; this.say('speech', SS.attic.first); }
+    if (r === 'sister' && this.wrenRoom() === 'sister' && !U.visitedSister) {
+      U.visitedSister = true;
+      var l = this.pick(SW.sister); if (l) this.say('speech', l.text);
+    }
+    if (r === 'sister' && !U.acts.sister && this.usedHours() < SU.ACTS.sister.late && !U.vanityHint) { U.vanityHint = true; this.say('p', SS.sister.early); }
+  };
+  P.sunHouseChoices = function (add, cost) {
+    var s = this.s, r = s.loc, U = s.sun, room = R[r], act = SU.ACTS[r];
+    if (room.look && s.held[r] && !U.looked[r] && !this.loudHere()) add('looked', room.look.label, 'here', { note: 'free' });
+    if (act && !U.acts[r]) {
+      var early = act.late && this.usedHours() < act.late;
+      add('act', act.label, 'here', early ? { disabled: true, note: act.lateNote } : { cost: cost });
+    }
+    if (s.lock2 && this.isLocked(s.lock2) && U.answered >= 2 && this.touches(r, s.lock2)) {
+      add('note2', this.fmt(SS.note2.label, { short: R[s.lock2].short }), 'here', { cost: cost });
+    }
+  };
+  P.sunRoomAct = function (r) {
+    var s = this.s, act = SU.ACTS[r], self = this;
+    this.spend(); s.sun.acts[r] = true; this.engage(r);
+    if (r === 'brother') {
+      if (!s.held.brother) { this.say('p', act.unread); s.held.brother = true; }
+      this.say('p', act.text);
+      act.note.forEach(function (t) { self.say('mine', t); });
+      this.say('p', act.after);
+      this.card(act.card);
+      act.fragments.forEach(function (f) { self.fragment(f); });
+      this.press(r, PRESS.hard); this.wfx(WREN.FX.hard);
+      this.wrenRemarks(r);
+      return this.sunAfter();
+    }
+    /* the vanity */
+    this.say('p', act.text);
+    this.fragment(act.fragment);
+    this.press(r, PRESS.hard);
+    s.phase = 'vanity';
+  };
+  P.vanityChoice = function (arg) {
+    var s = this.s, v = SU.VANITY[arg];
+    s.sun.vanity = arg;
+    this.say('p', v.text); this.wfx(v.fx);
+    s.phase = 'house';
+    this.sunAfter();
+  };
+  P.answerNote2 = function () {
+    var s = this.s, r2 = s.lock2, N = SS.note2;
+    this.spend();
+    this.say('p', N.text, { short: R[r2].short, note: SAT_SECOND[r2] });
+    this.say('p', N.then);
+    this.say('say', SU.NOTE2_ANSWERS[r2]);
+    this.say('p', N.open);
+    this.card(N.card);
+    s.locks = s.locks.filter(function (x) { return x !== r2; });
+    s.sun.freed = r2;
+    this.press(r2, PRESS.note); this.wfx({ distance: -1, hope: 1 });
+  };
+
+  /* ---------- the questionnaire, answered again at 34 ---------- */
+
+  P.quizVal = function (key) { var v = this.s.quiz[key]; return v ? v : SS.quiz.blank; };
+  P.startQuiz = function () {
+    var s = this.s, Q = SS.quiz;
+    s.phase = 'quiz34'; s.sun.quizI = 0;
+    this.say('hh', Q.name.ask);
+    this.say('p', Q.name.text);
+    this.say('hh', Q.questions[0].ask + ' · AT 14: ' + this.quizVal(Q.questions[0].key));
+  };
+  P.quizOptions = function () {
+    var q = SS.quiz.questions[this.s.sun.quizI];
+    return this.voiceShrinks(false, 'attic') && q.short ? q.short : q.full;
+  };
+  P.quizAnswer = function (arg) {
+    var s = this.s, Q = SS.quiz, q = Q.questions[s.sun.quizI], o = this.quizOptions().filter(function (x) { return x.id === arg; })[0];
+    if (o.v) this.say('p', s.quiz[q.key] === o.v ? q.same : q.diff, { v: o.v });
+    else this.say('p', o.text);
+    s.sun.quiz[q.key] = o.v || o.id;
+    if (o.curious) s.curious += o.curious;
+    if (o.fx) this.wfx(o.fx);
+    s.sun.quizI++;
+    if (s.sun.quizI < Q.questions.length) {
+      var n = Q.questions[s.sun.quizI];
+      this.say('hh', n.ask + ' · AT 14: ' + this.quizVal(n.key));
+      return;
+    }
+    this.say('p', Q.done);
+    this.card(Q.card);
+    s.phase = 'house';
+    this.spend(); this.engage(s.loc); this.press(s.loc, PRESS.stay);
+    this.sunAfter();
+  };
+
+  /* ---------- the day's clock ---------- */
+
+  P.sunAfter = function () {
+    var s = this.s;
+    if (s.phase !== 'house') return;
+    if (s.hours <= 0 && s.holding) {
+      this.say('p', 'The daylight goes while you stand there. You set ' + O[s.holding].name + ' down where it was.');
+      s.holding = null; s.pending = null;
+    }
+    if (s.holding) return;
+    if (this.usedHours() >= DAY.agentAt && !s.sun.agent) { s.sun.agent = true; this.say('p', SS.agent); }
+    if (s.hours <= 0 || s.sun.stopping) this.sunEvening();
+  };
+  P.sunStop = function () {
+    this.say('p', SS.stop.text);
+    this.s.sun.stopping = true;
+    if (!this.s.sun.agent) { this.s.sun.agent = true; this.say('p', SS.agent); }
+    this.sunEvening();
+  };
+
+  /* ---------- the evening, the night's pressure, and the warning ---------- */
+
+  P.sunEvening = function () {
+    var s = this.s, E = SS.evening;
+    s.phase = 'sunEvening'; s.hours = 0; this.mark();
+    this.say('p', this.isLocked('den') ? E.step : E.den);
+  };
+  P.sunEveningChoice = function (arg) {
+    var s = this.s, E = SS.evening, c = E.choices[arg], step = this.isLocked('den'), self = this;
+    this.say('p', step && c.stepText ? c.stepText : c.text);
+    this.wfx(c.fx);
+    if (!s.sun.visitedSister && !this.isLocked('sister')) { this.say('p', E.hurtSkip); this.wfx({ hurt: 1 }); }
+    s.questions.push('Who is Wren?');
+    this.say('sys', E.question);
+    this.say('speech', E.wrenSays);
+    LOCKABLE.forEach(function (r) {
+      if (self.isLocked(r) || self.settled(r)) return;
+      if (!s.sun.entered[r]) self.press(r, PRESS.unentered);
+      else if (!s.sun.engaged[r]) self.press(r, PRESS.idle);
+    });
+    if (s.cards.length >= 18) this.wfx(WREN.FX.cards);
+    s.sun.warn = this.mostAvoided3();
+    this.say('echo', E.warn, { the: R[s.sun.warn].the });
+    s.phase = 'lh3boot';
+  };
+
+  /* ---------- Lantern Hollow, night three: the Swapped Coats ---------- */
+
+  P.coatsStart = function () {
+    var s = this.s;
+    this.lines(SH.boot.lines);
+    s.phase = 'coats'; this.mark();
+    this.lines(SH.coats.lines);
+    if (s.curious >= 3) this.say('p', SH.coats.cocoon);
+    var l = this.pick(SW.hollow); if (l) this.say('wren', l.text);
+  };
+  P.coats = function (verb) {
+    var s = this.s, k = s.sun.coats;
+    if (verb === 'tags') { k.tags = true; this.say('p', SH.tags.text); }
+    else if (verb === 'teacher') { k.teacher = true; this.lines(SH.teacher.lines); }
+    else if (verb === 'fox') { k.fox = true; this.say('p', SH.fox.text); this.card(SH.fox.card); }
+    else if (verb === 'kneel') { k.kneel = true; this.say('p', SH.kneel.text); }
+    else if (verb === 'ask') { k.ask = true; this.say('p', SH.ask.text); }
+    else if (verb === 'wait') this.say('p', SH.wait[k.wait++]);
+    if (k.kneel && k.ask && k.wait >= 1) {
+      this.lines(SH.solved);
+      this.card(SH.card);
+      s.sun.question = true;
+      s.phase = 'coatsDone';
+    }
+  };
+  P.coatsSave = function () {
+    var s = this.s, D = SS.dream;
+    this.say('p', SS.sleep.lines);
+    s.phase = 'dream'; this.mark();
+    this.lines(D.lines);
+  };
+  P.dreamChoice = function (arg) {
+    var s = this.s, c = SS.dream.choices[arg];
+    s.sun.door = arg;
+    this.say('p', c.text); this.wfx(c.fx);
+    this.say('p', SS.dream.wake);
+    s.phase = 'night3'; this.mark();
+    this.say('p', SS.night[this.wrenKitchen()]);
+  };
+
+  /* ---------- Monday, 02:00 ---------- */
+
+  P.night3 = function (verb, arg) {
+    var s = this.s, N = SS.night, nt = s.sun.night, l, o;
+    if (verb === 'n3') {
+      nt.choice = arg;
+      this.say('p', N.choices[arg].text); this.wfx(N.choices[arg].fx);
+      nt.beat = arg === 'leave' ? 2 : 1;
+      return;
+    }
+    if (verb === 's3') {
+      o = N.ask.full.concat(N.ask.short).filter(function (x) { return x.id === arg; })[0];
+      if (o.say) this.say('say', o.say); else this.say('p', N.ask.hush);
+      this.wfx(o.fx);
+      if (o.asks) { s.sun.asked = true; l = this.pick(SW.deep); nt.hard = !!l.hard; }
+      else l = this.pick(SW.plain);
+      this.say('speech', l.text);
+      l = this.pick(SW.close); this.say('speech', l.text);
+      nt.beat = 2;
+      return;
+    }
+    this.say('p', nt.choice === 'leave' ? N.sleptAlone : N.slept);
+    this.lock3();
+  };
+
+  /* ---------- Monday, 04:30: the third lock ---------- */
+
+  P.lock3 = function () {
+    var s = this.s, L = SS.lock3, r3 = this.mostAvoided3();
+    s.sun.lock3 = r3; s.locks.push(r3);
+    this.wfx(WREN.FX.lock);
+    s.phase = 'lock3'; this.mark();
+    this.say('p', SU.LOCKED3[r3]);
+    if (s.sun.freed) this.say('p', L.freed);
+    this.say('p', L.note, { note: SU.THIRD_NOTES[r3] });
+    this.say('p', L.know);
+  };
+  P.lock3Act = function (verb) {
+    var s = this.s, L = SS.lock3;
+    if (verb === 'lens3') { s.sun.lensUsed = true; this.say('p', L.lens.text); this.card(L.lens.card); return; }
+    this.say('p', L.garage);
+    this.say('sys', L.left + this.boxLine());
+    this.say('p', L.beep);
+    this.say('hh', L.end);
+    s.ended = true;
+  };
+
+  /* ---------- choices, routing, and the view for Sunday's phases ---------- */
+
+  P.sunChoices = function (add) {
+    var s = this.s, U = s.sun, self = this, set;
+    switch (s.phase) {
+      case 'satEnd': add('continue', SS.satEnd.label, 'go'); return true;
+      case 'sunMorning':
+        ['drink', 'take'].forEach(function (k) { add('m3:' + k, SS.morning.choices[k].label, 'say'); });
+        return true;
+      case 'quiz34':
+        this.quizOptions().forEach(function (o) { add('qz:' + o.id, o.label, 'say'); });
+        return true;
+      case 'vanity':
+        ['back', 'try'].forEach(function (k) { add('van:' + k, SU.VANITY[k].label, 'here'); });
+        return true;
+      case 'sunEvening': {
+        var step = this.isLocked('den'), E = SS.evening.choices;
+        add('ev3:board', step ? E.board.step : E.board.label, 'say');
+        add('ev3:play', E.play.label, 'say');
+        add('ev3:early', E.early.label, 'say');
+        return true;
+      }
+      case 'lh3boot': add('plug3', 'Plug in the link cable', 'go'); return true;
+      case 'coats': {
+        var k = U.coats;
+        if (!k.tags) add('tags', SH.tags.label, 'here');
+        if (!k.teacher) add('teacher', SH.teacher.label, 'here');
+        if (!k.fox) add('fox', SH.fox.label, 'here');
+        if (!k.kneel) add('kneel', SH.kneel.label, 'here');
+        if (k.kneel && !k.ask) add('ask', SH.ask.label, 'here');
+        if (k.ask && k.wait < SH.wait.length) add('wait', SH.waitLabel, 'here');
+        return true;
+      }
+      case 'coatsDone': add('save3', SH.save.label, 'go'); return true;
+      case 'dream':
+        ['skirt', 'trousers', 'hall'].forEach(function (k) { add('door:' + k, SS.dream.choices[k].label, 'go'); });
+        return true;
+      case 'night3':
+        if (U.night.beat === 0) ['sit', 'leave'].forEach(function (k) { add('n3:' + k, SS.night.choices[k].label, 'say'); });
+        else if (U.night.beat === 1) {
+          set = this.voiceShrinks(false, this.wrenKitchen()) ? SS.night.ask.short : SS.night.ask.full;
+          set.forEach(function (o) { add('s3:' + o.id, o.label, 'say'); });
+        } else add('bed3', SS.night.bed.label, 'go');
+        return true;
+      case 'lock3':
+        if (!U.lensUsed) add('lens3', SS.lock3.lens.label, 'here');
+        add('go3', SS.lock3.go.label, 'go');
+        return true;
+    }
+    return false;
+  };
+
+  P.sunAct = function (verb, arg) {
+    switch (this.s.phase) {
+      case 'satEnd': this.startSunday(); return true;
+      case 'sunMorning': this.sunMorning(arg); return true;
+      case 'quiz34': this.quizAnswer(arg); return true;
+      case 'vanity': this.vanityChoice(arg); return true;
+      case 'sunEvening': this.sunEveningChoice(arg); return true;
+      case 'lh3boot': this.coatsStart(); return true;
+      case 'coats': this.coats(verb); return true;
+      case 'coatsDone': this.coatsSave(); return true;
+      case 'dream': this.dreamChoice(arg); return true;
+      case 'night3': this.night3(verb, arg); return true;
+      case 'lock3': this.lock3Act(verb); return true;
+    }
+    return false;
+  };
+
+  P.sunView = function () {
+    var s = this.s;
+    switch (s.phase) {
+      case 'satEnd': return [X.SAT.scenes.sunday.stamp, X.SAT.scenes.sunday.heading, 'morning'];
+      case 'sunMorning': return [SS.morning.stamp, SS.morning.heading, this.wrenKitchen() + 'Day'];
+      case 'quiz34': return [this.clock(), 'The questionnaire', 'attic'];
+      case 'vanity': return [this.clock(), 'The vanity', 'vanity'];
+      case 'sunEvening': return [SS.evening.stamp, SS.evening.heading, this.isLocked('den') ? 'step' : 'denEvening'];
+      case 'lh3boot': return [SS.evening.stamp, 'Upstairs', 'storage'];
+      case 'coats': case 'coatsDone': return [SH.coats.stamp, SH.coats.heading, 'schoolyard'];
+      case 'dream': return [SS.dream.stamp, SS.dream.heading, 'dream'];
+      case 'night3': return [SS.night.stamp, SS.night.heading, 'kitchenNight'];
+      case 'lock3': return [SS.lock3.stamp, SS.lock3.heading, 'dawn'];
     }
     return null;
   };
@@ -2486,11 +3437,88 @@ SC.lighthouse = function (v) {
   girl(k.lantern ? 96 : 70, 46, P, !k.lantern, true);
 };
 
+/* ---------- Sunday ---------- */
+
+SC.attic = function (v) {
+  var o = v.objs || {}, held = v.held || {};
+  r(0, 0, W, H, '#2c2630');
+  g.fillStyle = '#463b45'; g.beginPath(); g.moveTo(0, 52); g.lineTo(96, 4); g.lineTo(192, 52); g.fill();
+  for (var i = 0; i < 9; i++) { r(8 + i * 22, 50 - Math.abs(4 - i) * 0, 2, 20, '#5e4b55'); }
+  r(0, 52, W, 20, '#5a4a40'); for (i = 0; i < W; i += 24) r(i, 52, 22, 2, '#6b5a4e');
+  r(88, 14, 16, 10, '#d9c28e'); r(95, 14, 2, 10, '#463b45'); r(88, 18, 16, 2, '#463b45');
+  g.fillStyle = 'rgba(217,194,142,0.18)'; g.beginPath(); g.moveTo(88, 24); g.lineTo(104, 24); g.lineTo(130, 72); g.lineTo(70, 72); g.fill();
+  boxStack(18, 66, 22, 8, 3); boxStack(44, 66, 18, 8, 2); boxStack(150, 66, 24, 8, 3);
+  if (!held.attic) { r(46, 46, 14, 3, HS.paper); }
+  r(112, 54, 26, 12, '#8a5a3c'); r(112, 52, 26, 3, '#a06a48');
+  if (o.mask === 'room') { r(120, 49, 8, 6, '#ece2c8'); r(122, 52, 4, 1, '#a8423a'); }
+  r(66, 8, 1, 14, HS.metalD);
+  if (o.coats === 'room') { r(62, 20, 10, 20, '#2f3a5a'); r(64, 22, 6, 14, '#3a4870'); }
+  if (o.diary === 'room') r(158, 40, 7, 5, '#8a5a3c');
+  r(176, 58, 10, 14, '#7a6670'); for (i = 0; i < 4; i++) r(176, 60 + i * 3, 10, 1, '#9a8790');
+};
+
+SC.vanity = function (v) {
+  walls('#4a3f52');
+  r(60, 6, 72, 40, '#d6cfc3'); r(64, 10, 64, 32, '#a9b8c8');
+  g.fillStyle = 'rgba(233,227,218,0.35)'; g.fillRect(64, 10, 64, 32);
+  for (var i = 0; i < 6; i++) r(66 + i * 10, 10, 7, 6, '#e9e3da');
+  r(84, 22, 22, 18, 'rgba(120,110,140,0.35)');
+  r(54, 46, 84, 5, '#e9e3da'); r(58, 51, 4, 14, '#d6cfc3'); r(130, 51, 4, 14, '#d6cfc3');
+  r(90, 44, 3, 3, '#d6b04a'); r(90, 42, 3, 2, '#7a3a4a');
+  r(84, 58, 24, 6, '#b8a8c0');
+  wren(160, 64); boxStack(14, 66, 20, 8, 2);
+};
+
+SC.schoolyard = function (v) {
+  var P = LH, k = (v.sun && v.sun.coats) || {}, done = v.phase === 'coatsDone';
+  r(0, 0, W, H, P.deep); stars(P, 16);
+  r(0, 44, W, 28, P.dark); r(0, 44, W, 1, P.mid);
+  r(20, 14, 60, 30, P.mid); r(24, 18, 10, 8, P.lamp); r(40, 18, 10, 8, P.dark); r(56, 18, 10, 8, P.lamp); r(44, 32, 12, 12, P.ink);
+  r(18, 10, 64, 4, P.moss);
+  r(110, 30, 2, 18, P.pale); r(150, 30, 2, 18, P.pale); r(110, 30, 42, 2, P.pale);
+  r(176, 6, 4, 14, P.pale); r(175, 4, 6, 3, P.lamp);
+  r(118, 47, 5, 8, '#c8504a'); r(119, 43, 3, 3, P.pale);
+  r(136, 47, 5, 8, P.moss); r(137, 43, 3, 3, P.pale);
+  r(96, 41, 5, 12, P.ink); r(97, 37, 3, 3, P.pale);
+  girl(k.kneel ? 128 : 84, k.kneel ? 54 : 54, P, !k.kneel, true);
+  if (k.kneel) r(124, 52, 2, 3, P.lamp);
+  if (k.fox) { r(150, 52, 6, 3, P.fox); r(155, 50, 3, 3, P.fox); }
+  if (done) { r(117, 46, 7, 1, P.lamp); r(135, 46, 7, 1, P.lamp); }
+};
+
+SC.dream = function (v) {
+  r(0, 0, W, H, '#1e1d2a');
+  for (var x = 0; x < W; x += 7) r(x, 0, 1, 52, '#26243a');
+  r(0, 52, W, 20, '#2c2a3e');
+  g.fillStyle = '#34324a'; g.beginPath(); g.moveTo(0, 72); g.lineTo(80, 52); g.lineTo(112, 52); g.lineTo(192, 72); g.fill();
+  r(8, 14, 16, 38, '#3e3a50'); r(168, 14, 16, 38, '#3e3a50');
+  r(62, 12, 26, 40, '#8f8c98'); r(104, 12, 26, 40, '#8f8c98');
+  r(64, 14, 22, 38, '#a3a0ab'); r(106, 14, 22, 38, '#a3a0ab');
+  r(71, 20, 8, 10, '#d8d4dc'); r(113, 20, 8, 10, '#d8d4dc');
+  r(74, 21, 2, 2, '#2c2a3e'); r(73, 23, 4, 4, '#2c2a3e'); r(73, 27, 1, 2, '#2c2a3e'); r(76, 27, 1, 2, '#2c2a3e');
+  r(116, 21, 2, 2, '#2c2a3e'); r(115, 23, 4, 2, '#2c2a3e'); r(114, 25, 6, 2, '#2c2a3e'); r(115, 27, 1, 2, '#2c2a3e'); r(118, 27, 1, 2, '#2c2a3e');
+  r(82, 34, 2, 2, '#d8d4dc'); r(108, 34, 2, 2, '#d8d4dc');
+  var d = v.sun && v.sun.door;
+  if (d === 'hall') wren(100, 64);
+  if (d === 'skirt') r(106, 14, 22, 38, '#e9e0c8');
+};
+
+SC.dawn = function (v) {
+  r(0, 0, W, 52, '#2a2838'); for (var x = 3; x < W; x += 7) r(x, 0, 1, 52, '#33304a');
+  r(0, 52, W, 20, '#3e3646');
+  r(10, 6, 22, 30, '#4a4a6e'); r(10, 30, 22, 6, '#7a6a8a'); r(20, 6, 2, 30, '#2a2838'); r(10, 20, 22, 2, '#2a2838');
+  r(82, 6, 34, 46, HS.woodD); r(84, 8, 30, 44, HS.wood); r(108, 30, 3, 3, HS.amber);
+  r(90, 18, 18, 12, HS.paper); for (var i = 0; i < 3; i++) r(92, 20 + i * 3, 13 - i * 2, 1, HS.dark);
+  r(84, 50, 30, 2, '#2a2430');
+  r(150, 60, 8, 3, '#8d8994'); r(160, 60, 8, 3, '#8d8994'); r(158, 61, 2, 1, '#7fd18a');
+};
+
 function draw(canvas, v) {
   g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, W, H);
   (SC[v.scene] || SC.black)(v);
-  if (v.phase === 'house' && v.day === 'saturday' && v.wrenRoom === v.loc && ['sister', 'computer', 'brother', 'storage', 'mother'].indexOf(v.scene) < 0) wren(170, 62);
+  if (v.scene === 'storage' && v.day === 'sunday') { r(84, 0, 26, 6, '#1a1620'); for (var i = 0; i < 7; i++) r(88, 2 + i * 7, 18, 1, HS.metal); r(88, 0, 1, 48, HS.metal); r(105, 0, 1, 48, HS.metal); }
+  if (v.phase === 'house' && v.day !== 'friday' && v.wrenRoom === v.loc && ['sister', 'computer', 'brother', 'storage', 'mother', 'attic'].indexOf(v.scene) < 0) wren(170, 62);
 }
 
 window.P2Art = { draw: draw, W: W, H: H };
@@ -2507,7 +3535,7 @@ var DEBUG = /debug/.test(location.search);
 var $ = function (id) { return document.getElementById(id); };
 var G, lastOut = [];
 
-var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1 };
+var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1, other: 1, mine: 1 };
 var ORDER = ['thought', 'sort', 'say', 'here', 'act', 'walk', 'go'];
 var GLABEL = { here: 'Here', walk: 'Walk', thought: 'A thought comes back', sort: 'What to do with it' };
 
@@ -2557,7 +3585,7 @@ function render(focus) {
   if (v.hours !== null || v.cards.length || v.boxes.used) {
     st.hidden = false;
     if (v.hours !== null) {
-      var h = document.createElement('span'); h.textContent = v.day === 'saturday' ? 'DAYLIGHT' : 'EVENING';
+      var h = document.createElement('span'); h.textContent = v.day === 'friday' ? 'EVENING' : 'DAYLIGHT';
       var pips = document.createElement('span'); pips.className = 'pips';
       pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', v.hours + ' of ' + v.hoursMax + ' hours left');
       for (var i = 0; i < v.hoursMax; i++) { var p = document.createElement('span'); p.className = 'pip' + (i < v.hours ? ' on' : ''); pips.appendChild(p); }
@@ -2592,7 +3620,7 @@ function render(focus) {
       var btn = document.createElement('button'); btn.type = 'button';
       btn.className = gname === 'walk' ? 'walk' : (gname === 'say' && v.scene !== 'kitchenNight' ? 'say' : '');
       btn.textContent = c.label;
-      if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = '1 HOUR'; btn.appendChild(s); }
+      if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = c.cost === 1 ? '1 HOUR' : c.cost + ' HOURS'; btn.appendChild(s); }
       if (c.note) { var s2 = document.createElement('span'); s2.className = 'cost'; s2.textContent = c.note.toUpperCase(); btn.appendChild(s2); }
       if (c.disabled) btn.disabled = true;
       btn.onclick = function () { run(c.id); };
@@ -2638,7 +3666,7 @@ $('restart').onclick = function () {
   armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
 };
 $('copy').onclick = function () {
-  var text = 'PLAYER TWO · FRIDAY NIGHT SLICE · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  var text = 'PLAYER TWO · WEEKEND v0.4 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
   function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('copied').textContent = 'Transcript copied.'; }, fallback);

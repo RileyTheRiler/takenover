@@ -11,24 +11,52 @@ module.exports = function (Game, X) {
   P.isOpen = function (r) {
     var room = R[r];
     if (!room) return false;
-    if (room.day === 'saturday' && this.s.day !== 'saturday') return false;
+    if (room.day === 'saturday' && this.s.day === 'friday') return false;
+    if (room.day === 'sunday' && this.s.day !== 'sunday') return false;
     return !this.isLocked(r);
   };
   P.adjOf = function (r) {
-    var self = this, a = R[r].adj.slice();
-    if (this.s.day === 'saturday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
-    return a.filter(function (x) { return self.isOpen(x); });
+    var self = this;
+    return this.rawAdj(r).filter(function (x) { return self.isOpen(x); });
+  };
+  /* Every way out of a room today, locked or not. When the front room is locked, the back staircase joins the kitchen to her old room. */
+  P.rawAdj = function (r) {
+    var d = this.s.day, a = R[r].adj.slice(), SU = X.SUN.rooms;
+    if (d !== 'friday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
+    if (d === 'sunday' && SU.ADJ_SUN[r]) a = a.concat(SU.ADJ_SUN[r]);
+    /* The back staircase comes down in the kitchen, or by the boiler in the laundry room if the kitchen is locked.
+       It appears whenever the front stairs can't be reached: the front room is locked, or the den and dining room both are. */
+    if (d !== 'friday' && (this.isLocked('front') || (this.isLocked('den') && this.isLocked('dining')))) {
+      var foot = this.isLocked('kitchen') ? 'laundry' : 'kitchen';
+      if (r === foot) a.push('storage');
+      if (r === 'storage') a.push(foot);
+      /* With the den and the front room both shut, the computer room opens onto the kitchen by the pantry door. */
+      if (this.isLocked('den') && !this.isLocked('kitchen')) { if (r === 'computer') a.push('kitchen'); if (r === 'kitchen') a.push('computer'); }
+    }
+    /* When the kitchen is locked, the yard joins the laundry room to the glass back door of the den and the side door of the dining room. */
+    if (d !== 'friday' && this.isLocked('kitchen')) {
+      if (r === 'laundry') a.push('den', 'dining');
+      if (r === 'den' || r === 'dining') a.push('laundry');
+    }
+    return a;
   };
   P.walkLabel = function (from, to) {
     var l = (R[from].adjLabel && R[from].adjLabel[to]) || (from === 'front' && SR.ADJ_LABEL[to]);
+    if (to === 'storage' && (from === 'kitchen' || from === 'laundry')) l = 'Take the back staircase up';
+    if (from === 'storage' && (to === 'kitchen' || to === 'laundry')) l = 'Take the back staircase down';
+    if ((from === 'computer' && to === 'kitchen') || (from === 'kitchen' && to === 'computer')) l = 'Go through the pantry door';
+    if (from === 'storage' && to === 'attic') l = 'Climb the ladder to the attic';
+    if (this.isLocked('kitchen') && (from === 'laundry' || to === 'laundry') && R[from].adj.indexOf(to) < 0 && from !== 'storage' && to !== 'storage') l = to === 'laundry' ? 'Go around by the yard to the laundry room' : 'Go around by the yard to ' + R[to].the;
     return l || 'Walk to ' + R[to].the;
   };
-  P.usedHours = function () { return DAY.hours - this.s.hours; };
+  P.usedHours = function () { return (this.s.day === 'sunday' ? X.SUN.scenes.DAY : DAY).hours - this.s.hours; };
   /* Where Wren is during Saturday's day: at your side until 13:00, then packing in her room. */
   P.wrenRoom = function () {
     var s = this.s;
-    if (s.day !== 'saturday' || s.phase !== 'house') return null;
-    return this.usedHours() < DAY.wrenSister ? s.loc : 'sister';
+    if (s.day === 'friday' || s.phase !== 'house') return null;
+    var at = s.day === 'sunday' ? X.SUN.scenes.DAY.wrenSister : DAY.wrenSister;
+    if (this.usedHours() < at) return s.loc;
+    return this.isLocked('sister') ? this.wrenKitchen() : 'sister';
   };
   P.wrenHere = function () { return this.wrenRoom() === this.s.loc && !R[this.s.loc].hub; };
   P.wrenKitchen = function () { return this.isLocked('kitchen') ? 'laundry' : 'kitchen'; };
@@ -38,7 +66,7 @@ module.exports = function (Game, X) {
     if (!s.easy[r] || !s.held[r]) return false;
     return room.objects.every(function (o) { return s.objs[o] !== 'room'; });
   };
-  P.engage = function (r) { if (this.s.day === 'saturday') this.s.sat.engaged[r] = true; else this.s.engaged[r] = true; };
+  P.engage = function (r) { var d = this.s.day; if (d === 'saturday') this.s.sat.engaged[r] = true; else if (d === 'sunday') this.s.sun.engaged[r] = true; else this.s.engaged[r] = true; };
   P.mostAvoided2 = function () {
     var s = this.s, self = this, best = null;
     X.SAT_TIES.forEach(function (r) { if (self.isLocked(r)) return; if (best === null || s.p[r] > s.p[best]) best = r; });
@@ -85,12 +113,36 @@ module.exports = function (Game, X) {
   };
   P.wrenRemarks = function (r) {
     if (!this.wrenHere()) return;
-    var l = this.pick(SW.room[r] || []) || this.pick(SW.extra);
+    var W = this.s.day === 'sunday' ? X.SUN.wren : SW;
+    var l = this.pick(W.room[r] || []) || this.pick(W.extra);
     if (l) this.say('speech', l.text);
   };
   P.wrenOpinion = function (o) {
-    if (!this.wrenHere() || !SW.opinion[o]) return;
-    this.say('speech', SW.opinion[o]);
+    var op = SW.opinion[o] || X.SUN.wren.opinion[o];
+    if (!this.wrenHere() || !op) return;
+    this.say('speech', op);
+  };
+
+  /* ---------- Saturday afternoon: sit with Wren in her room ---------- */
+
+  P.satHouseChoices = function (add, cost) {
+    var s = this.s;
+    if (s.loc === 'sister' && this.usedHours() >= DAY.wrenSister && this.wrenRoom() === 'sister' && !s.sat.withWren) add('sitwith', 'Sit with her', 'here', { cost: cost });
+  };
+  P.sitWith = function () {
+    var s = this.s, WW = X.SUN.wren.withWren;
+    this.spend(); s.sat.withWren = true; this.engage('sister');
+    this.say('p', WW.open);
+    s.phase = 'withWren';
+  };
+  P.withWrenReply = function (arg) {
+    var s = this.s, WW = X.SUN.wren.withWren, o = WW.full.concat(WW.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say);
+    this.say('speech', o.reply);
+    this.wfx(o.fx); if (o.curious) s.curious += o.curious;
+    this.say('p', WW.face);
+    s.phase = 'house';
+    this.satAfter();
   };
   P.emptyHole = function () {
     var s = this.s, self = this, back = 0, gentle = s.w.distance <= 5;
@@ -115,6 +167,7 @@ module.exports = function (Game, X) {
     if (s.hours <= 0) return this.endDay();
   };
   P.stopDay = function () {
+    if (this.s.day === 'sunday') return this.sunStop();
     this.say('p', SC.stop.text);
     this.s.sat.stopping = true;
     this.endDay();
@@ -271,7 +324,7 @@ module.exports = function (Game, X) {
     this.say('sys', 'Two days left. ' + this.boxLine());
     this.say('p', U.beep);
     this.say('hh', U.end);
-    s.ended = true;
+    s.phase = 'satEnd';
   };
 
   /* ---------- choices for Saturday's phases ---------- */
@@ -280,6 +333,11 @@ module.exports = function (Game, X) {
     var s = this.s, S = s.sat, self = this, set, rs;
     switch (s.phase) {
       case 'friEnd': add('continue', SC.friEnd.label, 'go'); return true;
+      case 'withWren': {
+        var WW = X.SUN.wren.withWren;
+        (this.voiceShrinks(false, 'sister') ? WW.short : WW.full).forEach(function (o) { add('ww:' + o.id, o.label, 'say'); });
+        return true;
+      }
       case 'satMorning':
         ['drink', 'take'].forEach(function (k) { add('m:' + k, SC.morning.choices[k].label, 'say'); });
         return true;
@@ -330,6 +388,7 @@ module.exports = function (Game, X) {
   P.satAct = function (verb, arg) {
     switch (this.s.phase) {
       case 'friEnd': this.startSaturday(); return true;
+      case 'withWren': this.withWrenReply(arg); return true;
       case 'satMorning': this.satMorning(arg); return true;
       case 'neighbor': this.neighborReply(arg); return true;
       case 'call': this.callReply(arg); return true;
@@ -348,6 +407,7 @@ module.exports = function (Game, X) {
     var s = this.s, ph = s.phase;
     switch (ph) {
       case 'satMorning': return [SC.morning.stamp, SC.morning.heading, this.wrenKitchen() + 'Day'];
+      case 'withWren': return [this.clock(), 'Her room', 'sister'];
       case 'neighbor': return [SC.neighbor.stamp, SC.neighbor.heading, this.isLocked('laundry') ? 'front' : 'laundry'];
       case 'call': return [SC.call.stamp, SC.call.heading, s.loc];
       case 'evening': return [SC.evening.stamp, SC.evening.heading, this.isLocked('den') ? 'step' : 'denEvening'];

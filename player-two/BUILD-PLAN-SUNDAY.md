@@ -1,6 +1,6 @@
 # Player Two: Sunday Slice, Build Plan
 
-**Status: draft for Riley, Dec 3, 2026.** The questions at the end decide the open parts. Nothing gets built until Riley answers them.
+**Status: approved by Riley on Dec 3, 2026,** with her answers to the eight questions recorded at the end.
 
 The third playable slice: Sunday from the second lock at 07:12 to the third lock before dawn on Monday. The attic off her old room opens, which holds her childhood. *Answer it* arrives. *Lantern Hollow* opens the Swapped Coats. That night she dreams of two doors. The slice also adds one sit-down scene with Wren to Saturday afternoon. Target play time: 30 to 40 minutes for Sunday, played straight on from Saturday's CONTINUE?.
 
@@ -130,7 +130,7 @@ Riley approved more length for Saturday. The natural place is the sister's room 
 - It's published to the same artifact, and the README is updated.
 - Riley has the link and a short list of what to test.
 
-## Questions for Riley
+## Questions for Riley (answered below)
 
 1. **The two doors: where do they appear?** (a) Only in Sunday night's dream. (b) In the house by daylight, in the upstairs hall. (c) Both: a glimpse in daylight that's gone when she looks back, then the choice in the dream. *Recommended: (a).*
 2. **The two doors: what can she choose, and what waits behind them?** (a) Either door or staying in the hall. Behind the women's door, an ordinary room where nobody looks twice. Behind the men's door, the routine she knows by heart, eyes down and done fast. In the hall, Wren comes and stands beside her. (b) Only the two doors. (c) The men's door is the one she always takes, and the dream only lets her stand in front of the other one. *Recommended: (a).*
@@ -140,3 +140,16 @@ Riley approved more length for Saturday. The natural place is the sister's room 
 6. **Sunday's lock: can she answer its note on Sunday?** (a) Yes. Answering two thoughts first lets her answer Sunday's note, and that door opens. The garden key on Monday handles the rest. (b) No. Every lock in her hand waits for the garden key on Monday. *Recommended: (a).*
 7. **Her brother's two fragments (the names the girls called her, and refusing the blame) on Sunday?** (a) Both come back when she answers his note. (b) Only the first. (c) Keep both out of the game. *Recommended: (a), with both lines going to sensitivity readers.*
 8. **Sunday's day.** (a) Nine hours, 09:00 to 18:00, like Saturday. (b) Nine hours with a heavy morning: if the house is loud or Wren is far, the first act costs two hours. (c) Eight hours, 10:00 to 18:00. *Recommended: (b).*
+
+## Riley's answers (Dec 3, 2026)
+
+| Question | Answer | What it changes in the build |
+| --- | --- | --- |
+| The doors: where | Sunday night's dream | The hall between her brother's room and the sister's room, after *Lantern Hollow*. |
+| The doors: choice | Either door, or the hall | Three choices, none punished. The choice is stored for the balcony on Monday. |
+| The mask | Both | The paper-plate mask in the attic toy box, and the practiced smile in the photos that Wren imitates on Saturday. |
+| Curiosity | Verb and a count | *Look closer* adds question cards, and a hidden count opens Wren lines and is saved for Monday. |
+| The vanity | The player chooses | Hold it and put it back, or try it, told through the object, Wren, and the blur. |
+| Sunday's lock | Yes, after two answers | Once two thoughts are answered, she can answer Sunday's note and that door opens. |
+| Her brother's fragments | Both, when she answers his note | Both lines go to sensitivity readers. |
+| Sunday's day | Nine hours with a heavy morning | 09:00 to 18:00. If the house is loud or Wren is far, the first act costs two hours. |

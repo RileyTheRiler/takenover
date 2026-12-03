@@ -7,7 +7,7 @@ var DEBUG = /debug/.test(location.search);
 var $ = function (id) { return document.getElementById(id); };
 var G, lastOut = [];
 
-var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1 };
+var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1, other: 1, mine: 1 };
 var ORDER = ['thought', 'sort', 'say', 'here', 'act', 'walk', 'go'];
 var GLABEL = { here: 'Here', walk: 'Walk', thought: 'A thought comes back', sort: 'What to do with it' };
 
@@ -57,7 +57,7 @@ function render(focus) {
   if (v.hours !== null || v.cards.length || v.boxes.used) {
     st.hidden = false;
     if (v.hours !== null) {
-      var h = document.createElement('span'); h.textContent = v.day === 'saturday' ? 'DAYLIGHT' : 'EVENING';
+      var h = document.createElement('span'); h.textContent = v.day === 'friday' ? 'EVENING' : 'DAYLIGHT';
       var pips = document.createElement('span'); pips.className = 'pips';
       pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', v.hours + ' of ' + v.hoursMax + ' hours left');
       for (var i = 0; i < v.hoursMax; i++) { var p = document.createElement('span'); p.className = 'pip' + (i < v.hours ? ' on' : ''); pips.appendChild(p); }
@@ -92,7 +92,7 @@ function render(focus) {
       var btn = document.createElement('button'); btn.type = 'button';
       btn.className = gname === 'walk' ? 'walk' : (gname === 'say' && v.scene !== 'kitchenNight' ? 'say' : '');
       btn.textContent = c.label;
-      if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = '1 HOUR'; btn.appendChild(s); }
+      if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = c.cost === 1 ? '1 HOUR' : c.cost + ' HOURS'; btn.appendChild(s); }
       if (c.note) { var s2 = document.createElement('span'); s2.className = 'cost'; s2.textContent = c.note.toUpperCase(); btn.appendChild(s2); }
       if (c.disabled) btn.disabled = true;
       btn.onclick = function () { run(c.id); };
@@ -138,7 +138,7 @@ $('restart').onclick = function () {
   armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
 };
 $('copy').onclick = function () {
-  var text = 'PLAYER TWO · FRIDAY NIGHT SLICE · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  var text = 'PLAYER TWO · WEEKEND v0.4 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
   function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('copied').textContent = 'Transcript copied.'; }, fallback);

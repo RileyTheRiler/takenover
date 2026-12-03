@@ -1,4 +1,4 @@
-/* Player Two, Friday and Saturday: every test from BUILD-PLAN.md and BUILD-PLAN-SATURDAY.md, plus guards.
+/* Player Two, Friday to Monday 04:30: every test from BUILD-PLAN.md, BUILD-PLAN-SATURDAY.md, and BUILD-PLAN-SUNDAY.md, plus guards.
    Run: node tests/test.js          (from player-two/)
    Optional: P2_DEADNAME="name1,name2" node tests/test.js  scans every output for those strings too.
              The repo never stores the real deadname; pass it locally if you want the extra check.
@@ -29,13 +29,16 @@ for (var i = 0; i < 3000; i++) {
     var r = lib.randomRun(lib.rng(1000 + i));
     runs.push(r);
     maxSteps = Math.max(maxSteps, r.steps);
-    if (!r.g.s.ended || r.g.s.phase !== 'sunday') bad.push('run ' + i + ' stopped in ' + r.g.s.phase);
+    if (!r.g.s.ended || r.g.s.phase !== 'lock3') bad.push('run ' + i + ' stopped in ' + r.g.s.phase);
     tally[r.g.s.lock] = (tally[r.g.s.lock] || 0) + 1;
   } catch (e) { bad.push('run ' + i + ': ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
 }
 var friEnds = runs.filter(function (r) { return r.g.log.some(function (e) { return e.type === 'hh' && e.text === 'CONTINUE?'; }); }).length;
 check('3,000 random runs all reach Friday\'s end, Saturday 07:12, and its CONTINUE?', friEnds === runs.length, friEnds + ' of ' + runs.length);
-check('3,000 random runs all go on through Saturday to Sunday 07:12 and CONTINUE?', bad.length === 0, bad.length ? bad.slice(0, 3).join(' ; ') : 'longest run ' + maxSteps + ' commands, ' + (Date.now() - t0) + ' ms');
+var sunPass = runs.filter(function (r) { return r.g.log.some(function (e) { return e.type === 'hh' && e.text === 'CONTINUE? FILE 1 · 98%'; }); }).length;
+check('3,000 random runs all go on through Saturday to Sunday 07:12 and its CONTINUE?', sunPass === runs.length, sunPass + ' of ' + runs.length);
+check('3,000 random runs all go on through Sunday to Monday 04:30 and CONTINUE?', bad.length === 0 && runs.every(function (r) { var l = r.g.log; return l[l.length - 1].text === 'CONTINUE? FILE 1 · 99%'; }),
+  bad.length ? bad.slice(0, 3).join(' ; ') : 'longest run ' + maxSteps + ' commands, ' + (Date.now() - t0) + ' ms');
 check('Every run ends on CONTINUE?', runs.every(function (r) { var l = r.g.log; return /^CONTINUE\?/.test(l[l.length - 1].text); }));
 
 var all = []; runs.forEach(function (r) { r.g.log.forEach(function (e) { all.push(e); }); });
@@ -113,7 +116,9 @@ check('Push it down shows the thought going into the wall', g.log.slice(-3).some
 g.s.boxes = ['leash', 'pins', 'floss', 'candles', 'menus', 'blanket'];
 var keep = g.choices().filter(function (c) { return c.id === 'keep'; })[0];
 check('Keep is unavailable once all six box slots are full', keep && keep.disabled);
-check('The "Answer it" hook exists and stays off for Friday', Game.VERBS.answer === false && Object.keys(require('../src/data/house.js').THOUGHTS).every(function (k) { return 'answer' in require('../src/data/house.js').THOUGHTS[k]; }));
+var early = runs.filter(function (r) { var i = r.g.log.findIndex(function (e) { return e.type === 'cmd' && e.text === 'Answer it'; }), j = r.g.log.findIndex(function (e) { return e.type === 'time' && /^SUNDAY · 07:30/.test(e.text); });
+  return i >= 0 && i < j; }).length;
+check('"Answer it" never appears before Sunday', early === 0 && runs.some(function (r) { return r.g.s.sun.answered > 0; }), early + ' runs answered early');
 
 var loudR = lib.bridgeReplies(lib.LOUD), calmR = lib.bridgeReplies(lib.routes().laundry);
 check('Voice: a loud house shrinks her reply on the bridge to one word or nothing', loudR.length === 2 && loudR.every(function (c) { return /YEAH$|nothing/.test(c.label); }));
@@ -131,7 +136,9 @@ var cards = {}; runs.forEach(function (r) { r.g.s.cards.forEach(function (c) { c
 var frags = {}; runs.forEach(function (r) { Object.keys(r.g.s.frags).forEach(function (f) { frags[f] = 1; }); });
 check('At least four memory fragments, including detergent, keys, name tag, and laugh track', ['detergent', 'keys', 'nametag', 'laugh'].every(function (f) { return frags[f]; }) && Object.keys(frags).length >= 4, Object.keys(frags).join(', '));
 var wl = {}; runs.forEach(function (r) { Object.keys(r.g.s.used).forEach(function (k) { wl[k] = (wl[k] || 0) + 1; }); });
-check('Wren\'s variables reach every line in her Friday pools', Object.keys(wl).length === lib.wrenLineCount(), Object.keys(wl).length + ' of ' + lib.wrenLineCount() + ' lines seen');
+var careful = []; for (i = 0; i < 600; i++) careful.push(lib.carefulRun(lib.rng(5000 + i)));
+careful.forEach(function (g) { Object.keys(g.s.used).forEach(function (k) { wl[k] = (wl[k] || 0) + 1; }); });
+check('Wren\'s variables reach every line in her pools, Friday to Monday, in random and careful play', Object.keys(wl).length === lib.wrenLineCount(), Object.keys(wl).length + ' of ' + lib.wrenLineCount() + ' lines seen');
 
 var warnOff = runs.filter(function (r) { return r.g.s.warn !== r.g.s.lock; }).length;
 check('The house\'s warning always names the room that locks by morning', warnOff === 0, warnOff + ' runs disagree');
@@ -183,6 +190,126 @@ if (process.argv.indexOf('--record') >= 0 || !fs.existsSync(wf)) {
 var wsaved = JSON.parse(fs.readFileSync(wf, 'utf8'));
 check('A replay of the recorded weekend command list reproduces its transcript exactly', Game.replay(wsaved.cmds).transcript() === wsaved.transcript, wsaved.cmds.length + ' commands');
 console.log('INFO Sunday locks across random runs: ' + JSON.stringify(tally2));
+
+/* ---------- Sunday ---------- */
+var SUr = require('../src/data/sunday/rooms.js'), SUs = require('../src/data/sunday/scenes.js');
+var tally3 = {}; runs.forEach(function (r) { tally3[r.g.s.sun.lock3] = (tally3[r.g.s.sun.lock3] || 0) + 1; });
+Game.SAT_ORDER.forEach(function (room) {
+  var hit = null;
+  for (var sd = 1; sd <= 600 && !hit; sd++) { var ga = lib.sundayAvoid(room, sd); if (ga.s.sun.lock3 === room) hit = sd; }
+  check('Sunday room can lock on Monday: ' + room, hit !== null, hit ? 'seed ' + hit : 'no seed in 600');
+});
+check('Her own room and the attic never lock', runs.every(function (r) { return ['storage', 'attic'].indexOf(r.g.s.sun.lock3) < 0 && r.g.s.locks.indexOf('attic') < 0; }));
+var warn3 = runs.filter(function (r) { return r.g.s.sun.warn !== r.g.s.sun.lock3; }).length;
+check('Sunday evening\'s warning always names the room that locks on Monday', warn3 === 0, warn3 + ' runs disagree');
+var lens3 = runs.filter(function (r) { return r.g.s.sun.lensUsed; });
+check('Monday\'s note is always in her hand, and the lens always shows it', lens3.length > 0 && runs.every(function (r) {
+  var t = r.g.transcript(), n = SUr.THIRD_NOTES[r.g.s.sun.lock3];
+  return t.indexOf('in capitals that look like your mother\'s: ' + n) >= 0 && (!r.g.s.sun.lensUsed || /the hand underneath shows plainly: smaller, slanted/.test(t));
+}), lens3.length + ' runs used the lens on it');
+var freed = runs.concat(careful.map(function (g) { return { g: g }; })).filter(function (r) { return r.g.s.sun.freed; });
+check('Answering two thoughts lets her answer Sunday\'s note, and its door opens and stays open', freed.length > 0 && freed.every(function (r) {
+  var s = r.g.s; return s.sun.answered >= 2 && s.locks.indexOf(s.sun.freed) < 0 && s.sun.lock3 !== s.sun.freed;
+}), freed.length + ' runs opened it');
+
+/* answer, stay, and look closer, from one Sunday state */
+var base = lib.script(lib.WEEKEND.concat(['continue', 'm3:drink', 'walk:dining', 'walk:front', 'walk:storage', 'walk:attic', 'pick:mask']));
+function clone(g) { var c = new Game(); c.s = JSON.parse(JSON.stringify(g.s)); return c; }
+var ga = clone(base), gs = clone(base); ga.do('answer'); gs.do('stay');
+check('Answering a thought lowers the room\'s pressure more than letting it stay', ga.s.p.attic < gs.s.p.attic, 'answer ' + ga.s.p.attic + ' · stay ' + gs.s.p.attic);
+var sat0 = lib.script(lib.WEEKEND.slice(0, lib.WEEKEND.indexOf('pick:controller') + 1));
+check('Saturday never offers "Answer it"', sat0.s.pending && !sat0.choices().some(function (c) { return c.id === 'answer'; }));
+var gl = clone(ga), h0 = gl.s.hours, lk = gl.choices().filter(function (c) { return c.id === 'look'; })[0]; gl.do('look');
+check('Look closer costs no time and adds a question card', lk && gl.s.hours === h0 && /^Q · /.test(gl.s.cards[gl.s.cards.length - 1]));
+var loud = clone(ga); loud.s.p.attic = 8;
+check('A loud room hides Look closer', !loud.choices().some(function (c) { return c.id === 'look' || c.id === 'looked'; }));
+check('Curiosity counts every closer look', gl.s.curious === ga.s.curious + 1);
+
+/* the questionnaire */
+var quizRuns = runs.filter(function (r) { return r.g.s.picked.questionnaire; });
+check('The questionnaire at 34 always shows her own answers from 14', quizRuns.length > 0 && quizRuns.every(function (r) {
+  var t = r.g.transcript(), q = r.g.s.quiz;
+  return ['animal', 'grow', 'friend', 'afraid', 'live'].every(function (k) { return t.indexOf('AT 14: ' + (q[k] || '(BLANK)')) >= 0; });
+}), quizRuns.length + ' runs read it');
+check('The name question is never answered on Sunday', quizRuns.every(function (r) { return !('name' in r.g.s.sun.quiz); }) &&
+  all.filter(function (e) { return /^WHAT'S YOUR NAME\? · AT 14: /.test(e.text); }).every(function (e) { return e.type === 'hh'; }));
+var photo = all.filter(function (e) { return e.type === 'card' && /Photographs/.test(e.text); });
+check('Every photo card shows two children and no girl', photo.length > 0 && photo.every(function (e) { return /two children, and no girl/.test(e.text); }));
+
+/* the dream */
+var doors = {}; runs.forEach(function (r) { doors[r.g.s.sun.door] = 1; });
+var dreamAt = lib.script(lib.WEEKEND2.slice(0, lib.WEEKEND2.indexOf('door:hall')));
+var dreamOk = ['skirt', 'trousers', 'hall'].every(function (d) {
+  var c = clone(dreamAt), w0 = JSON.parse(JSON.stringify(c.s.w)), p0 = JSON.stringify(c.s.p); c.do('door:' + d);
+  return c.s.w.hurt <= w0.hurt && c.s.w.hope >= w0.hope && JSON.stringify(c.s.p) === p0;
+});
+check('In the dream every door is reachable, and none raises pressure or hurt or lowers hope', dreamOk && doors.skirt && doors.trousers && doors.hall, Object.keys(doors).join(', '));
+
+/* mirrors and the vanity stay gentle */
+var BODY = /\b(body|bodies|lips?|mouth|face|skin|chest|breasts?|hips?|waist|shoulders?|hands?|legs?|arms?|thighs?|jaw|stubble|beard|throat|adam's|figure)\b/i;
+var mirrorLines = [SUr.ACTS.sister.text, SUr.VANITY.back.text, SUr.VANITY.try.text, SUr.FRAGMENTS.lipstick.text, require('../src/data/saturday/rooms.js').ROOMS.mother.mirror,
+  require('../src/data/sunday/wren.js').sister[1].text];
+var bodyHits = mirrorLines.filter(function (t) { return BODY.test(t); });
+check('Vanity and mirror lines use no words from the body list', bodyHits.length === 0, bodyHits.map(function (t) { return t.match(BODY)[0]; }).join(', '));
+var vans = {}; runs.forEach(function (r) { if (r.g.s.sun.vanity) vans[r.g.s.sun.vanity] = 1; });
+check('At the vanity the player can put the lipstick back or try it', vans.back && vans.try, Object.keys(vans).join(', '));
+
+/* nobody misgenders her on Sunday */
+var sunOther = runs.filter(function (r) { var i = r.g.log.findIndex(function (e) { return e.type === 'time' && /^SUNDAY · 07:30/.test(e.text); });
+  return r.g.log.slice(i).some(function (e) { return e.type === 'other' && SR6.ROOMS.brother.hard.note.indexOf(e.text) < 0; }); }).length;
+check('Nobody speaks the old name or the wrong word for her on Sunday (his old note can still be read)', sunOther === 0, sunOther + ' runs');
+var bro = all.filter(function (e) { return e.type === 'frag' && (e.text === SUr.FRAGMENTS.girls.text || e.text === SUr.FRAGMENTS.blame.text); }).length;
+check('Her brother\'s two fragments come back when she answers his note', bro > 0 && runs.every(function (r) { return !!r.g.s.frags.girls === !!r.g.s.sun.acts.brother && !!r.g.s.frags.blame === !!r.g.s.sun.acts.brother; }));
+var heavyRuns = runs.filter(function (r) { return r.g.s.sun.heavy === 'used'; });
+check('A heavy Sunday morning makes the first act cost two hours', heavyRuns.length > 0 && heavyRuns.every(function (r) { return /It takes you two hours to start\./.test(r.g.transcript()); }), heavyRuns.length + ' heavy mornings');
+
+/* Saturday's afternoon with Wren */
+var satAt = lib.script(lib.PROLOGUE.concat(lib.routes().den, lib.FINISH, ['continue', 'm:drink', 'easy', 'walk:dining', 'easy', 'walk:front', 'easy', '*',
+  'walk:kitchen', 'hard', 'walk:dining', 'walk:front', 'walk:storage', 'walk:sister']));
+var satEarly = lib.script(lib.PROLOGUE.concat(lib.routes().den, lib.FINISH, ['continue', 'm:drink', 'walk:dining', 'walk:front', 'walk:storage', 'walk:sister']));
+var hw0 = satAt.s.w.hurt; satAt.do('sitwith'); satAt.do(satAt.choices()[0].id); satAt.do('walk:storage');
+check('Wren\'s Saturday scene happens only in her room after 13:00, and sitting with her never raises hurt',
+  !satEarly.choices().some(function (c) { return c.id === 'sitwith'; }) && satAt.s.sat.withWren && satAt.s.w.hurt <= hw0);
+
+/* every open room can be reached on every day */
+var stranded = [];
+runs.slice(0, 300).forEach(function (r, k) {
+  var g = new Game(); g.start(); var done = {};
+  r.g.cmds.forEach(function (c) {
+    if (Array.isArray(c)) g.do(c[0], c[1]); else g.do(c);
+    var d = g.s.day; if (g.s.phase !== 'house' || done[d]) return; done[d] = 1;
+    var seen = {}, q = [g.s.loc]; seen[g.s.loc] = 1;
+    while (q.length) g.adjOf(q.shift()).forEach(function (a) { if (!seen[a]) { seen[a] = 1; q.push(a); } });
+    var rooms = Object.keys(Game.ROOMS).filter(function (x) { return g.isOpen(x); });
+    rooms.forEach(function (x) { if (!seen[x]) stranded.push('run ' + k + ' ' + d + ': ' + x); });
+  });
+});
+var combos = [];
+Game.ORDER.forEach(function (l1) { combos.push(['saturday', [l1]]); Game.SAT_ORDER.forEach(function (l2) { if (l2 !== l1) combos.push(['sunday', [l1, l2]]); }); });
+combos.forEach(function (cb) {
+  var g = new Game(); g.s.day = cb[0]; g.s.locks = cb[1].slice();
+  var open = Object.keys(Game.ROOMS).filter(function (x) { return g.isOpen(x); });
+  open.forEach(function (from) {
+    var seen = {}, q = [from]; seen[from] = 1;
+    while (q.length) g.adjOf(q.shift()).forEach(function (a) { if (!seen[a]) { seen[a] = 1; q.push(a); } });
+    open.forEach(function (x) { if (!seen[x]) stranded.push(cb[0] + ' with ' + cb[1].join('+') + ' locked: ' + from + ' to ' + x); });
+  });
+});
+check('Every open room can be reached on every day, whichever rooms are locked', stranded.length === 0, stranded.length ? stranded.slice(0, 3).join(' ; ') : combos.length + ' lock combinations and 300 runs checked');
+
+var wf2 = path.join(__dirname, 'fixtures', 'weekend-02.json');
+if (process.argv.indexOf('--record') >= 0 || !fs.existsSync(wf2)) {
+  var wr2 = lib.script(lib.WEEKEND2);
+  fs.writeFileSync(wf2, JSON.stringify({ note: 'A recorded weekend run, Friday through Monday 04:30, and its transcript.', cmds: wr2.cmds, transcript: wr2.transcript() }, null, 1) + '\n');
+  console.log('     recorded ' + path.relative(process.cwd(), wf2));
+}
+var w2 = JSON.parse(fs.readFileSync(wf2, 'utf8'));
+check('A replay of the recorded weekend, Friday to Monday 04:30, reproduces its transcript exactly', Game.replay(w2.cmds).transcript() === w2.transcript, w2.cmds.length + ' commands');
+console.log('INFO Monday locks across random runs: ' + JSON.stringify(tally3));
+var sunW = function (g) { var i = g.log.findIndex(function (e) { return e.type === 'time' && /^SUNDAY · 07:30/.test(e.text); });
+  var part = g.log.slice(i), n = part.filter(PROSE).reduce(function (a, e) { return a + e.text.split(/\s+/).length; }, 0), c = part.filter(function (e) { return e.type === 'cmd'; }).length;
+  return n + ' words over ' + c + ' choices, about ' + Math.round(n / 150 + c * 8 / 60) + ' minutes'; };
+console.log('INFO careful Sunday (fixture): ' + sunW(Game.replay(w2.cmds)));
 
 /* ---------- Play length (report only) ---------- */
 var words = runs.map(function (r) { return r.g.log.filter(PROSE).reduce(function (n, e) { return n + e.text.split(/\s+/).length; }, 0); }).sort(function (a, b) { return a - b; });
