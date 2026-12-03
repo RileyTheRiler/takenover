@@ -260,7 +260,8 @@ var ROOMS = {
       'Through the wall, faint, an audience laughs at something nobody said.'
     ],
     easy: { label: 'Watch the sitcom', press: 1, distance: 1, fragment: 'laugh',
-      text: 'You turn the dial until you find it, the same show, still on somewhere at this hour. A family in a bright kitchen talks over each other, and the audience laughs at every pause. You watch until you stop thinking. When you look up, the hour is gone.' },
+      text: 'You turn the dial until you find it, the same show, still on somewhere at this hour. A family in a bright kitchen talks over each other, and the audience laughs at every pause. You watch until you stop thinking. When you look up, the hour is gone.',
+      late: 'It is past ten. You keep the volume low enough for her rule to sleep through it.' },
     hard: { label: 'Turn it off and sit in the quiet', flag: 'chirp',
       text: 'You turn the TV off. The picture shrinks to a white dot and goes. You sit on the sunk couch in the quiet for a long time, and the quiet has a sound in it: somewhere above you, a small electronic chirp, twice.' },
     objects: ['blanket', 'guide']
@@ -559,7 +560,7 @@ module.exports = {
       room: 'She takes the strainer down from its hook without looking, the way you find a light switch in your own house.',
       keep: 'She has unwrapped the strainer from the dish towel in your box. "I would have kept it too."',
       donate: 'She has fished the strainer out of the donation tray. "Things get damp by that door."',
-      toss: 'The strainer is in her hand. You put it in a black bag at eight o\'clock. She doesn\'t mention that, and neither do you.'
+      toss: 'The strainer is in her hand. You put it in a black bag earlier tonight. She doesn\'t mention that, and neither do you.'
     },
     twoCups: 'They are the two cups you left out. She has washed yours.',
     cableCar: 'You think of the string between the chair backs, and she smiles as if she heard it.',
@@ -574,7 +575,7 @@ module.exports = {
     },
     reply: {
       full: [
-        { id: 'tell', label: 'Say: "Tell me."', say: '"Tell me," you say.', fx: { closeness: 1, distance: -1 } },
+        { id: 'know', label: 'Say: "I know."', say: '"I know," you say.', fx: { closeness: 1, distance: -1 } },
         { id: 'monday', label: 'Say: "I\'m only here till Monday."', say: '"I\'m only here till Monday," you say.', fx: { distance: 1, hope: -1 } },
         { id: 'quiet', label: 'Say nothing', fx: { distance: 1 } }
       ],
@@ -585,7 +586,12 @@ module.exports = {
       quiet: 'You say nothing. The fridge hums. Wren lets the quiet be.'
     },
     bed: { label: 'Go back to bed' },
-    slept: 'You climb the fourteen stairs, lie down by the chest, and sleep without dreaming.'
+    slept: 'You climb the fourteen stairs, lie down by the chest, and sleep without dreaming.',
+    sleptAlone: 'You climb the fourteen stairs and lie down by the chest. Downstairs the water runs for a long time, and then it stops.',
+    shift: {
+      toKitchen: 'Behind you, the kitchen door\'s latch clicks once, testing its fit.',
+      offKitchen: 'The kitchen door swings easy on its hinges behind you, as if it changed its mind.'
+    }
   },
 
   morning: {
@@ -593,7 +599,7 @@ module.exports = {
     recap: {
       hold: 'Last night Wren poured while you held the strainer. Your hands remembered the angle.',
       ask: 'Last night you asked Wren how long she had been here, and she told you about the tap instead.',
-      leave: 'Last night you went back up without a word and lay awake listening to someone wash two cups.'
+      leave: 'Last night you went back up without a word. You fell asleep to the sound of someone washing two cups.'
     },
     locked: {
       laundry: 'The laundry room has locked. You find out from the kitchen side. The door won\'t give, and the back door, the only way in or out of this house, is on the far side of it. Detergent still comes through the keyhole, warm, as if the dryer just stopped.',
@@ -889,7 +895,7 @@ Game.prototype.choices = function () {
       if (!s.held[r]) add('hard', room.hard.label, 'here', { cost: 1, hard: true });
       room.objects.forEach(function (o) { if (s.objs[o] === 'room') add('pick:' + o, O[o].label, 'here'); });
       room.adj.forEach(function (a) { add('walk:' + a, 'Walk to ' + R[a].the, 'walk'); });
-      if (room.stairs) add('up', 'Go up to your old room', 'walk');
+      if (room.stairs) add('up', 'Go up to your old room', 'walk', { note: 'ends the evening' });
       break;
     }
     case 'dusk': add('up', 'Go up to your old room', 'go'); break;
@@ -1008,6 +1014,7 @@ Game.prototype.house = function (verb, arg) {
     case 'easy':
       this.spend(); s.easy[r] = true;
       this.say('p', room.easy.text);
+      if (room.easy.late && START_MIN + (HOURS - s.hours) * 60 > 22 * 60) this.say('p', room.easy.late);
       this.press(r, room.easy.press);
       this.wfx({ distance: room.easy.distance });
       this.fragment(room.easy.fragment);
@@ -1116,7 +1123,13 @@ Game.prototype.night = function (verb, arg) {
     this.say('p', N.choices[arg].text);
     this.wfx(WREN.FX[arg]);
     if (arg === 'hold') this.press('kitchen', PRESS.hold);
-    if (arg === 'leave') { this.press('kitchen', PRESS.leave); s.night.beat = 2; return; }
+    if (arg === 'leave') this.press('kitchen', PRESS.leave);
+    var lead = this.mostAvoided();
+    if (lead !== s.warn && (lead === 'kitchen' || s.warn === 'kitchen')) {
+      this.say('echo', lead === 'kitchen' ? N.shift.toKitchen : N.shift.offKitchen);
+      s.warn = lead;
+    }
+    if (arg === 'leave') { s.night.beat = 2; return; }
     l = this.pick(WREN.kitchen);
     this.say('speech', l.text); s.night.hard = !!l.hard;
     s.night.beat = 1;
@@ -1130,7 +1143,7 @@ Game.prototype.night = function (verb, arg) {
     s.night.beat = 2;
     return;
   }
-  if (verb === 'bed') { this.say('p', N.slept); this.morning(); }
+  if (verb === 'bed') { this.say('p', s.night.choice === 'leave' ? N.sleptAlone : N.slept); this.morning(); }
 };
 
 Game.prototype.morning = function () {

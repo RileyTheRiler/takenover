@@ -126,6 +126,13 @@ check('At least four memory fragments, including detergent, keys, name tag, and 
 var wl = {}; runs.forEach(function (r) { Object.keys(r.g.s.used).forEach(function (k) { wl[k] = (wl[k] || 0) + 1; }); });
 check('Wren\'s variables reach every line in her Friday pools', Object.keys(wl).length === lib.wrenLineCount(), Object.keys(wl).length + ' of ' + lib.wrenLineCount() + ' lines seen');
 
+var warnOff = runs.filter(function (r) { return r.g.s.warn !== r.g.s.lock; }).length;
+check('The house\'s warning always names the room that locks by morning', warnOff === 0, warnOff + ' runs disagree');
+var lateTV = all.some(function (e) { return /^It is past ten/.test(e.text); });
+check('Watching the sitcom after ten acknowledges her rule', lateTV);
+var awake = runs.filter(function (r) { return r.g.s.night.choice === 'leave' && /sleep without dreaming/.test(r.g.transcript()); }).length;
+check('Walking out on Wren never ends in a dreamless sleep', awake === 0);
+
 /* ---------- Play length (report only) ---------- */
 var words = runs.map(function (r) { return r.g.log.filter(PROSE).reduce(function (n, e) { return n + e.text.split(/\s+/).length; }, 0); }).sort(function (a, b) { return a - b; });
 var careful = lib.script(lib.FIXTURE), cw = careful.log.filter(PROSE).reduce(function (n, e) { return n + e.text.split(/\s+/).length; }, 0);
