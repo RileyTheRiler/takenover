@@ -1,0 +1,361 @@
+/* Player Two: Saturday rules, mixed into the Game from engine.js.
+   Saturday runs from Friday's CONTINUE? to the second lock on Sunday morning. No DOM, deterministic. */
+'use strict';
+
+module.exports = function (Game, X) {
+  var R = X.R, O = X.O, F = X.F, SAT = X.SAT, PRESS = X.PRESS, WREN = X.WREN;
+  var SR = SAT.rooms, SC = SAT.scenes, SH = SAT.hollow, SW = SAT.wren, DAY = SC.DAY;
+  var P = Game.prototype;
+
+  P.isLocked = function (r) { return this.s.locks.indexOf(r) >= 0; };
+  P.isOpen = function (r) {
+    var room = R[r];
+    if (!room) return false;
+    if (room.day === 'saturday' && this.s.day !== 'saturday') return false;
+    return !this.isLocked(r);
+  };
+  P.adjOf = function (r) {
+    var self = this, a = R[r].adj.slice();
+    if (this.s.day === 'saturday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
+    return a.filter(function (x) { return self.isOpen(x); });
+  };
+  P.walkLabel = function (from, to) {
+    var l = (R[from].adjLabel && R[from].adjLabel[to]) || (from === 'front' && SR.ADJ_LABEL[to]);
+    return l || 'Walk to ' + R[to].the;
+  };
+  P.usedHours = function () { return DAY.hours - this.s.hours; };
+  /* Where Wren is during Saturday's day: at your side until 13:00, then packing in her room. */
+  P.wrenRoom = function () {
+    var s = this.s;
+    if (s.day !== 'saturday' || s.phase !== 'house') return null;
+    return this.usedHours() < DAY.wrenSister ? s.loc : 'sister';
+  };
+  P.wrenHere = function () { return this.wrenRoom() === this.s.loc && !R[this.s.loc].hub; };
+  P.wrenKitchen = function () { return this.isLocked('kitchen') ? 'laundry' : 'kitchen'; };
+  P.settled = function (r) {
+    var s = this.s, room = R[r];
+    if (room.hub) return true;
+    if (!s.easy[r] || !s.held[r]) return false;
+    return room.objects.every(function (o) { return s.objs[o] !== 'room'; });
+  };
+  P.engage = function (r) { if (this.s.day === 'saturday') this.s.sat.engaged[r] = true; else this.s.engaged[r] = true; };
+  P.mostAvoided2 = function () {
+    var s = this.s, self = this, best = null;
+    X.SAT_TIES.forEach(function (r) { if (self.isLocked(r)) return; if (best === null || s.p[r] > s.p[best]) best = r; });
+    return best;
+  };
+
+  /* ---------- Friday's end leads into Saturday morning ---------- */
+
+  P.startSaturday = function () {
+    var s = this.s, M = SC.morning, home = this.wrenKitchen();
+    s.day = 'saturday'; s.hours = DAY.hours; s.loc = home;
+    s.phase = 'satMorning'; this.mark();
+    this.say('p', M[home]);
+    var l = this.pick(SW.morning); this.say('speech', l.text);
+  };
+  P.satMorning = function (arg) {
+    var s = this.s, M = SC.morning, c = M.choices[arg], self = this;
+    this.say('p', c.text); this.wfx(c.fx);
+    M.rules.forEach(function (t) { self.say('sys', t); });
+    s.phase = 'house';
+    this.say('time', this.clock());
+    this.enter(s.loc);
+  };
+
+  /* ---------- Saturday hooks inside the house ---------- */
+
+  P.satLeave = function (prev) {
+    var s = this.s, S = s.sat;
+    if (prev !== 'sister' || this.wrenRoom() !== 'sister') return;
+    if (!S.actedInSister && !S.leftHer) { S.leftHer = true; this.say('echo', SW.leftHer); this.wfx({ hurt: 1 }); }
+  };
+  P.satEnter = function (r) {
+    var s = this.s, S = s.sat;
+    S.entered[r] = true;
+    if (SR.DAYLIGHT[r] && !S.daylight) S.daylight = {};
+    if (SR.DAYLIGHT[r] && !S.daylight[r]) { S.daylight[r] = true; this.say('p', SR.DAYLIGHT[r]); }
+    if (r === 'sister') S.actedInSister = false;
+    if (r === 'sister' && this.wrenRoom() === 'sister') {
+      S.visitedSister = true;
+      if (S.leftHer && !S.cameBack) { S.cameBack = true; this.wfx({ hurt: -1 }); this.say('echo', 'Wren looks up when you come back in, and moves a box so there\'s room.'); }
+      else { var l = this.pick(SW.sister); if (l) this.say('speech', l.text); }
+    }
+    if (r === 'mother' && s.w.distance <= 3 && !S.mirror) { S.mirror = true; this.say('echo', R.mother.mirror); }
+  };
+  P.wrenRemarks = function (r) {
+    if (!this.wrenHere()) return;
+    var l = this.pick(SW.room[r] || []) || this.pick(SW.extra);
+    if (l) this.say('speech', l.text);
+  };
+  P.wrenOpinion = function (o) {
+    if (!this.wrenHere() || !SW.opinion[o]) return;
+    this.say('speech', SW.opinion[o]);
+  };
+  P.emptyHole = function () {
+    var s = this.s, self = this, back = 0, gentle = s.w.distance <= 5;
+    this.fragment('hole');
+    Object.keys(SR.RETURNS).forEach(function (t) {
+      if (s.thoughts[t] === 'push') { back++; self.say('thought', SR.RETURNS[t][gentle ? 'gentle' : 'sharp']); s.thoughts[t] = 'returned'; }
+    });
+    if (!back) this.say('p', SR.HOLE_EMPTY);
+  };
+  /* After any Saturday command in the house: the clock may call in the neighbor, the phone, or the end of the day. */
+  P.satAfter = function () {
+    var s = this.s;
+    if (s.phase !== 'house') return;
+    if (s.hours <= 0 && s.holding) {
+      this.say('p', 'The daylight goes while you stand there. You put ' + O[s.holding].name + ' back.');
+      s.holding = null; s.pending = null;
+    }
+    if (s.holding) return;
+    var used = this.usedHours();
+    if (used >= DAY.neighborAt && !s.sat.neighbor) return this.startNeighbor();
+    if (used >= DAY.callAt && !s.sat.call) return this.startCall();
+    if (s.hours <= 0) return this.endDay();
+  };
+  P.stopDay = function () {
+    this.say('p', SC.stop.text);
+    this.s.sat.stopping = true;
+    this.endDay();
+  };
+  P.resumeDay = function () {
+    var s = this.s;
+    if (s.sat.stopping || s.hours <= 0) return this.endDay();
+    s.phase = 'house';
+    this.say('room', R[s.loc].name);
+    this.satAfter();
+  };
+  P.endDay = function () {
+    var s = this.s;
+    s.sat.stopping = true;
+    if (!s.sat.neighbor) return this.startNeighbor();
+    if (!s.sat.call) return this.startCall();
+    this.evening();
+  };
+
+  /* ---------- the neighbor ---------- */
+
+  P.startNeighbor = function () {
+    var s = this.s, N = SC.neighbor;
+    s.phase = 'neighbor'; s.sat.neighbor = true; this.mark();
+    s.loc = this.isLocked('laundry') ? 'front' : 'laundry';
+    this.say('p', this.isLocked('laundry') ? N.knockFront : N.knock);
+    this.say('other', N.line);
+    this.say('p', N.wren);
+  };
+  P.neighborReply = function (arg) {
+    var N = SC.neighbor, o = N.full.concat(N.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say);
+    this.say('p', o.reply);
+    this.wfx(o.fx);
+    this.card(N.card);
+    var l = this.pick(SW.afterNeighbor); if (l) this.say('speech', l.text);
+    this.resumeDay();
+  };
+
+  /* ---------- her brother's call ---------- */
+
+  P.startCall = function () {
+    var s = this.s, C = SC.call;
+    s.phase = 'call'; s.sat.call = true; this.mark();
+    this.say('p', C.ring);
+    this.say('other', C.hello);
+    this.say('p', C.crackle);
+    this.say('other', C.rest);
+  };
+  P.callReply = function (arg) {
+    var C = SC.call, o = C.full.concat(C.short).filter(function (x) { return x.id === arg; })[0];
+    if (o.say) this.say('say', o.say);
+    this.say('p', o.reply);
+    this.wfx(o.fx);
+    this.card(o.card);
+    this.resumeDay();
+  };
+
+  /* ---------- the evening, the night's pressure, and the warning ---------- */
+
+  P.evening = function () {
+    var s = this.s, E = SC.evening;
+    s.phase = 'evening'; s.hours = 0; this.mark();
+    this.say('p', this.isLocked('den') ? E.step : E.den);
+  };
+  P.eveningChoice = function (arg) {
+    var s = this.s, E = SC.evening, c = E.choices[arg], step = this.isLocked('den'), self = this;
+    this.say('p', step && c.stepText ? c.stepText : c.text);
+    this.wfx(c.fx);
+    if (arg === 'quiet' && !step) this.press('den', PRESS.hold);
+    if (!s.sat.visitedSister) { this.say('p', E.hurtSkip); this.wfx({ hurt: 1 }); }
+    X.SAT_ORDER.forEach(function (r) {
+      if (self.isLocked(r) || self.settled(r)) return;
+      if (!s.sat.entered[r]) self.press(r, PRESS.unentered);
+      else if (!s.sat.engaged[r]) self.press(r, PRESS.idle);
+    });
+    if (s.cards.length >= 12) this.wfx(WREN.FX.cards);
+    s.sat.warn = this.mostAvoided2();
+    this.say('echo', E.warn, { the: R[s.sat.warn].the });
+    s.phase = 'lh2boot';
+  };
+
+  /* ---------- Lantern Hollow, night two ---------- */
+
+  P.keeperStart = function () {
+    var s = this.s;
+    this.lines(SH.boot.lines);
+    s.phase = 'keeper'; this.mark();
+    this.lines(SH.keeper.lines);
+    var l = this.pick(SW.hollow); if (l) this.say('wren', l.text);
+  };
+  P.keeper = function (verb) {
+    var s = this.s, k = s.sat.keeper;
+    if (verb === 'turtle') { k.turtle = true; this.say('p', SH.turtle.text); }
+    else if (verb === 'rules') { k.rules = true; this.lines(SH.rules.lines); }
+    else if (verb === 'noa') { k.noa = true; this.lines(SH.noa.lines); }
+    else if (verb === 'knock') this.say('p', SH.knock[k.knock++].text);
+    else if (verb === 'lantern') { k.lantern = true; this.say('p', SH.lantern.text); }
+    else if (verb === 'wait') this.say('p', SH.wait[k.wait++]);
+    if (k.lantern && k.turtle && k.wait >= 1) {
+      this.lines(SH.solved);
+      this.card(SH.card);
+      s.sat.lens = true;
+      s.phase = 'keeperDone';
+    }
+  };
+  P.keeperSave = function () {
+    var s = this.s, N = SC.night;
+    this.say('p', SC.sleep.lines);
+    if (s.sat.entered.mother) this.fragment('nightmare'); else this.say('p', SC.sleep.plain);
+    s.phase = 'night2'; this.mark();
+    this.say('p', N.wake);
+    this.say('p', N[this.wrenKitchen()]);
+  };
+  P.night2 = function (verb, arg) {
+    var s = this.s, N = SC.night, nt = s.sat.night, l, o;
+    if (verb === 'n2') {
+      nt.choice = arg;
+      this.say('p', N.choices[arg].text); this.wfx(N.choices[arg].fx);
+      if (arg === 'leave') { nt.beat = 2; return; }
+      l = this.pick(SW.night); this.say('speech', l.text); nt.hard = !!l.hard; nt.beat = 1;
+      return;
+    }
+    if (verb === 's2') {
+      o = N.reply.full.concat(N.reply.short).filter(function (x) { return x.id === arg; })[0];
+      if (o.say) this.say('say', o.say); else this.say('p', N.reply.hush);
+      this.wfx(o.fx);
+      l = this.pick(SW.close); this.say('speech', l.text);
+      nt.beat = 2;
+      return;
+    }
+    this.say('p', nt.choice === 'leave' ? N.sleptAlone : N.slept);
+    this.sunday();
+  };
+
+  /* ---------- Sunday, 07:12: the second lock ---------- */
+
+  P.sunday = function () {
+    var s = this.s, U = SC.sunday;
+    s.lock2 = this.mostAvoided2();
+    s.locks.push(s.lock2);
+    this.wfx(WREN.FX.lock);
+    s.phase = 'sunday'; this.mark();
+    this.say('p', SR.LOCKED2[s.lock2]);
+    this.say('p', U.note, { note: SR.SECOND_NOTES[s.lock2] });
+    this.say('p', U.look);
+  };
+  P.sundayAct = function (verb) {
+    var s = this.s, U = SC.sunday;
+    if (verb === 'lens') { s.sat.lensUsed.second = true; this.say('p', U.lens.text); this.card(U.lens.card); return; }
+    if (verb === 'lensFri') { s.sat.lensUsed.friday = true; this.say('p', U.lensFri.text); return; }
+    s.questions.push('Who locked the doors?');
+    this.say('sys', U.question);
+    this.say('sys', 'Two days left. ' + this.boxLine());
+    this.say('p', U.beep);
+    this.say('hh', U.end);
+    s.ended = true;
+  };
+
+  /* ---------- choices for Saturday's phases ---------- */
+
+  P.satChoices = function (add) {
+    var s = this.s, S = s.sat, self = this, set, rs;
+    switch (s.phase) {
+      case 'friEnd': add('continue', SC.friEnd.label, 'go'); return true;
+      case 'satMorning':
+        ['drink', 'take'].forEach(function (k) { add('m:' + k, SC.morning.choices[k].label, 'say'); });
+        return true;
+      case 'neighbor':
+        set = this.voiceShrinks(false) ? SC.neighbor.short : SC.neighbor.full;
+        set.forEach(function (o) { add('nb:' + o.id, o.label, 'say'); });
+        return true;
+      case 'call':
+        set = this.voiceShrinks(false) ? SC.call.short : SC.call.full;
+        set.forEach(function (o) { add('call:' + o.id, o.label, 'say'); });
+        return true;
+      case 'evening': {
+        var step = this.isLocked('den'), E = SC.evening.choices;
+        add('ev:quiet', step ? E.quiet.step : E.quiet.label, 'say');
+        if (!step) add('ev:watch', E.watch.label, 'say');
+        add('ev:early', E.early.label, 'say');
+        return true;
+      }
+      case 'lh2boot': add('plug2', 'Plug in the link cable', 'go'); return true;
+      case 'keeper': {
+        var k = S.keeper;
+        if (!k.turtle) add('turtle', SH.turtle.label, 'here');
+        if (!k.rules) add('rules', SH.rules.label, 'here');
+        if (!k.noa) add('noa', SH.noa.label, 'here');
+        if (k.knock < SH.knock.length) add('knock', SH.knock[k.knock].label, 'here');
+        if (!k.lantern) add('lantern', SH.lantern.label, 'here');
+        if (k.lantern && k.wait < SH.wait.length) add('wait', SH.waitLabel, 'here');
+        return true;
+      }
+      case 'keeperDone': add('save2', SH.save.label, 'go'); return true;
+      case 'night2':
+        if (S.night.beat === 0) ['sit', 'leave'].forEach(function (k) { add('n2:' + k, SC.night.choices[k].label, 'say'); });
+        else if (S.night.beat === 1) {
+          rs = this.voiceShrinks(S.night.hard, this.wrenKitchen()) ? SC.night.reply.short : SC.night.reply.full;
+          rs.forEach(function (o) { add('s2:' + o.id, o.label, 'say'); });
+        } else add('bed2', SC.night.bed.label, 'go');
+        return true;
+      case 'sunday':
+        if (!S.lensUsed.second) add('lens', SC.sunday.lens.label, 'here');
+        if (!S.lensUsed.friday) add('lensFri', SC.sunday.lensFri.label, 'here');
+        add('go', SC.sunday.go.label, 'go');
+        return true;
+    }
+    return false;
+  };
+
+  /* Route a command in one of Saturday's phases. Returns true if handled. */
+  P.satAct = function (verb, arg) {
+    switch (this.s.phase) {
+      case 'friEnd': this.startSaturday(); return true;
+      case 'satMorning': this.satMorning(arg); return true;
+      case 'neighbor': this.neighborReply(arg); return true;
+      case 'call': this.callReply(arg); return true;
+      case 'evening': this.eveningChoice(arg); return true;
+      case 'lh2boot': this.keeperStart(); return true;
+      case 'keeper': this.keeper(verb); return true;
+      case 'keeperDone': this.keeperSave(); return true;
+      case 'night2': this.night2(verb, arg); return true;
+      case 'sunday': this.sundayAct(verb); return true;
+    }
+    return false;
+  };
+
+  /* Stamp, heading, and scene for Saturday's phases. */
+  P.satView = function () {
+    var s = this.s, ph = s.phase;
+    switch (ph) {
+      case 'satMorning': return [SC.morning.stamp, SC.morning.heading, this.wrenKitchen() + 'Day'];
+      case 'neighbor': return [SC.neighbor.stamp, SC.neighbor.heading, this.isLocked('laundry') ? 'front' : 'laundry'];
+      case 'call': return [SC.call.stamp, SC.call.heading, s.loc];
+      case 'evening': return [SC.evening.stamp, SC.evening.heading, this.isLocked('den') ? 'step' : 'denEvening'];
+      case 'lh2boot': return [SC.evening.stamp, 'Upstairs', 'storage'];
+      case 'keeper': case 'keeperDone': return [SH.keeper.stamp, SH.keeper.heading, 'lighthouse'];
+      case 'night2': return [SC.night.stamp, SC.night.heading, 'kitchenNight'];
+      case 'sunday': return [SC.sunday.stamp, SC.sunday.heading, 'morning'];
+    }
+    return null;
+  };
+};
