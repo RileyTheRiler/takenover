@@ -1,6 +1,6 @@
 # Player Two: Monday Slice, Build Plan
 
-**Status: draft for Riley, Dec 3, 2026.** Eight questions wait at the end. Nothing gets built until Riley answers them.
+**Status: approved by Riley on Dec 3, 2026,** with her answers to the eight questions recorded at the end.
 
 The last playable slice: Monday from the third lock at 04:30 to the van at nine, through all four endings. She climbs into the garage attic, where a little of the night of the split comes back and most of it never will. *Lantern Hollow* opens the Locked Garden and gives her the garden key. She opens the doors she locked herself, stands on the balcony at first light, opens the backyard room last, and makes the final deduction. The van comes at nine, and every ending closes on CONTINUE?. Target play time: 25 to 35 minutes, played straight on from Sunday's CONTINUE?.
 
@@ -128,7 +128,7 @@ A careful run reaches Monday with about 27 cards, curiosity 6, two answered thou
 - Riley has the link and a short list of what to test, including how to reach each ending.
 - After that: one pacing pass over Saturday and Sunday, now that the whole weekend exists.
 
-## Questions for Riley
+## Questions for Riley (answered below)
 
 1. **Monday's clock: how much free time before first light?** (a) Three hours, 05:00 to 08:00. Each act costs an hour, so she can't do everything, and the van takes what she didn't reach. (b) Four hours, 04:45 to 08:45, enough for a careful player to reach almost everything. (c) No clock: the free time lasts until she goes out to the balcony. *Recommended: (a).*
 2. **Her mother's lock (the first one, in her mother's hand): what opens it?** (a) Her mother's keys from over the boiler. If she took them down on Friday or Saturday they're in her pocket; on Monday she can still reach up and take them, for an hour. (b) Nothing. The garden key won't turn in it, and the van takes whatever is inside. (c) The garden key opens it too. *Recommended: (a).*
@@ -138,3 +138,16 @@ A careful run reaches Monday with about 27 cards, curiosity 6, two answered thou
 6. **The final deduction: how is Found earned?** (a) She pins one card under each of the three older questions. Any card that truly answers a question counts, and a wrong pin just comes back to her hand, free. With all three backed, *me* opens Found; with any left empty, *me* opens Almost. (b) A card count: *me* with at least 22 cards opens Found. (c) Both: all three pins and at least 15 cards. *Recommended: (a).*
 7. **The name: how does she give it?** (a) She writes the name from the prologue in the empty box with one press. (b) The player types it again, by hand, the way the game started. Whatever they type becomes her name, and the new file opens in it. (c) The player types it, and only the prologue's name fills the box. *Recommended: (b).*
 8. **The planks: who takes them down, and when?** (a) In Found she takes them down and walks out the front door. In Wren goes she takes them down for Wren, and Wren walks out alone. In Almost she loosens one plank an inch and leaves by the back. In Unsolved she leaves by the back, as she came in. (b) Taking the planks down becomes a hard thing in Monday's free time, and any ending can leave by the front if she did it. (c) Only Found takes them down. *Recommended: (a).*
+
+## Riley's answers (Dec 3, 2026)
+
+| Question | Answer | What it changes in the build |
+| --- | --- | --- |
+| Monday's clock | Three hours, 05:00 to 08:00 | Each act costs an hour. First light on the balcony at 08:00, whatever she reached. |
+| Her mother's lock | Her mother's keys | The keys from over the boiler open the first lock. If she never took them, on Monday she can, for an hour. |
+| The backyard room | The shed | Behind the pond. A jar lantern, the girl-detective drawings in her own hand, and a name on the inside of the door, covered with tape. |
+| The thing behind the glass | A heron | It stands in the pond at night, watching for fish, and never once looks at the house. |
+| The balcony | The dream's door stands open | She can still come in through either door. If she stayed in the hall, both stand open and Wren is out there with her. |
+| Earning Found | A card pinned under each question | Any true card counts, and a wrong pin comes back free. All three backed opens Found; any empty opens Almost. |
+| The name | Typed again, any name | The player types it by hand, and whatever they type becomes her name and names the new file. |
+| The planks | By ending | Found: she takes them down. Wren goes: she takes them down for Wren. Almost: one plank an inch. Unsolved: the back door. |
