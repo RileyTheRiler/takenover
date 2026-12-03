@@ -4,9 +4,9 @@ A short narrative game. A woman returns to her late mother's house to empty it i
 
 *Player Two* grew out of the *House Taken Over* prototype in this repo, and it reuses that engine's patterns.
 
-**Play Friday and Saturday:** https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor (or open `dist/index.html` in a browser)
+**Play Friday to Monday:** https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor (or open `dist/index.html` in a browser)
 
-Current version: **Weekend v0.3** (Dec 3, 2026): Friday night through the second lock on Sunday morning. A Friday save carries straight on into Saturday.
+Current version: **Weekend v0.4** (Dec 3, 2026): Friday night through the third lock before dawn on Monday. An earlier save carries straight on.
 
 ## Docs
 
@@ -20,6 +20,7 @@ Current version: **Weekend v0.3** (Dec 3, 2026): Friday night through the second
 | --- | --- |
 | `BUILD-PLAN.md` | Spec for the first playable slice, Friday night |
 | `BUILD-PLAN-SATURDAY.md` | Spec for Saturday, approved with Riley's answers |
+| `BUILD-PLAN-SUNDAY.md` | Spec for Sunday and Saturday's afternoon with Wren, approved with Riley's answers |
 | `reference/friday-sketch.html` | Riley's Friday sketch, the standard for tone and writing |
 | `src/engine.js` | Rules only, no DOM. Deterministic: a command list replays to the same transcript. |
 | `src/data/prologue.js` | Title, name entry, the questionnaire at 14, the Fox in the Hedge |
@@ -31,12 +32,17 @@ Current version: **Weekend v0.3** (Dec 3, 2026): Friday night through the second
 | `src/data/saturday/scenes.js` | Coffee, the neighbor, her brother's call, the evening, 2 a.m., and the second lock |
 | `src/data/saturday/hollow.js` | *Lantern Hollow*, night two: the Lighthouse Keeper |
 | `src/data/saturday/wren.js` | Wren's Saturday pools: her day, her opinions, her room, the lighthouse, 2 a.m. |
-| `src/saturday.js` | Saturday's rules, mixed into the engine |
+| `src/saturday.js` | Saturday's rules, mixed into the engine, plus the routes the house opens when locks cut it off (back staircase, yard, pantry door) |
+| `src/data/sunday/rooms.js` | The attic, its objects and thoughts, *Answer it*, *Look closer*, the vanity, her brother's note answered, and the third lock's notes |
+| `src/data/sunday/scenes.js` | Sunday morning, the questionnaire at 34, the evening, the dream of two doors, 2 a.m., and the third lock |
+| `src/data/sunday/hollow.js` | *Lantern Hollow*, night three: the Swapped Coats |
+| `src/data/sunday/wren.js` | Wren's Sunday pools and her Saturday afternoon scene |
+| `src/sunday.js` | Sunday's rules, mixed into the engine |
 | `src/art.js` | Pixel scenes on a 192 x 72 canvas, one palette for the house and one for *Lantern Hollow* |
 | `src/ui.js`, `src/template.html` | The page: choices, autosave by command replay, Copy the transcript |
 | `build.py` | Bundles the modules and inlines everything into `dist/index.html` |
 | `tests/test.js`, `tests/lib.js` | Every test from the build plan, plus guards |
-| `tests/fixtures/friday-01.json`, `weekend-01.json` | Recorded command lists and their exact transcripts |
+| `tests/fixtures/friday-01.json`, `weekend-01.json`, `weekend-02.json` | Recorded command lists and their exact transcripts (weekend-02 runs Friday to Monday 04:30) |
 
 ## Build and test
 
@@ -58,16 +64,18 @@ Add `?debug` to the page URL to see room pressure and Wren's variables under the
 - **Wren.** Distance 6, closeness 2, hurt 3, hope 4. Lines come from pools picked by those numbers and never repeat.
 - **Voice.** At pressure 7 or more, or Wren distance 8 or more, or on a hard subject, her replies shrink to one word or nothing.
 - **Case board.** Up to 10 cards on Friday. The question *When did the missing girl disappear?* opens on the bridge.
-- **Saturday.** Coffee with Wren at 07:30, then nine hours of daylight from 09:00. Upstairs opens, and so does the computer room. Wren stays at your side until 13:00, then packs in her room; walking out on her raises hurt, and coming back lowers it. The neighbor comes at noon and her brother calls at 15:00 in every run. Emptying the hole in her mother's wall returns Friday's pushed-down thoughts, gentler if Wren is near (distance 5 or less) and sharper if she is far. The evening in the den, the Lighthouse Keeper and its lens, 2 a.m., and the second lock on Sunday at 07:12, its note in her own hand under capitals that look like her mother's.
+- **Saturday.** Coffee with Wren at 07:30, then nine hours of daylight from 09:00. Upstairs opens, and so does the computer room. Wren stays at your side until 13:00, then packs in her room; walking out on her raises hurt, and coming back lowers it. The neighbor comes at noon and her brother calls at 15:00 in every run. Emptying the hole in her mother's wall returns Friday's pushed-down thoughts, gentler if Wren is near (distance 5 or less) and sharper if she is far. After 13:00 she can sit with Wren in her room. The evening in the den, the Lighthouse Keeper and its lens, 2 a.m., and the second lock on Sunday at 07:12, its note in her own hand under capitals that look like her mother's.
+- **Sunday.** She wakes under the open attic hatch. Nine hours of daylight; if the house is loud or Wren is far, it is a heavy morning and the first act costs two hours. The attic holds the photographs (two children, no girl), the questionnaire she answers again at 34 (the name line stays empty), the paper-plate mask, her mother's diary, and two coats. *Answer it* opens: some thoughts can be answered, which costs an hour and quiets the room more than letting them stay. *Look closer* is free on some objects, adds a question card in her own words, and counts her curiosity; a loud room hides it. After two answers she can answer Sunday's own note, and that door opens. Her brother's note gets her four answers. After 15:00 she can sit at the vanity and choose to put the lipstick back or try it. The estate agent texts. The evening opens *Who is Wren?*, then the Swapped Coats, the dream of two doors (either door, or the hall, and none is wrong), 2 a.m. with the question from the case, and the third lock at 04:30.
 
 ## Changelog
 
 | Version | Date | What changed |
 | --- | --- | --- |
+| v0.4 | Dec 3, 2026 | Sunday, built from BUILD-PLAN-SUNDAY.md with Riley's answers, plus Saturday's afternoon with Wren. Fixed two v0.3 bugs: a Friday lock on the front room or the kitchen could cut off the rest of the house on Saturday, and the page never showed other people's lines (the neighbor, the call, his note). 92 checks pass, including every lock combination keeping the house connected and a replay of a recorded Friday-to-Monday run. |
 | v0.3 | Dec 3, 2026 | Saturday, built from BUILD-PLAN-SATURDAY.md with Riley's answers. 61 checks pass, including every Saturday room able to lock on Sunday and a replay of a recorded weekend. |
 | v0.2 | Dec 3, 2026 | Playtest pass. Walking out on Wren at 2 a.m. no longer ends in a dreamless sleep. If 2 a.m. changes which room leads, the kitchen door says so, so the bedtime warning always matches the lock. Watching the sitcom after ten acknowledges her rule. "Go up to your old room" warns that it ends the evening. Her 2 a.m. reply "Tell me." became "I know." The strainer line no longer names a wrong hour. Three new tests guard these. |
 | v0.1 | Dec 3, 2026 | The Friday night slice, built from BUILD-PLAN.md. |
 
 ## Status
 
-Weekend v0.3. A careful Saturday runs about 2,400 words over about 47 choices, roughly 20 to 25 minutes, under the plan's 30 to 40. Next: Riley plays it, then Sunday's plan.
+Weekend v0.4. A careful Sunday runs about 2,500 words over about 42 choices, roughly 22 minutes, under the plan's 30 to 40, the same gap as Saturday. Lines flagged for sensitivity readers: the neighbor's "your mother's boy", her brother's call and note, the two fragments from his room (the girls' name for her, and the blame), the vanity, and the dream of two doors. Next: Riley plays Sunday, then the Monday plan.

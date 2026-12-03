@@ -69,7 +69,7 @@ var FIXTURE = ['start', ['name', 'Juniper'], 'q:0', 'q:1', 'q:1', 'q:0', 'q:0', 
   'leave', 'openLate', 'plug', 'continue', '*', 'poster', 'fox', 'notebook', 'cross', 'save', 'night:ask', '*', 'bed'];
 
 /* Saturday: a player who does an hour of work in every room but one, and never walks into that one if it can help it. */
-function avoidRoute(target) {
+function avoidRoute(target, stopAt) {
   /* A Friday that locks some other room and leaves the target's pressure where Friday put it. */
   var fri = target === 'dining' ? ['walk:kitchen', 'walk:den', 'pick:guide', 'push', 'setdown', 'pick:blanket', 'push', 'setdown', 'walk:front', 'up'] : routes().dining;
   var g = script(PROLOGUE.concat(fri, FINISH, ['continue', 'm:drink']));
@@ -85,7 +85,7 @@ function avoidRoute(target) {
     var p = [], c = goal; while (c && c !== g.s.loc) { p.unshift(c); c = prev[c]; } return p;
   }
   var todo = Game.SAT_ORDER.filter(function (r) { return r !== target && g.isOpen(r) && !g.settled(r); });
-  while (!g.s.ended && guard++ < 400) {
+  while (!g.s.ended && g.s.phase !== stopAt && guard++ < 400) {
     var ph = g.s.phase;
     if (ph !== 'house') { g.do(g.choices().filter(function (c) { return !c.disabled; })[0].id); continue; }
     if (g.s.holding) { var c0 = first(/^(push|toss|donate|setdown)$/); g.do(c0.id); continue; }
@@ -100,11 +100,48 @@ function avoidRoute(target) {
   return g;
 }
 
+/* Sunday: random play that never walks into one room, from a given seed. Used to show each room can lock on Monday. */
+function sundayAvoid(target, seed) {
+  var rand = rng(seed), g = new Game(); g.start(); var steps = 0;
+  while (!g.s.ended && steps++ < 1200) {
+    if (g.s.phase === 'name') { g.do('name', 'Mara'); continue; }
+    var c = g.choices().filter(function (x) { return !x.disabled; });
+    if (g.s.day === 'sunday' && g.s.phase === 'house') {
+      var ok = g.s.loc === target ? c.filter(function (x) { return /^(walk:|easy$|pick:|push$|setdown$)/.test(x.id); })
+        : c.filter(function (x) { return x.id !== 'walk:' + target && x.id !== 'stop'; });
+      if (ok.length) c = ok;
+    }
+    g.do(c[Math.floor(rand() * c.length)].id);
+  }
+  return g;
+}
+
+/* Random play by a careful player: never walks out on Wren, and looks closer and answers whenever she can. */
+var HURTFUL = /^(night:leave|n2:leave|n3:leave|ev:early|ev3:early|m:take|m3:take|push)$/;
+function carefulRun(rand) {
+  var g = new Game(); g.start(); var steps = 0;
+  while (!g.s.ended && steps++ < 1200) {
+    if (g.s.phase === 'name') { g.do('name', 'Mara'); continue; }
+    var c = g.choices().filter(function (x) { return !x.disabled && !HURTFUL.test(x.id); });
+    if (g.s.loc === 'sister' && g.s.phase === 'house' && g.wrenRoom && g.wrenRoom() === 'sister') c = c.filter(function (x) { return x.id.indexOf('walk:') < 0 || c.length === 1; });
+    var eager = c.filter(function (x) { return /^(look|looked|answer|note2|sitwith|s3:ask|s3:who|walk:attic|pick:(questionnaire|mask|diary|coats))$/.test(x.id); });
+    if (eager.length && rand() < 0.8) c = eager;
+    g.do(c[Math.floor(rand() * c.length)].id);
+  }
+  return g;
+}
+
 /* A careful weekend run for the replay fixture: Friday's FIXTURE, then Saturday. */
 var WEEKEND = FIXTURE.concat(['continue', 'm:drink', 'walk:dining', 'walk:front', 'walk:storage', 'walk:brother', 'hard', 'pick:controller', 'stay', 'keep',
   'nb:notalone', 'walk:kitchen', 'walk:dining', 'walk:front', 'walk:storage', 'walk:mother', 'pick:tapes', 'push', 'toss', 'hard',
   'walk:storage', 'walk:sister', 'easy', 'call:wren', 'walk:storage', 'walk:front', 'walk:dining', 'pick:ledger', 'stay', 'keep', 'easy',
   '*', 'plug2', 'turtle', 'rules', 'noa', 'knock', 'knock', 'lantern', 'wait', 'save2', 'n2:sit', '*', 'bed2', 'lens', 'lensFri', 'go']);
+
+/* The whole weekend so far, Friday through Monday 04:30. */
+var WEEKEND2 = WEEKEND.concat(['continue', 'm3:drink', 'walk:dining', 'walk:front', 'walk:storage', 'walk:attic', 'hard', 'looked',
+  'pick:questionnaire', 'qz:fox', 'qz:idk', 'qz:wren', 'qz:seen', 'qz:name', 'keep', 'pick:mask', 'answer', 'look', 'keep',
+  'pick:diary', 'answer', 'look', 'toss', 'walk:storage', 'note2', 'walk:sister', 'act', 'van:try', 'ev3:board', 'plug3',
+  'tags', 'teacher', 'fox', 'kneel', 'ask', 'wait', 'save3', 'door:hall', 'n3:sit', 's3:ask', 'bed3', 'lens3', 'go3']);
 
 function bridgeReplies(house) {
   var g = script(PROLOGUE.concat(house, ['open', 'plug', 'continue']));
@@ -112,13 +149,17 @@ function bridgeReplies(house) {
 }
 
 function dataText() {
-  return ['prologue', 'house', 'hollow', 'story', 'wren', 'saturday/rooms', 'saturday/scenes', 'saturday/hollow', 'saturday/wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
+  return ['prologue', 'house', 'hollow', 'story', 'wren', 'saturday/rooms', 'saturday/scenes', 'saturday/hollow', 'saturday/wren',
+    'sunday/rooms', 'sunday/scenes', 'sunday/hollow', 'sunday/wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
 }
 function uniqueLines(events) { var s = {}; events.forEach(function (e) { s[e.text] = 1; }); return Object.keys(s); }
 function wrenLineCount() {
   var W = require('../src/data/wren.js'), S = require('../src/data/saturday/wren.js'), n = W.bridge.length + W.kitchen.length + W.close.length;
   ['morning', 'extra', 'sister', 'afterNeighbor', 'hollow', 'night', 'close'].forEach(function (k) { n += S[k].length; });
   Object.keys(S.room).forEach(function (k) { n += S.room[k].length; });
+  var U = require('../src/data/sunday/wren.js');
+  ['morning', 'extra', 'sister', 'hollow', 'deep', 'plain', 'close'].forEach(function (k) { n += U[k].length; });
+  Object.keys(U.room).forEach(function (k) { n += U.room[k].length; });
   return n;
 }
 /* Every string in the data that is about her brother or another third party, where he/him/his is right. */
@@ -128,8 +169,10 @@ function thirdParty() {
   walk(SR.ROOMS.brother); walk([SR.OBJECTS.controller, SR.OBJECTS.jersey, SR.THOUGHTS.controller, SR.THOUGHTS.jersey]);
   walk(SC.call); walk([SW.opinion.controller, SW.opinion.jersey, SW.opinion.floss, SW.room.brother]);
   walk(require('../src/data/hollow.js').bridge);
+  var UR = require('../src/data/sunday/rooms.js'), UW = require('../src/data/sunday/wren.js');
+  walk([UR.ACTS.brother, UR.OBJECTS.coats, UR.THOUGHTS.coats, UR.NOTE2_ANSWERS.brother, UR.ROOMS.attic.hard, UW.room.brother]);
   return out;
 }
 
 module.exports = { rng: rng, randomRun: randomRun, script: script, PROLOGUE: PROLOGUE, FINISH: FINISH, routes: routes, lockRoutes: lockRoutes,
-  LOUD: LOUD, FIXTURE: FIXTURE, WEEKEND: WEEKEND, avoidRoute: avoidRoute, thirdParty: thirdParty, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };
+  LOUD: LOUD, FIXTURE: FIXTURE, WEEKEND: WEEKEND, WEEKEND2: WEEKEND2, sundayAvoid: sundayAvoid, carefulRun: carefulRun, avoidRoute: avoidRoute, thirdParty: thirdParty, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };
