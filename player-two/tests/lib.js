@@ -1,4 +1,4 @@
-/* Helpers for the Friday slice tests: seeded random play, scripted routes, and the replay fixture route. */
+/* Helpers for the weekend tests: seeded random play, scripted routes, the replay fixture routes, and one run per ending. */
 'use strict';
 var Game = require('../src/engine.js');
 
@@ -22,6 +22,7 @@ function randomRun(rand) {
       g.do('name', NAMES[Math.floor(rand() * NAMES.length)]);
       continue;
     }
+    if (g.s.phase === 'name2' && rand() < 0.6) { g.do('name', rand() < 0.5 ? g.s.name : NAMES[Math.floor(rand() * NAMES.length)]); continue; }
     var c = g.choices().filter(function (x) { return !x.disabled; });
     if (!c.length) throw new Error('no choices in phase ' + g.s.phase);
     if (g.do(c[Math.floor(rand() * c.length)].id) === null) throw new Error('offered choice refused');
@@ -34,6 +35,7 @@ function script(cmds) {
   var g = new Game(); g.start();
   cmds.forEach(function (c, i) {
     if (c === '*') c = g.choices().filter(function (x) { return !x.disabled; })[0].id;
+    if (typeof c === 'string' && c.indexOf('pin@') === 0) { var pre = c.slice(4), k = g.s.cards.findIndex(function (x) { return x.indexOf(pre) === 0; }); c = 'pin:' + k; }
     var o = Array.isArray(c) ? g.do(c[0], c[1]) : g.do(c);
     if (o === null) throw new Error('script step ' + i + ' ' + JSON.stringify(c) + ' unavailable in ' + g.s.phase + ' at ' + g.s.loc);
   });
@@ -121,10 +123,11 @@ var HURTFUL = /^(night:leave|n2:leave|n3:leave|ev:early|ev3:early|m:take|m3:take
 function carefulRun(rand) {
   var g = new Game(); g.start(); var steps = 0;
   while (!g.s.ended && steps++ < 1200) {
-    if (g.s.phase === 'name') { g.do('name', 'Mara'); continue; }
+    if (g.s.phase === 'name' || g.s.phase === 'name2') { g.do('name', 'Mara'); continue; }
     var c = g.choices().filter(function (x) { return !x.disabled && !HURTFUL.test(x.id); });
+    if (g.s.phase === 'board') { var right = c.filter(function (x) { return x.id === 'pinnone' || g.answers(['when', 'locked', 'wren'][g.s.mon.qi], x.label); }); c = right.length > 1 ? right.filter(function (x) { return x.id !== 'pinnone'; }) : right; }
     if (g.s.loc === 'sister' && g.s.phase === 'house' && g.wrenRoom && g.wrenRoom() === 'sister') c = c.filter(function (x) { return x.id.indexOf('walk:') < 0 || c.length === 1; });
-    var eager = c.filter(function (x) { return /^(look|looked|answer|note2|sitwith|s3:ask|s3:who|walk:attic|pick:(questionnaire|mask|diary|coats))$/.test(x.id); });
+    var eager = c.filter(function (x) { return /^(look|looked|answer|note2|sitwith|s3:ask|s3:who|walk:attic|pick:(questionnaire|mask|diary|coats)|lcloser|scloser|askin|gkey:.*|mkeys:.*)$/.test(x.id); });
     if (eager.length && rand() < 0.8) c = eager;
     g.do(c[Math.floor(rand() * c.length)].id);
   }
@@ -143,6 +146,24 @@ var WEEKEND2 = WEEKEND.concat(['continue', 'm3:drink', 'walk:dining', 'walk:fron
   'pick:diary', 'answer', 'look', 'toss', 'walk:storage', 'note2', 'walk:sister', 'act', 'van:try', 'ev3:board', 'plug3',
   'tags', 'teacher', 'fox', 'kneel', 'ask', 'wait', 'save3', 'door:hall', 'n3:sit', 's3:ask', 'bed3', 'lens3', 'go3']);
 
+/* Monday, four ways: one recorded run for each ending, all from the same weekend. */
+var MON_CAREFUL = ['continue', 'turn', 'climb', 'loft:dust', 'lstay', 'lcloser', 'loft:shoebox', 'lstay', 'loft:window', 'lstay', 'lplug',
+  'gate', 'sign', 'fox', 'gap', 'gsit', 'tell', 'gwait', 'gsave', 'looked', 'pick:carrier', 'stay', 'setdown', 'walk:laundry', 'walk:kitchen',
+  'mkeys:den', 'walk:den', 'gkey:computer', 'walk:yard', 'hard', 'looked', 'pick:bowls', 'answer', 'in:sister', 'toshed',
+  'askin', 'light', 'drawings', 'scloser', 'tape', 'openboard'];
+var ENDINGS = {
+  found: WEEKEND2.concat(MON_CAREFUL, ['pin@Detergent', 'pin@The storm night', 'pin@Keeper', 'pin@Third note', 'pin@Photographs',
+    ['name', 'Juniper'], 'who:me', 'beat', 'beat', 'beat', 'beat']),
+  almost: WEEKEND2.concat(['continue', 'climb', 'loft:dust', 'lpush', 'loft:window', 'lstay', 'lplug', 'gsit', 'tell', 'gwait', 'gsave',
+    'walk:yard', 'easy', 'pick:bowls', 'push', 'toss', 'stop', 'in:brother', 'toshed', 'tape', 'openboard',
+    'pin@The night of the split · carrying', 'pinnone', 'pin@Two handhelds', ['name', 'June'], 'who:me', 'beat', 'beat', 'beat']),
+  wren: WEEKEND2.concat(['continue', 'climb', 'loft:shoebox', 'lstay', 'lplug', 'fox', 'gsit', 'tell', 'gwait', 'gsave', 'walk:laundry',
+    'walk:kitchen', 'mkeys:den', 'stop', 'in:sister', 'toshed', 'askin', 'openboard', 'pinnone', 'pinnone', 'pinnone', 'skipname',
+    'who:wren', 'beat', 'beat', 'beat', 'beat']),
+  unsolved: WEEKEND2.concat(['continue', 'turn', 'climb', 'lplug', 'gate', 'gsit', 'tell', 'gwait', 'gsave', 'easy',
+    'stop', 'in:brother', 'toshed', 'openboard', 'pinnone', 'pinnone', 'pinnone', 'skipname', 'who:detective', 'beat', 'beat', 'beat', 'beat'])
+};
+
 function bridgeReplies(house) {
   var g = script(PROLOGUE.concat(house, ['open', 'plug', 'continue']));
   return g.choices();
@@ -150,7 +171,7 @@ function bridgeReplies(house) {
 
 function dataText() {
   return ['prologue', 'house', 'hollow', 'story', 'wren', 'saturday/rooms', 'saturday/scenes', 'saturday/hollow', 'saturday/wren',
-    'sunday/rooms', 'sunday/scenes', 'sunday/hollow', 'sunday/wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
+    'sunday/rooms', 'sunday/scenes', 'sunday/hollow', 'sunday/wren', 'monday/rooms', 'monday/scenes', 'monday/hollow', 'monday/wren'].map(function (m) { return JSON.stringify(require('../src/data/' + m + '.js')); }).join('\n');
 }
 function uniqueLines(events) { var s = {}; events.forEach(function (e) { s[e.text] = 1; }); return Object.keys(s); }
 function wrenLineCount() {
@@ -160,6 +181,9 @@ function wrenLineCount() {
   var U = require('../src/data/sunday/wren.js');
   ['morning', 'extra', 'sister', 'hollow', 'deep', 'plain', 'close'].forEach(function (k) { n += U[k].length; });
   Object.keys(U.room).forEach(function (k) { n += U.room[k].length; });
+  var M = require('../src/data/monday/wren.js');
+  ['hollow', 'extra'].forEach(function (k) { n += M[k].length; });
+  Object.keys(M.room).forEach(function (k) { n += M.room[k].length; });
   return n;
 }
 /* Every string in the data that is about her brother or another third party, where he/him/his is right. */
@@ -175,4 +199,4 @@ function thirdParty() {
 }
 
 module.exports = { rng: rng, randomRun: randomRun, script: script, PROLOGUE: PROLOGUE, FINISH: FINISH, routes: routes, lockRoutes: lockRoutes,
-  LOUD: LOUD, FIXTURE: FIXTURE, WEEKEND: WEEKEND, WEEKEND2: WEEKEND2, sundayAvoid: sundayAvoid, carefulRun: carefulRun, avoidRoute: avoidRoute, thirdParty: thirdParty, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };
+  LOUD: LOUD, FIXTURE: FIXTURE, WEEKEND: WEEKEND, WEEKEND2: WEEKEND2, ENDINGS: ENDINGS, sundayAvoid: sundayAvoid, carefulRun: carefulRun, avoidRoute: avoidRoute, thirdParty: thirdParty, bridgeReplies: bridgeReplies, dataText: dataText, uniqueLines: uniqueLines, wrenLineCount: wrenLineCount };

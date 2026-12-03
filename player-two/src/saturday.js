@@ -11,8 +11,7 @@ module.exports = function (Game, X) {
   P.isOpen = function (r) {
     var room = R[r];
     if (!room) return false;
-    if (room.day === 'saturday' && this.s.day === 'friday') return false;
-    if (room.day === 'sunday' && this.s.day !== 'sunday') return false;
+    if (room.day && X.DAY_IX[room.day] > X.DAY_IX[this.s.day]) return false;
     return !this.isLocked(r);
   };
   P.adjOf = function (r) {
@@ -23,15 +22,25 @@ module.exports = function (Game, X) {
   P.rawAdj = function (r) {
     var d = this.s.day, a = R[r].adj.slice(), SU = X.SUN.rooms;
     if (d !== 'friday' && SR.ADJ_SAT[r]) a = a.concat(SR.ADJ_SAT[r]);
-    if (d === 'sunday' && SU.ADJ_SUN[r]) a = a.concat(SU.ADJ_SUN[r]);
+    if ((d === 'sunday' || d === 'monday') && SU.ADJ_SUN[r]) a = a.concat(SU.ADJ_SUN[r]);
+    if (d === 'monday' && X.MON.rooms.ADJ_MON[r]) a = a.concat(X.MON.rooms.ADJ_MON[r]);
     /* The back staircase comes down in the kitchen, or by the boiler in the laundry room if the kitchen is locked.
        It appears whenever the front stairs can't be reached: the front room is locked, or the den and dining room both are. */
     if (d !== 'friday' && (this.isLocked('front') || (this.isLocked('den') && this.isLocked('dining')))) {
-      var foot = this.isLocked('kitchen') ? 'laundry' : 'kitchen';
+      /* The kitchen, or by the boiler if the kitchen is locked. If both are shut (only possible by Monday), it comes down in the dining room or the den. */
+      var self = this, foot = ['kitchen', 'laundry', 'dining', 'den'].filter(function (x) { return !self.isLocked(x); })[0];
       if (r === foot) a.push('storage');
       if (r === 'storage') a.push(foot);
       /* With the den and the front room both shut, the computer room opens onto the kitchen by the pantry door. */
       if (this.isLocked('den') && !this.isLocked('kitchen')) { if (r === 'computer') a.push('kitchen'); if (r === 'kitchen') a.push('computer'); }
+    }
+    /* On Monday, if the laundry room, the den, and the dining room are all shut, the window over the sink opens onto the yard. */
+    if (d === 'monday' && this.isLocked('laundry') && this.isLocked('den') && this.isLocked('dining')) {
+      if (r === 'kitchen') a.push('yard'); if (r === 'yard') a.push('kitchen');
+    }
+    /* On Monday, with the den, the front room, and the kitchen all shut, the computer room's window opens onto the yard. */
+    if (d === 'monday' && this.isLocked('den') && this.isLocked('front') && this.isLocked('kitchen')) {
+      if (r === 'computer') a.push('yard'); if (r === 'yard') a.push('computer');
     }
     /* When the kitchen is locked, the yard joins the laundry room to the glass back door of the den and the side door of the dining room. */
     if (d !== 'friday' && this.isLocked('kitchen')) {
@@ -41,19 +50,22 @@ module.exports = function (Game, X) {
     return a;
   };
   P.walkLabel = function (from, to) {
-    var l = (R[from].adjLabel && R[from].adjLabel[to]) || (from === 'front' && SR.ADJ_LABEL[to]);
-    if (to === 'storage' && (from === 'kitchen' || from === 'laundry')) l = 'Take the back staircase up';
-    if (from === 'storage' && (to === 'kitchen' || to === 'laundry')) l = 'Take the back staircase down';
+    var l = (R[from].adjLabel && R[from].adjLabel[to]) || (from === 'front' && SR.ADJ_LABEL[to]) || X.MON.rooms.ADJ_LABEL[from + '>' + to];
+    var outside = { garage: 1, yard: 1 };
+    var feet = { kitchen: 1, laundry: 1, dining: 1, den: 1 };
+    if (to === 'storage' && feet[from] && from !== 'front') l = 'Take the back staircase up';
+    if (from === 'storage' && feet[to]) l = 'Take the back staircase down';
     if ((from === 'computer' && to === 'kitchen') || (from === 'kitchen' && to === 'computer')) l = 'Go through the pantry door';
     if (from === 'storage' && to === 'attic') l = 'Climb the ladder to the attic';
-    if (this.isLocked('kitchen') && (from === 'laundry' || to === 'laundry') && R[from].adj.indexOf(to) < 0 && from !== 'storage' && to !== 'storage') l = to === 'laundry' ? 'Go around by the yard to the laundry room' : 'Go around by the yard to ' + R[to].the;
+    if (this.isLocked('kitchen') && (from === 'laundry' || to === 'laundry') && R[from].adj.indexOf(to) < 0 && from !== 'storage' && to !== 'storage' && !outside[from] && !outside[to]) l = to === 'laundry' ? 'Go around by the yard to the laundry room' : 'Go around by the yard to ' + R[to].the;
     return l || 'Walk to ' + R[to].the;
   };
-  P.usedHours = function () { return (this.s.day === 'sunday' ? X.SUN.scenes.DAY : DAY).hours - this.s.hours; };
+  P.usedHours = function () { return ({ sunday: X.SUN.scenes.DAY, monday: X.MON.scenes.DAY })[this.s.day] ? ({ sunday: X.SUN.scenes.DAY, monday: X.MON.scenes.DAY })[this.s.day].hours - this.s.hours : DAY.hours - this.s.hours; };
   /* Where Wren is during Saturday's day: at your side until 13:00, then packing in her room. */
   P.wrenRoom = function () {
     var s = this.s;
     if (s.day === 'friday' || s.phase !== 'house') return null;
+    if (s.day === 'monday') return s.loc; // before dawn she stays with you
     var at = s.day === 'sunday' ? X.SUN.scenes.DAY.wrenSister : DAY.wrenSister;
     if (this.usedHours() < at) return s.loc;
     return this.isLocked('sister') ? this.wrenKitchen() : 'sister';
@@ -66,7 +78,7 @@ module.exports = function (Game, X) {
     if (!s.easy[r] || !s.held[r]) return false;
     return room.objects.every(function (o) { return s.objs[o] !== 'room'; });
   };
-  P.engage = function (r) { var d = this.s.day; if (d === 'saturday') this.s.sat.engaged[r] = true; else if (d === 'sunday') this.s.sun.engaged[r] = true; else this.s.engaged[r] = true; };
+  P.engage = function (r) { var d = this.s.day; if (d === 'saturday') this.s.sat.engaged[r] = true; else if (d === 'sunday') this.s.sun.engaged[r] = true; else if (d === 'monday') this.s.mon.engaged[r] = true; else this.s.engaged[r] = true; };
   P.mostAvoided2 = function () {
     var s = this.s, self = this, best = null;
     X.SAT_TIES.forEach(function (r) { if (self.isLocked(r)) return; if (best === null || s.p[r] > s.p[best]) best = r; });
@@ -113,12 +125,12 @@ module.exports = function (Game, X) {
   };
   P.wrenRemarks = function (r) {
     if (!this.wrenHere()) return;
-    var W = this.s.day === 'sunday' ? X.SUN.wren : SW;
+    var W = ({ sunday: X.SUN.wren, monday: X.MON.wren })[this.s.day] || SW;
     var l = this.pick(W.room[r] || []) || this.pick(W.extra);
     if (l) this.say('speech', l.text);
   };
   P.wrenOpinion = function (o) {
-    var op = SW.opinion[o] || X.SUN.wren.opinion[o];
+    var op = SW.opinion[o] || X.SUN.wren.opinion[o] || X.MON.wren.opinion[o];
     if (!this.wrenHere() || !op) return;
     this.say('speech', op);
   };
