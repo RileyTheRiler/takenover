@@ -1,4 +1,5 @@
-/* Player Two, Friday to Monday 04:30: every test from BUILD-PLAN.md, BUILD-PLAN-SATURDAY.md, and BUILD-PLAN-SUNDAY.md, plus guards.
+/* Player Two, Friday to the van on Monday: every test from BUILD-PLAN.md, BUILD-PLAN-SATURDAY.md, BUILD-PLAN-SUNDAY.md,
+   and BUILD-PLAN-MONDAY.md, plus guards.
    Run: node tests/test.js          (from player-two/)
    Optional: P2_DEADNAME="name1,name2" node tests/test.js  scans every output for those strings too.
              The repo never stores the real deadname; pass it locally if you want the extra check.
@@ -29,7 +30,7 @@ for (var i = 0; i < 3000; i++) {
     var r = lib.randomRun(lib.rng(1000 + i));
     runs.push(r);
     maxSteps = Math.max(maxSteps, r.steps);
-    if (!r.g.s.ended || r.g.s.phase !== 'lock3') bad.push('run ' + i + ' stopped in ' + r.g.s.phase);
+    if (!r.g.s.ended || r.g.s.phase !== 'ending') bad.push('run ' + i + ' stopped in ' + r.g.s.phase);
     tally[r.g.s.lock] = (tally[r.g.s.lock] || 0) + 1;
   } catch (e) { bad.push('run ' + i + ': ' + e.stack.split('\n').slice(0, 3).join(' | ')); }
 }
@@ -37,7 +38,8 @@ var friEnds = runs.filter(function (r) { return r.g.log.some(function (e) { retu
 check('3,000 random runs all reach Friday\'s end, Saturday 07:12, and its CONTINUE?', friEnds === runs.length, friEnds + ' of ' + runs.length);
 var sunPass = runs.filter(function (r) { return r.g.log.some(function (e) { return e.type === 'hh' && e.text === 'CONTINUE? FILE 1 · 98%'; }); }).length;
 check('3,000 random runs all go on through Saturday to Sunday 07:12 and its CONTINUE?', sunPass === runs.length, sunPass + ' of ' + runs.length);
-check('3,000 random runs all go on through Sunday to Monday 04:30 and CONTINUE?', bad.length === 0 && runs.every(function (r) { var l = r.g.log; return l[l.length - 1].text === 'CONTINUE? FILE 1 · 99%'; }),
+check('3,000 random runs all go on through Sunday to Monday 04:30 and CONTINUE?', runs.every(function (r) { return r.g.log.some(function (e) { return e.type === 'hh' && e.text === 'CONTINUE? FILE 1 · 99%'; }); }));
+check('3,000 random runs all go on through Monday to one of the four endings, with no errors', bad.length === 0 && runs.every(function (r) { return ['found', 'almost', 'wren', 'unsolved'].indexOf(r.g.s.mon.ending) >= 0; }),
   bad.length ? bad.slice(0, 3).join(' ; ') : 'longest run ' + maxSteps + ' commands, ' + (Date.now() - t0) + ' ms');
 check('Every run ends on CONTINUE?', runs.every(function (r) { var l = r.g.log; return /^CONTINUE\?/.test(l[l.length - 1].text); }));
 
@@ -96,7 +98,9 @@ check('Replaying 300 random runs from their command lists reproduces each transc
 
 /* ---------- Guards beyond the plan ---------- */
 var third = {}; lib.thirdParty().forEach(function (t) { third[t] = 1; });
-var mis = lib.uniqueLines(all.filter(function (e) { return PROSE(e) && e.type !== 'other' && MISGENDER.test(e.text) && !third[e.text.replace(/^NEW CARD · /, '')] && !THIRD_PARTY.test(e.text); }));
+/* A pinned card is quoted inside its line; the card itself is checked as a card, so only the words around the quote count here. */
+var unquote = function (e) { return e.type === 'pin' ? e.text.replace(/"[^"]*"/g, '') : e.text; };
+var mis = lib.uniqueLines(all.filter(function (e) { return PROSE(e) && e.type !== 'other' && MISGENDER.test(unquote(e)) && !third[e.text.replace(/^NEW CARD · /, '')] && !THIRD_PARTY.test(e.text); }));
 check('Narration and Wren never use he, him, his, son, boy, or man for her', mis.length === 0, mis.slice(0, 2).join(' | '));
 var others = {}, SC6 = require('../src/data/saturday/scenes.js'), SR6 = require('../src/data/saturday/rooms.js');
 [SC6.neighbor.line, SC6.call.hello, SC6.call.rest].concat(SR6.ROOMS.brother.hard.note).forEach(function (t) { others[new Game().fmt(t)] = 1; });
@@ -192,7 +196,7 @@ check('A replay of the recorded weekend command list reproduces its transcript e
 console.log('INFO Sunday locks across random runs: ' + JSON.stringify(tally2));
 
 /* ---------- Sunday ---------- */
-var SUr = require('../src/data/sunday/rooms.js'), SUs = require('../src/data/sunday/scenes.js');
+var SUr = require('../src/data/sunday/rooms.js'), SUs = require('../src/data/sunday/scenes.js'), MOs = require('../src/data/monday/scenes.js'), MOr = require('../src/data/monday/rooms.js');
 var tally3 = {}; runs.forEach(function (r) { tally3[r.g.s.sun.lock3] = (tally3[r.g.s.sun.lock3] || 0) + 1; });
 Game.SAT_ORDER.forEach(function (room) {
   var hit = null;
@@ -248,7 +252,7 @@ check('In the dream every door is reachable, and none raises pressure or hurt or
 /* mirrors and the vanity stay gentle */
 var BODY = /\b(body|bodies|lips?|mouth|face|skin|chest|breasts?|hips?|waist|shoulders?|hands?|legs?|arms?|thighs?|jaw|stubble|beard|throat|adam's|figure)\b/i;
 var mirrorLines = [SUr.ACTS.sister.text, SUr.VANITY.back.text, SUr.VANITY.try.text, SUr.FRAGMENTS.lipstick.text, require('../src/data/saturday/rooms.js').ROOMS.mother.mirror,
-  require('../src/data/sunday/wren.js').sister[1].text];
+  require('../src/data/sunday/wren.js').sister[1].text, MOs.balcony.choices.sister.text, MOs.endings.found.beats[0].mirror];
 var bodyHits = mirrorLines.filter(function (t) { return BODY.test(t); });
 check('Vanity and mirror lines use no words from the body list', bodyHits.length === 0, bodyHits.map(function (t) { return t.match(BODY)[0]; }).join(', '));
 var vans = {}; runs.forEach(function (r) { if (r.g.s.sun.vanity) vans[r.g.s.sun.vanity] = 1; });
@@ -285,7 +289,8 @@ runs.slice(0, 300).forEach(function (r, k) {
   });
 });
 var combos = [];
-Game.ORDER.forEach(function (l1) { combos.push(['saturday', [l1]]); Game.SAT_ORDER.forEach(function (l2) { if (l2 !== l1) combos.push(['sunday', [l1, l2]]); }); });
+Game.ORDER.forEach(function (l1) { combos.push(['saturday', [l1]]); Game.SAT_ORDER.forEach(function (l2) { if (l2 !== l1) combos.push(['sunday', [l1, l2]]);
+  Game.SAT_ORDER.forEach(function (l3) { if (l3 !== l1 && l3 !== l2) combos.push(['monday', [l1, l2, l3]]); }); }); });
 combos.forEach(function (cb) {
   var g = new Game(); g.s.day = cb[0]; g.s.locks = cb[1].slice();
   var open = Object.keys(Game.ROOMS).filter(function (x) { return g.isOpen(x); });
@@ -310,6 +315,118 @@ var sunW = function (g) { var i = g.log.findIndex(function (e) { return e.type =
   var part = g.log.slice(i), n = part.filter(PROSE).reduce(function (a, e) { return a + e.text.split(/\s+/).length; }, 0), c = part.filter(function (e) { return e.type === 'cmd'; }).length;
   return n + ' words over ' + c + ' choices, about ' + Math.round(n / 150 + c * 8 / 60) + ' minutes'; };
 console.log('INFO careful Sunday (fixture): ' + sunW(Game.replay(w2.cmds)));
+
+/* ---------- Monday ---------- */
+var endTally = {}, whoTally = {};
+runs.forEach(function (r) { var U = r.g.s.mon; endTally[U.ending] = (endTally[U.ending] || 0) + 1; whoTally[U.answer] = (whoTally[U.answer] || 0) + 1; });
+var efx = path.join(__dirname, 'fixtures', 'monday-endings.json');
+if (process.argv.indexOf('--record') >= 0 || !fs.existsSync(efx)) {
+  var recE = {}; Object.keys(lib.ENDINGS).forEach(function (k) { var ge = lib.script(lib.ENDINGS[k]); recE[k] = { cmds: ge.cmds, transcript: ge.transcript() }; });
+  fs.writeFileSync(efx, JSON.stringify({ note: 'One recorded run for each ending, Friday through CONTINUE?, and their transcripts.', runs: recE }, null, 1) + '\n');
+  console.log('     recorded ' + path.relative(process.cwd(), efx));
+}
+var savedE = JSON.parse(fs.readFileSync(efx, 'utf8')).runs, endGames = {};
+Object.keys(savedE).forEach(function (k) {
+  var ge = Game.replay(savedE[k].cmds); endGames[k] = ge;
+  check('Ending reachable, and its recorded run replays exactly: ' + k, ge.s.ended && ge.s.mon.ending === k && ge.transcript() === savedE[k].transcript, savedE[k].cmds.length + ' commands');
+});
+check('Random play reaches all four endings and all four answers', ['found', 'almost', 'wren', 'unsolved'].every(function (k) { return endTally[k] > 0; }) &&
+  ['town', 'wren', 'detective', 'me'].every(function (k) { return whoTally[k] > 0; }), JSON.stringify(endTally) + ' · ' + JSON.stringify(whoTally));
+var endRuns = runs.concat(Object.keys(endGames).map(function (k) { return { g: endGames[k] }; }));
+var wrongEnd = endRuns.filter(function (r) {
+  var U = r.g.s.mon, ev = !!(U.pins.when && U.pins.locked && U.pins.wren && U.named);
+  var want = U.answer === 'me' ? (ev ? 'found' : 'almost') : (U.answer === 'wren' ? 'wren' : 'unsolved');
+  return U.ending !== want;
+});
+check('Found only from me with every question backed and a name, Almost from me without, Wren goes from Wren, Unsolved from a town girl or the detective', wrongEnd.length === 0, wrongEnd.length + ' runs disagree');
+var B = MOs.board, badPin = 0;
+endRuns.forEach(function (r) { var p = r.g.s.mon.pins; ['when', 'locked', 'wren'].forEach(function (k) { if (p[k] && !B.pins[k].some(function (x) { return p[k].indexOf(x) === 0; })) badPin++; }); });
+check('Only a card that truly answers a question stays pinned under it', badPin === 0, badPin + ' bad pins');
+check('Every ending ends on CONTINUE?, with its own file line', endRuns.every(function (r) { var l = r.g.log[r.g.log.length - 1]; return l.type === 'hh' && /^CONTINUE\? /.test(l.text) && l.text !== 'CONTINUE? FILE 1 · 99%'; }));
+
+/* keys and locks */
+var keyBad = 0, keyUsed = { garden: 0, mother: 0 };
+endRuns.forEach(function (r) {
+  var g = new Game(); g.start();
+  r.g.cmds.forEach(function (c) {
+    if (typeof c === 'string' && /^(gkey|mkeys):/.test(c)) {
+      var room = c.split(':')[1], hand = room === g.s.lock ? 'mother' : 'hers';
+      if ((c.indexOf('gkey') === 0) !== (hand === 'hers')) keyBad++;
+      if (c.indexOf('mkeys') === 0 && !g.s.held.laundry) keyBad++;
+      keyUsed[hand === 'hers' ? 'garden' : 'mother']++;
+    }
+    if (Array.isArray(c)) g.do(c[0], c[1]); else g.do(c);
+  });
+});
+check('The garden key opens only locks in her hand, and her mother\'s keys open only her mother\'s lock, once taken down', keyBad === 0 && keyUsed.garden > 0 && keyUsed.mother > 0, JSON.stringify(keyUsed));
+var keyAt = lib.script(lib.ENDINGS.found.slice(0, lib.ENDINGS.found.indexOf('walk:laundry')));
+var noKeys = clone(keyAt); noKeys.s.held.laundry = false; noKeys.s.loc = 'kitchen';
+var mk = noKeys.choices().filter(function (c) { return c.id === 'mkeys:den'; })[0];
+check('Without her mother\'s keys, the first lock waits for them', mk && mk.disabled);
+var gkAll = runs.filter(function (r) { return r.g.s.mon.key; }).length;
+check('Every run earns the garden key', gkAll === runs.length, gkAll + ' of ' + runs.length);
+var monLock = runs.filter(function (r) { var n3 = r.g.s.sun.lock3; return r.g.s.locks.some(function (l) { return l !== r.g.s.lock && l !== r.g.s.lock2 && l !== n3; }); }).length;
+check('No room locks on Monday', monLock === 0, monLock + ' runs');
+
+/* the garage attic */
+var loftBad = endRuns.filter(function (r) {
+  var n = ['split1', 'split2', 'split3'].filter(function (k) { return r.g.s.frags[k]; }).length;
+  return n > 3 || r.g.s.cards.indexOf(MOs.loft.restCard) < 0;
+}).length;
+check('The garage attic never returns the whole night: at most three pieces, and "I don\'t remember the rest" every time', loftBad === 0, loftBad + ' runs');
+
+/* the balcony */
+var balAt = lib.script(lib.ENDINGS.found.slice(0, lib.ENDINGS.found.indexOf('in:sister')));
+var balOk = ['sister', 'brother'].every(function (d) {
+  var c = clone(balAt), w0 = JSON.parse(JSON.stringify(c.s.w)), p0 = c.s.p; c.do('in:' + d);
+  return c.s.w.hurt <= w0.hurt && c.s.w.hope >= w0.hope && Object.keys(p0).every(function (k) { return c.s.p[k] <= p0[k]; });
+});
+var balTally = {}; runs.forEach(function (r) { balTally[r.g.s.mon.balcony] = 1; });
+check('On the balcony both doors are reachable, and neither raises pressure or hurt or lowers hope', balOk && balTally.sister && balTally.brother);
+var dreamFeed = runs.every(function (r) {
+  var d = r.g.s.sun.door, t = r.g.transcript();
+  return t.indexOf(MOs.balcony.dream[d]) >= 0;
+});
+check('The dream\'s door stands open on the balcony', dreamFeed);
+
+/* nobody misgenders her on Monday */
+var monOther = runs.filter(function (r) { var i = r.g.log.findIndex(function (e) { return e.type === 'time' && /^MONDAY · 04:40/.test(e.text); });
+  return r.g.log.slice(i).some(function (e) { return e.type === 'other' && SR6.ROOMS.brother.hard.note.indexOf(e.text) < 0; }); }).length;
+check('Nobody speaks the old name or the wrong word for her on Monday (his old note can still be read)', monOther === 0, monOther + ' runs');
+
+/* the name */
+function hasName(text, n) { // whole-word match, for names a word test can check
+  if (!n || !/^[A-Za-z][A-Za-z '-]{2,}$/.test(n) || /^wren$/i.test(n)) return null;
+  return new RegExp('\\b' + n.replace(/[-' ]/g, '.') + '\\b', 'i').test(text);
+}
+var nameBad = endRuns.filter(function (r) {
+  var U = r.g.s.mon, log = r.g.log, at = log.findIndex(function (e) { return e.text === MOs.board.name.ask; });
+  if (U.named && hasName(U.firstName, U.named) === false &&
+    log.slice(0, at).some(function (e) { return e.type !== 'cmd' && hasName(e.text, U.named); })) return true;
+  var van = log.filter(function (e) { return /\bthe driver\b/i.test(e.text); });
+  if (van.length !== 1) return true;
+  if (U.ending === 'found') return van[0].text.indexOf(U.named) < 0;
+  return hasName(van[0].text, r.g.s.name) === true;
+}).length;
+check('The name she types appears only after the deduction, and the van\'s paperwork uses it in Found and no name otherwise', nameBad === 0, nameBad + ' runs');
+
+/* the planks and the turtle note */
+var plankBad = endRuns.filter(function (r) {
+  var t = r.g.transcript(), e = r.g.s.mon.ending, down = /DO NOT REMOVE comes away/.test(t), inch = /back out one screw/.test(t);
+  return down !== (e === 'found' || e === 'wren') || inch !== (e === 'almost');
+}).length;
+check('The planks come down only in Found and Wren goes, and loosen an inch only in Almost', plankBad === 0, plankBad + ' runs');
+var turtle = endRuns.filter(function (r) { return /THERE IS A TURTLE IN THE POND\. BE GENTLE WITH IT\./.test(r.g.transcript()); }).length;
+check('The turtle note appears in every ending', turtle === endRuns.length, turtle + ' of ' + endRuns.length);
+var noTwist = endRuns.filter(function (r) { return /(it was you|you were the monster|it was her all along)/i.test(r.g.transcript()); }).length;
+check('The thing behind the glass is never her, and nothing arrives as a twist', noTwist === 0 && /heron/.test(MOr.ROOMS.yard.hard.text));
+
+var monW = function (g) { var i = g.log.findIndex(function (e) { return e.type === 'time' && /^MONDAY · 04:40/.test(e.text); });
+  var part = g.log.slice(i), n = part.filter(PROSE).reduce(function (a, e) { return a + e.text.split(/\s+/).length; }, 0), c = part.filter(function (e) { return e.type === 'cmd'; }).length;
+  return { words: n, choices: c, minutes: Math.round(n / 150 + c * 8 / 60) }; };
+var mw = monW(endGames.found);
+check('A careful Monday runs 25 to 35 minutes by word count', mw.minutes >= 25 && mw.minutes <= 35, mw.words + ' words over ' + mw.choices + ' choices, about ' + mw.minutes + ' minutes');
+console.log('INFO endings across random runs: ' + JSON.stringify(endTally) + ' · answers ' + JSON.stringify(whoTally));
 
 /* ---------- Play length (report only) ---------- */
 var words = runs.map(function (r) { return r.g.log.filter(PROSE).reduce(function (n, e) { return n + e.text.split(/\s+/).length; }, 0); }).sort(function (a, b) { return a - b; });

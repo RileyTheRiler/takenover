@@ -7,9 +7,10 @@ var DEBUG = /debug/.test(location.search);
 var $ = function (id) { return document.getElementById(id); };
 var G, lastOut = [];
 
-var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1, other: 1, mine: 1 };
+var SHOW = { p: 1, hh: 1, wren: 1, speech: 1, sys: 1, thought: 1, frag: 1, card: 1, echo: 1, say: 1, other: 1, mine: 1, pin: 1 };
 var ORDER = ['thought', 'sort', 'say', 'here', 'act', 'walk', 'go'];
 var GLABEL = { here: 'Here', walk: 'Walk', thought: 'A thought comes back', sort: 'What to do with it' };
+var DAYLABEL = { friday: 'EVENING', saturday: 'DAYLIGHT', sunday: 'DAYLIGHT', monday: 'BEFORE DAWN' };
 
 function store(cmds) { try { localStorage.setItem(KEY, JSON.stringify(cmds)); } catch (e) { /* storage may be unavailable */ } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -57,7 +58,7 @@ function render(focus) {
   if (v.hours !== null || v.cards.length || v.boxes.used) {
     st.hidden = false;
     if (v.hours !== null) {
-      var h = document.createElement('span'); h.textContent = v.day === 'friday' ? 'EVENING' : 'DAYLIGHT';
+      var h = document.createElement('span'); h.textContent = DAYLABEL[v.day] || 'DAYLIGHT';
       var pips = document.createElement('span'); pips.className = 'pips';
       pips.setAttribute('role', 'img'); pips.setAttribute('aria-label', v.hours + ' of ' + v.hoursMax + ' hours left');
       for (var i = 0; i < v.hoursMax; i++) { var p = document.createElement('span'); p.className = 'pip' + (i < v.hours ? ' on' : ''); pips.appendChild(p); }
@@ -80,17 +81,21 @@ function render(focus) {
   $('holding').textContent = v.holding ? 'IN YOUR HANDS · ' + v.holding.toUpperCase() : '';
 
   var form = $('nameform'); form.hidden = !v.awaitName;
+  $('namelabel').textContent = v.phase === 'name2' ? 'PLAYER 1 · ENTER NAME' : 'PLAYER 1 · DETECTIVE NAME';
+  $('namego').textContent = v.phase === 'name2' ? 'Write it in the box' : 'Start the cartridge';
 
   var box = $('choices'); box.replaceChildren();
   var groups = {};
   G.choices().forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
   ORDER.forEach(function (gname) {
     if (!groups[gname]) return;
-    var wrap = document.createElement('div'); wrap.className = 'group';
-    if (GLABEL[gname]) { var l = document.createElement('div'); l.className = 'glabel'; l.textContent = GLABEL[gname]; wrap.appendChild(l); }
+    var pins = v.phase === 'board' && gname === 'say';
+    var wrap = document.createElement('div'); wrap.className = 'group' + (pins ? ' pins' : '');
+    if (pins) { var pl = document.createElement('div'); pl.className = 'glabel'; pl.textContent = 'Your cards'; wrap.appendChild(pl); }
+    else if (GLABEL[gname]) { var l = document.createElement('div'); l.className = 'glabel'; l.textContent = GLABEL[gname]; wrap.appendChild(l); }
     groups[gname].forEach(function (c) {
       var btn = document.createElement('button'); btn.type = 'button';
-      btn.className = gname === 'walk' ? 'walk' : (gname === 'say' && v.scene !== 'kitchenNight' ? 'say' : '');
+      btn.className = gname === 'walk' ? 'walk' : (pins && c.id !== 'pinnone' ? 'pin' : (gname === 'say' && v.scene !== 'kitchenNight' ? 'say' : ''));
       btn.textContent = c.label;
       if (c.cost) { var s = document.createElement('span'); s.className = 'cost'; s.textContent = c.cost === 1 ? '1 HOUR' : c.cost + ' HOURS'; btn.appendChild(s); }
       if (c.note) { var s2 = document.createElement('span'); s2.className = 'cost'; s2.textContent = c.note.toUpperCase(); btn.appendChild(s2); }
@@ -115,7 +120,13 @@ function render(focus) {
     var ul = $('cards'); ul.replaceChildren();
     v.cards.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
     var qs = $('questions'); qs.replaceChildren();
-    v.questions.forEach(function (q) { var d = document.createElement('p'); d.className = 'q'; d.textContent = 'OPEN QUESTION · ' + q; qs.appendChild(d); });
+    var PINQ = { 'When did the missing girl disappear?': 'when', 'Who locked the doors?': 'locked', 'Who is Wren?': 'wren' };
+    v.questions.forEach(function (q) {
+      var d = document.createElement('p'); d.className = 'q';
+      var pinned = v.mon && PINQ[q] && v.mon.pins[PINQ[q]];
+      d.textContent = (pinned ? 'PINNED · ' + q + ' · ' + pinned : 'OPEN QUESTION · ' + q);
+      qs.appendChild(d);
+    });
   } else board.hidden = true;
 
   $('debug').textContent = DEBUG ? 'pressure ' + JSON.stringify(v.debug.p) + ' · wren ' + JSON.stringify(v.debug.w) + ' · cmds ' + G.cmds.length : '';
@@ -138,7 +149,7 @@ $('restart').onclick = function () {
   armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
 };
 $('copy').onclick = function () {
-  var text = 'PLAYER TWO · WEEKEND v0.4 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  var text = 'PLAYER TWO · WEEKEND v0.5 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
   function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('copied').textContent = 'Transcript copied.'; }, fallback);

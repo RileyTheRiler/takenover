@@ -10,17 +10,17 @@ module.exports = function (Game, X) {
   var LOCKABLE = X.SAT_ORDER; // her own room and the attic never lock
 
   P.heavyNow = function () { return this.s.day === 'sunday' && this.s.sun.heavy === true; };
-  P.canAnswer = function (th) { return this.s.day === 'sunday' && !!SU.ANSWERS[th]; };
+  P.canAnswer = function (th) { return (this.s.day === 'sunday' || this.s.day === 'monday') && !!X.ANS[th]; };
   P.loudHere = function () { return this.s.p[this.s.loc] >= X.VOICE_AT; };
   /* The closer look an object offers right now, if any. Fear doesn't wonder: a loud room hides it. */
   P.lookFor = function (k) {
     var s = this.s;
-    if (s.day !== 'sunday' || !k || this.loudHere() || s.sun.looked[k]) return null;
+    if ((s.day !== 'sunday' && s.day !== 'monday') || !k || this.loudHere() || s.sun.looked[k]) return null;
     return (O[k] && O[k].look) || SU.LOOKS[k] || null;
   };
   P.lookCloser = function (k) {
     var s = this.s, lk = k ? this.lookFor(k) : R[s.loc].look;
-    s.sun.looked[k || s.loc] = true; s.curious++;
+    s.sun.looked[k || s.loc] = true; if (s.day === 'monday' && !k) s.mon.looked[s.loc] = true; s.curious++;
     this.say('p', lk.text);
     this.card(lk.card);
   };
@@ -91,7 +91,7 @@ module.exports = function (Game, X) {
       act.fragments.forEach(function (f) { self.fragment(f); });
       this.press(r, PRESS.hard); this.wfx(WREN.FX.hard);
       this.wrenRemarks(r);
-      return this.sunAfter();
+      return this.dayAfter();
     }
     /* the vanity */
     this.say('p', act.text);
@@ -104,7 +104,7 @@ module.exports = function (Game, X) {
     s.sun.vanity = arg;
     this.say('p', v.text); this.wfx(v.fx);
     s.phase = 'house';
-    this.sunAfter();
+    this.dayAfter();
   };
   P.answerNote2 = function () {
     var s = this.s, r2 = s.lock2, N = SS.note2;
@@ -150,7 +150,7 @@ module.exports = function (Game, X) {
     this.card(Q.card);
     s.phase = 'house';
     this.spend(); this.engage(s.loc); this.press(s.loc, PRESS.stay);
-    this.sunAfter();
+    this.dayAfter();
   };
 
   /* ---------- the day's clock ---------- */
@@ -283,7 +283,7 @@ module.exports = function (Game, X) {
     this.say('sys', L.left + this.boxLine());
     this.say('p', L.beep);
     this.say('hh', L.end);
-    s.ended = true;
+    s.phase = 'sunEnd';
   };
 
   /* ---------- choices, routing, and the view for Sunday's phases ---------- */
