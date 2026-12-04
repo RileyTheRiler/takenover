@@ -149,7 +149,7 @@ $('restart').onclick = function () {
   armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
 };
 $('copy').onclick = function () {
-  var text = 'PLAYER TWO · WEEKEND v0.5 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  var text = 'PLAYER TWO · WEEKEND v0.6 · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
   function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('copied').textContent = 'Transcript copied.'; }, fallback);

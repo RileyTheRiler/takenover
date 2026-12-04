@@ -418,6 +418,76 @@ var plankBad = endRuns.filter(function (r) {
 check('The planks come down only in Found and Wren goes, and loosen an inch only in Almost', plankBad === 0, plankBad + ' runs');
 var turtle = endRuns.filter(function (r) { return /THERE IS A TURTLE IN THE POND\. BE GENTLE WITH IT\./.test(r.g.transcript()); }).length;
 check('The turtle note appears in every ending', turtle === endRuns.length, turtle + ' of ' + endRuns.length);
+/* ---------- Continuity: later scenes reflect earlier choices ---------- */
+var MEnd = MOs.endings, AL = MEnd.almost;
+function swapCmd(cmds, from, to) { // replace one recorded command; JSON compare so ['name', x] pairs match too
+  var i = cmds.findIndex(function (c) { return JSON.stringify(c) === JSON.stringify(from); });
+  if (i < 0) throw new Error('no command ' + JSON.stringify(from));
+  var out = cmds.slice(); out[i] = to; return out;
+}
+function has(g, raw) { return g.transcript().indexOf(g.fmt(raw, { boxes: g.boxesText() })) >= 0; }
+var alNamedCmds = savedE.almost.cmds, alNamedName = alNamedCmds.filter(function (c) { return Array.isArray(c) && c[0] === 'name'; }).pop();
+var alNamed = Game.replay(alNamedCmds), alBlank = Game.replay(swapCmd(alNamedCmds, alNamedName, 'skipname'));
+var alParts = function (k) {
+  var p = [AL.poster[k], AL.card[k], AL.wren[k].near, AL.wren[k].far];
+  AL.beats.forEach(function (b) { ['text', 'van', 'train', 'end'].forEach(function (f) { if (b[f]) p.push(b[f][k]); }); });
+  return p;
+};
+var alNear = alNamed.s.w.distance <= 4 ? 'near' : 'far';
+function alCheck(g, k, other) {
+  var mine = [AL.poster[k], 'NEW CARD · ' + AL.card[k], AL.wren[k][g.s.w.distance <= 4 ? 'near' : 'far']];
+  AL.beats.forEach(function (b) { ['text', 'van', 'train', 'end'].forEach(function (f) { if (b[f]) mine.push(b[f][k]); }); });
+  var theirs = alParts(other).filter(function (t) { return alParts(k).indexOf(t) < 0; });
+  return mine.every(function (t) { return has(g, t); }) && !theirs.some(function (t) { return has(g, t); });
+}
+check('Almost splits on the name box: every beat after the shed differs between a typed name and an empty box',
+  alNamed.s.mon.ending === 'almost' && alBlank.s.mon.ending === 'almost' && !!alNamed.s.mon.named && !alBlank.s.mon.named &&
+  alCheck(alNamed, 'named', 'blank') && alCheck(alBlank, 'blank', 'named') &&
+  alParts('named').every(function (t, i) { return t !== alParts('blank')[i]; }), 'distance ' + alNear);
+var blankSign = alBlank.log.filter(function (e) { return /You sign it with one letter, /.test(e.text); });
+check('Almost with the box empty signs the turtle note with the first letter of the name she gave the girl at fourteen',
+  blankSign.length === 1 && blankSign[0].text.indexOf('one letter, ' + alBlank.s.name.charAt(0).toUpperCase() + ',') >= 0 &&
+  alBlank.s.name === alNamedCmds.filter(function (c) { return Array.isArray(c) && c[0] === 'name'; })[0][1]);
+var alNamedSign = alNamed.log.filter(function (e) { return /You sign it with one letter, /.test(e.text); });
+check('Almost with a typed name signs with that name\'s first letter, and its van form stays empty',
+  alNamedSign.length === 1 && alNamedSign[0].text.indexOf('one letter, ' + alNamed.s.mon.named.charAt(0).toUpperCase() + '.') >= 0);
+
+/* doors the endings walk through are open when they do */
+var doorBad = endRuns.filter(function (r) {
+  var s = r.g.s, e = s.mon.ending;
+  if (e === 'found' && s.locks.length) return true;
+  if ((e === 'almost' || e === 'wren') && s.locks.indexOf('front') >= 0) return true;
+  return s.locks.indexOf('laundry') >= 0;
+}).length;
+var doorSeen = runs.filter(function (r) { var t = r.g.transcript(); return t.indexOf(MEnd.found.beats[0].openAll) >= 0 || t.indexOf(MEnd.wren.beats[0].doors) >= 0 ||
+  t.indexOf(AL.beats[0].doors.named) >= 0 || t.indexOf(AL.beats[0].doors.blank) >= 0; }).length;
+check('No ending walks through a door that is still locked: Found opens every door, Almost and Wren goes open the front room, and the turtle note opens the laundry room', doorBad === 0 && doorSeen > 0, doorBad + ' runs walk through a lock · ' + doorSeen + ' runs open one on the way');
+
+/* the plank she levered on Friday or Saturday */
+var plankCb = endRuns.filter(function (r) {
+  var s = r.g.s, e = s.mon.ending, t = r.g.transcript(), b = e === 'found' ? MEnd.found.beats[1] : e === 'almost' ? AL.beats[0] : e === 'wren' ? MEnd.wren.beats[0] : null;
+  if (!b) return false;
+  return (t.indexOf(b.plank) >= 0) !== !!s.held.front;
+}).length;
+check('The plank she levered an inch earlier in the weekend is remembered in Found, Almost, and Wren goes', plankCb === 0, plankCb + ' runs disagree');
+
+/* her mother's keys */
+var WV = MEnd.wren.beats[3];
+var keysBad = endRuns.filter(function (r) {
+  if (r.g.s.mon.ending !== 'wren') return false;
+  var t = r.g.transcript(); return r.g.s.held.laundry ? t.indexOf(WV.van) < 0 : t.indexOf(WV.vanNoKeys) < 0;
+}).length;
+check('Wren goes hands over her mother\'s keys only if she took them down; otherwise she points to the nail', keysBad === 0, keysBad + ' runs disagree');
+
+/* the vanity */
+var fTry = endGames.found, fBack = Game.replay(swapCmd(savedE.found.cmds, 'van:try', 'van:back'));
+var aTry = alNamed, aBack = Game.replay(swapCmd(alNamedCmds, 'van:try', 'van:back'));
+var FV = MEnd.found.beats[0].vanity, AV = AL.beats[2].vanity;
+var noVan = endRuns.filter(function (r) { var t = r.g.transcript(); return !r.g.s.sun.vanity && [FV.try, FV.back, AV.try, AV.back].some(function (x) { return t.indexOf(x) >= 0; }); }).length;
+check('The lipstick she tried or put back on Sunday comes with her in Found and Almost, and never shows up if she never opened the drawer',
+  fTry.s.sun.vanity === 'try' && has(fTry, FV.try) && !has(fTry, FV.back) && fBack.s.mon.ending === 'found' && has(fBack, FV.back) && !has(fBack, FV.try) &&
+  has(aTry, AV.try) && !has(aTry, AV.back) && aBack.s.mon.ending === 'almost' && has(aBack, AV.back) && !has(aBack, AV.try) && noVan === 0, noVan + ' runs without the vanity mention it');
+
 var noTwist = endRuns.filter(function (r) { return /(it was you|you were the monster|it was her all along)/i.test(r.g.transcript()); }).length;
 check('The thing behind the glass is never her, and nothing arrives as a twist', noTwist === 0 && /heron/.test(MOr.ROOMS.yard.hard.text));
 

@@ -144,9 +144,14 @@ module.exports = {
           text: 'You walk back across the yard together, in through the back door, and up the hall toward the front.',
           sister: 'You pass the sister\'s door, open now, the bed made.',
           brother: 'You pass your brother\'s door, open now, the trophies boxed.',
-          mirror: 'In the hall mirror there are two of you, side by side, the way there have been all weekend. Then you look again, and there is one, and you are not alone in it. You can\'t tell where she went, and it doesn\'t worry you.' },
+          mirror: 'In the hall mirror there are two of you, side by side, the way there have been all weekend. Then you look again, and there is one, and you are not alone in it. You can\'t tell where she went, and it doesn\'t worry you.',
+          openAll: 'Every door you pass stands open now, the ones that locked in her hand and the ones that locked in yours. The notes lie face down on the floor where they fell, and you step over them.',
+          vanity: {
+            try: 'You took the plum lipstick from the vanity last night. It rides in your coat pocket now, and you can feel the weight of it, which is almost nothing.',
+            back: 'You go upstairs to the vanity, open the drawer, and take the lipstick from the back of it, where you rolled it last night. It goes in your coat pocket. It weighs almost nothing.' } },
         { label: 'Take the planks down',
-          text: 'You find the screwdriver in the kitchen drawer with the takeout menus. The screws come out of the frame one by one, rusted, squealing. DO NOT REMOVE comes away with the middle plank, and you lay it on the stack with the others. Behind them is the broken glass. Behind that is the street, and the morning, and a neighbor walking a dog who doesn\'t look up.' },
+          text: 'You find the screwdriver in the kitchen drawer with the takeout menus. The screws come out of the frame one by one, rusted, squealing. DO NOT REMOVE comes away with the middle plank, and you lay it on the stack with the others. Behind them is the broken glass. Behind that is the street, and the morning, and a neighbor walking a dog who doesn\'t look up.',
+          plank: 'The bottom plank still stands an inch off the frame, where you levered it the first time. It comes away first, as if it had been waiting.' },
         { label: 'Leave a note for whoever comes next',
           text: 'Before you go, you write one more note and tape it inside the laundry room door, in your own hand, slanted, looking like nobody\'s but yours: THERE IS A TURTLE IN THE POND. BE GENTLE WITH IT. You sign it {name}.' },
         { label: 'Walk out the front door',
@@ -162,21 +167,45 @@ module.exports = {
       say: 'You say it: "Me." It comes out small, and the shed takes it.',
       named: 'You try the name after it, "{name}," and it is true, and you can\'t keep hold of it yet. It slides away the way a dream does when you sit up.',
       unnamed: 'You reach for a name to put after it, and the box on the screen stays empty.',
-      poster: 'On the screen, the poster on the bridge rail fills in partway: the outline of a face, the shape of the hair, and then it stops, half drawn, and waits.',
+      /* Almost splits on the name box: "named" when she typed a name and some question went without a card,
+         "blank" when she left the box empty. Every beat after the shed reads one or the other. */
+      poster: {
+        named: 'On the screen, the poster on the bridge rail fills in partway: the outline of a face, the shape of the hair, the eyes. The caption line under it prints {NAME} in grey letters and holds them there, unsaved.',
+        blank: 'On the screen, the poster on the bridge rail fills in partway: the outline of a face, the shape of the hair, and then it stops, half drawn, and waits. The caption line under it stays empty.' },
       closed: 'CASE OPEN · THE MISSING GIRL · ALMOST',
-      card: 'The Missing Girl · almost',
-      near: '"That\'s a start," Wren says. She doesn\'t let go of the jar.',
-      far: '"Okay," Wren says. "Okay. That\'s more than last time."',
+      card: { named: 'The Missing Girl · almost · {NAME}, unsaved', blank: 'The Missing Girl · almost · no name yet' },
+      wren: {
+        named: { near: '"You said it," Wren says. "I heard you. You can say it again later." She doesn\'t let go of the jar.',
+          far: '"Okay," Wren says. "You know it now. That\'s more than last time."' },
+        blank: { near: '"That\'s a start," Wren says. She doesn\'t let go of the jar.',
+          far: '"Okay," Wren says. "Okay. That\'s more than last time."' } },
       beats: [
         { label: 'Loosen one plank on your way through',
-          text: 'On your way through the front room you take the screwdriver to the middle plank and back out one screw. The plank comes away an inch at the top. A line of morning lies across the floor. You leave it like that.' },
+          text: {
+            named: 'On your way through the front room you take the screwdriver to the middle plank, the one that says DO NOT REMOVE, and back out one screw. The plank comes away an inch at the top. A line of morning lies across the floor and reaches the bottom stair. You leave it like that, for now.',
+            blank: 'On your way through the front room you take the screwdriver to the middle plank and back out one screw. The plank comes away an inch at the top. A line of morning lies across the floor. You leave it like that.' },
+          doors: {
+            named: 'The front room door is still locked. You say the name to it under your breath, and the handle turns.',
+            blank: 'The front room door is still locked. You try the handle anyway, and this morning it turns.' },
+          plank: 'Below it, the bottom plank still stands off the frame where you levered it the first time. Two lines of morning lie across the floor now.' },
         { label: 'Leave a note for whoever comes next',
-          text: 'You write one more note and tape it inside the laundry room door, in your own hand: THERE IS A TURTLE IN THE POND. BE GENTLE WITH IT. You sign it with one letter, {initial}.' },
+          text: {
+            named: 'You write one more note and tape it inside the laundry room door, in your own hand: THERE IS A TURTLE IN THE POND. BE GENTLE WITH IT. You sign it with one letter, {initial}. The rest of the name fits behind it, and you let it wait there.',
+            blank: 'You write one more note and tape it inside the laundry room door, in your own hand: THERE IS A TURTLE IN THE POND. BE GENTLE WITH IT. You sign it with one letter, {initial}, from the name you gave her at fourteen. For now it will do.' } },
         { label: 'Go out the back door',
-          text: 'At nine you go out the back door, the way you came in, with {boxes}. Wren walks beside you to the curb, half there in the grey light, and nobody else sees her.',
-          van: '"Just the one load?" the driver asks. You nod. The driver doesn\'t ask whose name goes on the form, and you don\'t offer one.',
-          train: 'On the train the handheld rides in your bag. Through the canvas you can see the little green light, still on.',
-          end: 'CONTINUE? FILE 1 · 99% · STILL LIT' }
+          text: {
+            named: 'At nine you go out the back door, the way you came in, with {boxes}. Wren walks beside you to the curb, half there in the grey light. She tries the name out loud once, to hear how it sounds outdoors, and nobody else hears her.',
+            blank: 'At nine you go out the back door, the way you came in, with {boxes}. Wren walks beside you to the curb, half there in the grey light, and nobody else sees her.' },
+          van: {
+            named: '"Just the one load?" the driver asks. You nod. The form has a line for a name. You hold the pen over it until the driver looks up at the sky, and then you hand the clipboard back with the line still empty. Soon.',
+            blank: '"Just the one load?" the driver asks. You nod. The driver doesn\'t ask whose name goes on the form, and you don\'t offer one.' },
+          train: {
+            named: 'On the train the handheld rides in your bag. Through the canvas you can see the little green light, still on. Under the noise of the rails you say the name once, to the window, and this time it stays a little longer.',
+            blank: 'On the train the handheld rides in your bag. Through the canvas you can see the little green light, still on. On the first page the name box waits, still empty, still yours to fill.' },
+          vanity: {
+            try: 'In your coat pocket the plum lipstick from the vanity sits next to your train ticket. You took it last night. You haven\'t decided anything about it yet, and you don\'t have to today.',
+            back: 'You think of the lipstick at the back of the vanity drawer, where you rolled it. The van has it now.' },
+          end: { named: 'CONTINUE? FILE 1 · 99% · {NAME}', blank: 'CONTINUE? FILE 1 · 99% · STILL LIT' } }
       ]
     },
     wren: {
@@ -187,7 +216,9 @@ module.exports = {
       wrenSays: 'Wren looks at the screen for a long time. Then she looks at you. "Oh," she says. "Oh. Okay." She stands up. She looks lighter, as if she just put down a box she had carried for years.',
       beats: [
         { label: 'Take the planks down for her',
-          text: 'You take the planks down for her, one screw at a time. DO NOT REMOVE comes away with the middle one. Wren waits in the hall with her bag, the one she has been packing all weekend, and when the last plank comes off she steps over the broken glass and out onto the front step.' },
+          text: 'You take the planks down for her, one screw at a time. DO NOT REMOVE comes away with the middle one. Wren waits in the hall with her bag, the one she has been packing all weekend, and when the last plank comes off she steps over the broken glass and out onto the front step.',
+          doors: 'The front room door is still locked. Wren puts her hand flat on it, and it opens for her. The note on it slides to the floor.',
+          plank: 'The bottom plank, the one you levered an inch the first time, comes away first.' },
         { label: 'Watch her go',
           text: '"You could come," she says from the step. You can\'t, yet, and she can see it. "I\'ll be out here," she says. "Out here is big."',
           hug: 'She comes back up the step and holds on to you, hard, for as long as it takes. Then she lets go.',
@@ -197,6 +228,7 @@ module.exports = {
         { label: 'Go out the back door',
           text: 'At nine the van comes. You go out the back door, the way you came in, with {boxes}.',
           van: '"Morning," the driver says. "All of it going?" You hand over the keys and sign for the house the way you always sign, a scrawl nobody could read.',
+          vanNoKeys: '"Morning," the driver says. "All of it going?" You point to the keys on their nail over the boiler, where your mother left them, and sign for the house the way you always sign, a scrawl nobody could read.',
           train: 'On the train the second handheld is gone from your bag. Yours shows the save file, FILE 1. Under it, where PLAYER 2 used to be, the slot reads FOUND.',
           end: 'CONTINUE? FILE 1 · PLAYER 2 FOUND' }
       ]
@@ -221,6 +253,9 @@ module.exports = {
       ]
     }
   },
+
+  /* An ending that passes a door still locked opens it on the way. */
+  laundryOpen: 'The laundry room door is still locked. You try the handle on your way to the back door, and this morning it turns.',
 
   boxes: { none: 'nothing but the handhelds' }
 };
