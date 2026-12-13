@@ -257,7 +257,8 @@ module.exports = function (Game, X) {
   P.finalAnswer = function (arg) {
     var s = this.s, U = s.mon, E = MS.endings, end;
     U.answer = arg;
-    if (arg === 'me') end = this.evidenced() && U.named ? 'found' : 'almost';
+    if (arg === 'girl') this.say('say', E.girl);
+    if (arg === 'me' || arg === 'girl') end = this.evidenced() && U.named ? 'found' : 'almost';
     else if (arg === 'wren') end = 'wren';
     else end = 'unsolved';
     U.ending = end; U.beat = 0;

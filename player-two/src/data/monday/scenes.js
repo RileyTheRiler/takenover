@@ -76,7 +76,7 @@ module.exports = {
     light: { label: 'Light the jar lantern', card: 'Jar lantern · it still catches',
       text: 'There is a box of matches beside the jar, soft with damp. The third one catches. The tea light takes it, and the jar throws a ring of gold across the drawings, and for a moment the shed looks the way it did when this was the only light you were allowed.' },
     drawings: { label: 'Look at the drawings', card: 'Drawings · her face, never scratched out',
-      text: 'You look at the drawings one by one. The detective is everywhere: on the bridge, at the lighthouse, kneeling at a hedge. In the early ones she is a stick figure with a triangle skirt. In the later ones she has a face, the same face every time, drawn with care and never scratched out. In some of them, a second girl stands a little behind her.' },
+      text: 'You look at the drawings one by one. The detective is everywhere: on the bridge, at the lighthouse, kneeling at a hedge. In the early ones she is a stick figure with a triangle skirt. In the later ones she has a face, the same face every time, drawn with care and never scratched out. A boy in a cap turns up in a few of the early ones, small and stiff, copied from the booklet, and then never again. In some of them, a second girl stands a little behind her.' },
     look: { label: 'Look closer at the second girl', card: 'Q · Who was standing behind her?',
       text: 'The second girl holds a second lantern, unlit. She is always a step behind and a little to the side, where a partner stands. Under one drawing, in pencil, someone has written PLAYER 2 and underlined it twice.' },
     tape: { label: 'Peel back the tape', card: 'The shed door · {NAME}, in your hand',
@@ -112,7 +112,7 @@ module.exports = {
       when: ['The storm night', 'The night of the split', 'Q · When did I learn that face', 'Uniform photo', 'Name tag', 'Notebook', 'Q · Did I climb up after them'],
       locked: ['Second note · a smaller hand', 'Third note · your hand', 'The second note · answered', 'Garden key · the ', 'Q · Who put them in the chest'],
       wren: ['Two handhelds', 'Photographs', 'School papers', 'The call · static where Wren', 'The neighbor', 'Swapped Coats · who are you', 'Q · Whose game',
-        'Q · Who was I playing for', 'Q · Who was standing behind her', 'Drawings']
+        'Q · Who was I playing for', 'Q · Who was standing behind her', 'Drawings', 'The night of the split · both handhelds']
     },
     name: {
       ask: 'WHAT IS THE MISSING GIRL\'S NAME?',
@@ -125,12 +125,14 @@ module.exports = {
     },
     last: {
       ask: 'WHO IS THE MISSING GIRL?',
-      choices: { town: 'A girl from the town', wren: 'Wren', detective: 'The detective', me: 'Me' }
+      choices: { town: 'A girl from the town', wren: 'Wren', detective: 'The boy detective', girl: 'The girl with the lantern', me: 'Me' }
     }
   },
 
   /* The four endings. Each runs in beats; every beat after the first is one press. Every ending closes on CONTINUE? */
   endings: {
+    /* Naming the girl with the lantern is the same answer as "me": it leads into it. */
+    girl: 'You say: "The girl with the lantern." On the screen she lifts it and looks out at you through the glass, and you hear what you just said. So you say the rest.',
     found: {
       heading: 'Found',
       say: 'You say it out loud, to the shed, to the jar light, to Wren: "Me." Then the name, out loud, for the first time in this house: "{name}."',
@@ -236,7 +238,7 @@ module.exports = {
     unsolved: {
       heading: 'Unsolved',
       town: 'You say: "A girl from the town." The screen thinks about it. The poster on the bridge rail stays the way it was, scratched, and a line of text comes up: THE CASE REMAINS OPEN.',
-      detective: 'You say: "The detective." On the screen the little detective lifts her lantern and looks out at you through the glass, and waits. Then a line of text comes up: THE CASE REMAINS OPEN.',
+      detective: 'You say: "The boy detective." On the screen the boy in the cap opens his notebook to a fresh page, ready for the next case, the way he always was. Then a line of text comes up: THE CASE REMAINS OPEN.',
       card: 'The Missing Girl · still open',
       wrenSays: '"Okay," Wren says quietly. She doesn\'t argue. She takes her handheld back and switches it off.',
       beats: [

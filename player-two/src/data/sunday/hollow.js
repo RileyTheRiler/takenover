@@ -13,7 +13,8 @@ module.exports = {
     lines: [
       ['p', 'The schoolyard at the top of the town, after the last bell. Two girls stand by the gate in coats that don\'t fit them: Hadley in a red coat with the sleeves past her fingers, Soraya in a green one that won\'t button. Their teacher reads the name tag inside each collar and calls each girl by it. Neither girl answers.'],
       ['hh', 'TEACHER: PUT YOUR OWN COATS ON, GIRLS. IT\'S GETTING DARK.'],
-      ['p', 'They have been standing there since the bell. Down the hill, the lighthouse comes on.']
+      ['p', 'They have been standing there since the bell. Down the hill, the lighthouse comes on.'],
+      ['p', 'By the school door the boy detective waits in his blazer, which fits him perfectly. Nobody asks him whose it is.']
     ],
     cocoon: 'Far off on the lighthouse rail, the cocoon shifts once in the wind.'
   },

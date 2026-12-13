@@ -89,7 +89,7 @@ var LOFT = {
     push: 'You push it down before it can arrive. The rain stays on the roof where it belongs, twenty years away.',
     frag: 'split1' },
   shoebox: { label: 'Open the shoebox',
-    desc: 'The shoebox holds what came in the box with the handhelds: the instruction booklet for Lantern Hollow, two warranty cards nobody filled in, and the twist-tie from the link cable. On the booklet\'s cover the girl detective holds up her lantern. Across the top, in your mother\'s capitals: NOT AT THE TABLE.',
+    desc: 'The shoebox holds what came in the box with the handhelds: the instruction booklet for Lantern Hollow, two warranty cards nobody filled in, and the twist-tie from the link cable. On the booklet\'s cover the boy detective stands in front with his notebook, and a step behind him the girl holds up her lantern. Across the top, in your mother\'s capitals: NOT AT THE TABLE.',
     coming: 'A voice is coming back. You know whose before it gets here.',
     stay: 'You let it come. Her voice at the foot of the ladder: "You\'re too old to be playing pretend." No name in it. She didn\'t need one. It was the last thing she said that night, or the only thing you kept.',
     push: 'You push it down before the words arrive. You keep the shape of her voice and none of what it said.',
@@ -99,14 +99,21 @@ var LOFT = {
     coming: 'A few seconds are coming back. They are yours.',
     stay: 'You let them come. You, fourteen, in the upstairs hall in the dark, carrying something that weighs nothing at all from your room to the room next door. You set it down very carefully, the way you set down anything asleep. You stand in that doorway a moment longer, and then the picture goes, and the hall is only a hall.',
     push: 'You push it down before it can show you anything. The upstairs window stays a window.',
-    frag: 'split3' }
+    frag: 'split3' },
+  cable: { label: 'Lift down the link cable',
+    desc: 'A link cable hangs from a nail in the rafter, coiled in a figure eight, both plugs still bent from being pulled out too fast.',
+    coming: 'Something comes back through your hands before it reaches your head.',
+    stay: 'You let it come. The carpet in your room, cross-legged, both handhelds open, one on each knee. On the left screen the boy closes a case and the chime plays. On the right screen the girl with the lantern waits at the end of the first lane, where she has waited all spring. Your left thumb on one d-pad, your right thumb on the other. Nobody else on the carpet. When the stairs creaked, you closed the right one first.',
+    push: 'You push it down before it reaches your hands. The cable stays a cable, coiled on its nail.',
+    frag: 'split4' }
 };
-var LOFT_ORDER = ['dust', 'shoebox', 'window'];
+var LOFT_ORDER = ['dust', 'shoebox', 'window', 'cable'];
 
 var FRAGMENTS = {
   split1: { card: 'The night of the split · rain, and the ladder', text: 'It stays with you: the rain, the ladder, the long quiet after.' },
   split2: { card: 'The night of the split · too old to be playing pretend', text: 'It stays with you: one sentence, and the click of the light going off below.' },
   split3: { card: 'The night of the split · carrying something light next door', text: 'It stays with you: something carried, set down, left to sleep.' },
+  split4: { card: 'The night of the split · both handhelds, one pair of hands', text: 'It stays with you: two screens, two thumbs, and nobody else on the carpet.' },
   raptor: { card: 'The raptor · a heron, waiting for fish',
     text: 'It comes back whole, for once: you, small, on the den carpet at night, the glass door black, and something in it with claws and teeth, and you unable to look away and unable to tell anyone. You thought it was waiting for you. It was waiting for fish.' },
   balcony: { card: 'The balcony · locked out of both',

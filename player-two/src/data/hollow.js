@@ -7,7 +7,10 @@ module.exports = {
     stamp: 'LANTERN HOLLOW', heading: 'Continue?',
     lines: [
       ['p', 'You plug the cable into both handhelds and switch on the first. The second wakes up by itself, the way it always did.'],
-      ['hh', 'CONTINUE? FILE 1 · {NAME} · 97%']
+      ['hh', 'CONTINUE? FILE 1 · {NAME} · 97%'],
+      ['hh', 'PLAYER 1 · THE BOY DETECTIVE · CASES 01-04 CLOSED · NOTEBOOK 214'],
+      ['hh', 'PLAYER 2 · THE GIRL WITH THE LANTERN · CASE 01 · THE LANE'],
+      ['p', 'You remember the boy. You walked him through every case that spring, quick and correct, the way the booklet showed. The girl you named on the first day never got past the end of the first lane. Tonight the game hands you her lantern.']
     ]
   },
 
@@ -15,6 +18,7 @@ module.exports = {
     stamp: 'CASE FILE 05', heading: 'The bridge',
     lines: [
       ['p', 'Lantern Hollow is quiet. Nobody stands in the bakery door. The harbor cat has left his post on the bollard. Every wall in town carries the same poster, MISSING, and on every one somebody has scratched the girl\'s face down to bare paper.'],
+      ['p', 'Outside the school, the boy detective stands where the save left him, cap straight, notebook shut. He waits for a player. Nobody picks him up.'],
       ['p', 'Your detective stands at the near end of the bridge with her lantern up. The river runs black underneath. On the far bank, a second figure waits.'],
       ['p', 'Text crawls up from the bottom of your screen one letter at a time, the way Player 2\'s messages always did.'],
       ['wren', 'WREN: YOU CAME BACK.']

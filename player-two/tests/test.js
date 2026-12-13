@@ -20,7 +20,7 @@ var deadnames = (process.env.P2_DEADNAME || '').split(',').map(function (x) { re
 var DASH = /[\u2014\u2013]|\s--\s/;
 var TOKEN = /\{[a-zA-Z]+\}|undefined|NaN|\bnull\b|\[object/;
 var MISGENDER = /\b(he|him|his|himself|son|boy|man|sir|mister)\b/i;
-var THIRD_PARTY = /harbor cat/;                 // lines where he/his refers to someone else
+var THIRD_PARTY = /harbor cat|boy detective|a boy in a (school )?cap|the boy in the cap|the boy closes|You remember the boy/i; // lines where he/his refers to someone else (the cat; the boy detective in Lantern Hollow)
 var NOT_BUT = /\bnot\b[^.!?"]*,\s*but\b/i;     // "not X, but Y"
 
 /* ---------- 1. 3,000 random runs ---------- */
@@ -330,15 +330,15 @@ Object.keys(savedE).forEach(function (k) {
   var ge = Game.replay(savedE[k].cmds); endGames[k] = ge;
   check('Ending reachable, and its recorded run replays exactly: ' + k, ge.s.ended && ge.s.mon.ending === k && ge.transcript() === savedE[k].transcript, savedE[k].cmds.length + ' commands');
 });
-check('Random play reaches all four endings and all four answers', ['found', 'almost', 'wren', 'unsolved'].every(function (k) { return endTally[k] > 0; }) &&
-  ['town', 'wren', 'detective', 'me'].every(function (k) { return whoTally[k] > 0; }), JSON.stringify(endTally) + ' · ' + JSON.stringify(whoTally));
+check('Random play reaches all four endings and all five answers', ['found', 'almost', 'wren', 'unsolved'].every(function (k) { return endTally[k] > 0; }) &&
+  ['town', 'wren', 'detective', 'girl', 'me'].every(function (k) { return whoTally[k] > 0; }), JSON.stringify(endTally) + ' · ' + JSON.stringify(whoTally));
 var endRuns = runs.concat(Object.keys(endGames).map(function (k) { return { g: endGames[k] }; }));
 var wrongEnd = endRuns.filter(function (r) {
   var U = r.g.s.mon, ev = !!(U.pins.when && U.pins.locked && U.pins.wren && U.named);
-  var want = U.answer === 'me' ? (ev ? 'found' : 'almost') : (U.answer === 'wren' ? 'wren' : 'unsolved');
+  var want = (U.answer === 'me' || U.answer === 'girl') ? (ev ? 'found' : 'almost') : (U.answer === 'wren' ? 'wren' : 'unsolved');
   return U.ending !== want;
 });
-check('Found only from me with every question backed and a name, Almost from me without, Wren goes from Wren, Unsolved from a town girl or the detective', wrongEnd.length === 0, wrongEnd.length + ' runs disagree');
+check('Found only from me or the girl with the lantern, with every question backed and a name; Almost from those without; Wren goes from Wren; Unsolved from a town girl or the boy detective', wrongEnd.length === 0, wrongEnd.length + ' runs disagree');
 var B = MOs.board, badPin = 0;
 endRuns.forEach(function (r) { var p = r.g.s.mon.pins; ['when', 'locked', 'wren'].forEach(function (k) { if (p[k] && !B.pins[k].some(function (x) { return p[k].indexOf(x) === 0; })) badPin++; }); });
 check('Only a card that truly answers a question stays pinned under it', badPin === 0, badPin + ' bad pins');
@@ -370,10 +370,26 @@ check('No room locks on Monday', monLock === 0, monLock + ' runs');
 
 /* the garage attic */
 var loftBad = endRuns.filter(function (r) {
-  var n = ['split1', 'split2', 'split3'].filter(function (k) { return r.g.s.frags[k]; }).length;
-  return n > 3 || r.g.s.cards.indexOf(MOs.loft.restCard) < 0;
+  var n = ['split1', 'split2', 'split3', 'split4'].filter(function (k) { return r.g.s.frags[k]; }).length;
+  return n > 4 || r.g.s.cards.indexOf(MOs.loft.restCard) < 0;
 }).length;
-check('The garage attic never returns the whole night: at most three pieces, and "I don\'t remember the rest" every time', loftBad === 0, loftBad + ' runs');
+check('The garage attic never returns the whole night: at most four pieces, and "I don\'t remember the rest" every time', loftBad === 0, loftBad + ' runs');
+
+/* the two detectives (Dec 12) */
+var dataAll = lib.dataText ? lib.dataText() : '';
+var friG = lib.script(lib.FIXTURE), friT = friG.transcript();
+check('Friday\'s save shows both detectives: the boy with every early case closed, the girl still on the first lane', /PLAYER 1 · THE BOY DETECTIVE/.test(friT) && /PLAYER 2 · THE GIRL WITH THE LANTERN · CASE 01 · THE LANE/.test(friT));
+var nights = [require('../src/data/hollow.js').bridge.lines, require('../src/data/saturday/hollow.js').keeper.lines, require('../src/data/sunday/hollow.js').coats.lines, require('../src/data/monday/hollow.js').garden.lines];
+check('The boy detective stands idle on every Lantern Hollow night, and never speaks', nights.every(function (ls) { return ls.some(function (l) { return /boy detective/.test(l[1]); }); }) &&
+  !/BOY DETECTIVE:|BOY:/.test(JSON.stringify(nights)));
+var girlRun = lib.script(lib.ENDINGS.found.slice(0, lib.ENDINGS.found.indexOf('who:me')).concat(['who:girl']));
+var girlAlmost = lib.script(lib.ENDINGS.almost.slice(0, lib.ENDINGS.almost.indexOf('who:me')).concat(['who:girl']));
+check('Naming the girl with the lantern leads into "me": Found with the evidence and a name, Almost without', girlRun.s.mon.ending === 'found' && girlAlmost.s.mon.ending === 'almost' &&
+  /The girl with the lantern/.test(girlRun.transcript()) && /"Me\."/.test(girlRun.transcript()));
+var cableRun = lib.script(lib.ENDINGS.almost.slice(0, lib.ENDINGS.almost.indexOf('lplug')).concat(['loft:cable', 'lstay']));
+check('The link cable in the garage attic brings back one pair of hands on both handhelds, as a card that answers Who is Wren?',
+  cableRun.s.frags.split4 && cableRun.s.cards.some(function (c) { return /both handhelds, one pair of hands/.test(c); }) &&
+  MOs.board.pins.wren.some(function (p) { return 'The night of the split · both handhelds, one pair of hands'.indexOf(p) === 0; }));
 
 /* the balcony */
 var balAt = lib.script(lib.ENDINGS.found.slice(0, lib.ENDINGS.found.indexOf('in:sister')));

@@ -11,7 +11,8 @@ module.exports = {
     stamp: 'LANTERN HOLLOW · NIGHT 4', heading: 'The Locked Garden',
     lines: [
       ['p', 'Before dawn in Lantern Hollow. Behind the school, past the harbor road, a garden wall runs higher than the detective can reach, old brick with moss in the joints. Roses look over the top of it. The gate is green iron, and it is locked from the inside.'],
-      ['p', 'Through the bars you can see the gardener: a girl in a big straw hat, kneeling in a bed of something blue, working the soil with her fingers. She doesn\'t look up. A key hangs on a string around her neck.']
+      ['p', 'Through the bars you can see the gardener: a girl in a big straw hat, kneeling in a bed of something blue, working the soil with her fingers. She doesn\'t look up. A key hangs on a string around her neck.'],
+      ['p', 'The boy detective isn\'t in the garden lane. On the town map he is a small figure by the school door, in his cap, facing the sea.']
     ],
     cocoon: 'Over the wall, far off, the lighthouse rail catches the first grey light. The cocoon on it has a split along its back.'
   },
