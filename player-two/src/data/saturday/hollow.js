@@ -13,6 +13,7 @@ module.exports = {
     stamp: 'CASE FILE 06', heading: 'The lighthouse keeper',
     lines: [
       ['p', 'The harbor road at dusk. The lighthouse stands at the end of it, with the keeper\'s cottage leaning on its foot. In the middle of the road a small old woman in a long coat holds up one hand, and every cart in town has stopped for her. She is carrying a turtle across with both arms, slowly.'],
+      ['p', 'At the foot of the harbor road the boy detective stands by a lamppost with his notebook shut. The carts roll around him. He never stopped for anything.'],
       ['p', 'A moth cocoon hangs from the lighthouse rail, papery and still, the way it hangs every night.']
     ]
   },

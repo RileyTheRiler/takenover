@@ -7,7 +7,7 @@ module.exports = {
     stamp: 'SAVE SLOT 01',
     heading: 'Lantern Hollow',
     lines: [
-      ['p', 'A cartridge clicks home. The screen fills with a harbor at dusk, a lighthouse turning, and a girl at the end of a pier holding a lantern up to the dark.'],
+      ['p', 'A cartridge clicks home. The screen fills with a harbor at dusk, a lighthouse turning, and two detectives at the end of a pier. A boy in a school cap stands in front with his notebook open. A step behind him, a girl holds a lantern up to the dark.'],
       ['p', 'Beside you on the carpet, a second handheld chimes. The little green link light comes on between them.'],
       ['hh', 'LANTERN HOLLOW · PRESS START']
     ]
