@@ -269,12 +269,13 @@ module.exports = function (Game, X) {
       this.card(e.card);
       this.say('p', s.w.hurt >= 7 ? e.handSlow : e.hand);
     } else if (end === 'almost') {
+      var v = this.almostKey();
       this.say('say', e.say);
       this.say('p', U.named ? e.named : e.unnamed);
-      this.say('p', e.poster);
+      this.say('p', e.poster[v]);
       this.say('hh', e.closed);
-      this.card(e.card);
-      this.say('speech', s.w.distance <= 4 ? e.near : e.far);
+      this.card(e.card[v]);
+      this.say('speech', s.w.distance <= 4 ? e.wren[v].near : e.wren[v].far);
     } else if (end === 'wren') {
       this.say('say', e.say);
       this.say('hh', e.closed);
@@ -287,16 +288,38 @@ module.exports = function (Game, X) {
     }
     s.phase = 'ending';
   };
+  /* Almost reads the name box: "named" if she typed a name, "blank" if she left it empty. */
+  P.almostKey = function () { return this.s.mon.named ? 'named' : 'blank'; };
+  /* Open a door the ending walks through if it is still locked, and say how. */
+  P.endOpen = function (r, line) {
+    var s = this.s;
+    if (!this.isLocked(r)) return;
+    s.locks = s.locks.filter(function (x) { return x !== r; });
+    s.mon.opened.push(r);
+    this.say('p', line);
+  };
   P.endingBeat = function () {
-    var s = this.s, U = s.mon, e = MS.endings[U.ending], b = e.beats[U.beat], x = { boxes: this.boxesText() };
-    this.say('p', b.text, x);
+    var s = this.s, U = s.mon, e = MS.endings[U.ending], b = e.beats[U.beat], x = { boxes: this.boxesText() }, self = this;
+    var v = U.ending === 'almost' ? this.almostKey() : null;
+    function V(t) { return t && typeof t === 'object' ? t[v] : t; }
+    var text = V(b.text);
+    if (b.doors) this.endOpen('front', V(b.doors));
+    if (/THERE IS A TURTLE IN THE POND/.test(text)) this.endOpen('laundry', MS.laundryOpen);
+    this.say('p', text, x);
+    if (b.openAll && s.locks.length) {
+      s.locks.slice().forEach(function (r) { s.locks = s.locks.filter(function (y) { return y !== r; }); U.opened.push(r); });
+      this.say('p', b.openAll);
+    }
+    if (b.plank && s.held.front) this.say('p', b.plank);
     if (b.mirror) { this.say('p', U.balcony === 'brother' ? b.brother : b.sister); this.say('p', b.mirror); }
+    if (b.vanity && b.mirror && s.sun.vanity) this.say('p', b.vanity[s.sun.vanity]);
     if (b.go) { if (s.w.closeness >= 6) this.say('p', b.hug); this.say('p', b.go); }
-    if (b.van) this.say('p', b.van);
-    if (b.train) this.say('p', b.train);
+    if (b.van) this.say('p', b.vanNoKeys && !s.held.laundry ? b.vanNoKeys : V(b.van));
+    if (b.train) this.say('p', V(b.train));
+    if (b.vanity && !b.mirror && s.sun.vanity) this.say('p', b.vanity[s.sun.vanity]);
     if (b.moth) this.say('p', b.moth);
     U.beat++;
-    if (U.beat >= e.beats.length) { this.say('hh', b.end); s.ended = true; }
+    if (U.beat >= e.beats.length) { this.say('hh', V(b.end)); s.ended = true; }
   };
 
   /* ---------- choices, routing, and the view for Monday's phases ---------- */

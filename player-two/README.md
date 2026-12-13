@@ -6,7 +6,7 @@ A short narrative game. A woman returns to her late mother's house to empty it i
 
 **Play the whole weekend:** https://claude.ai/artifact/1DS5scbGK3cSn5scyGkqor (or open `dist/index.html` in a browser)
 
-Current version: **Weekend v0.5** (Dec 3, 2026): Friday night through the van on Monday at nine, and all four endings. An earlier save carries straight on.
+Current version: **Weekend v0.6** (Dec 3, 2026): Friday night through the van on Monday at nine, and all four endings, with a continuity pass on the endings. An earlier save carries straight on.
 
 ## Docs
 
@@ -78,6 +78,7 @@ Add `?debug` to the page URL to see room pressure and Wren's variables under the
 
 | Version | Date | What changed |
 | --- | --- | --- |
+| v0.6 | Dec 3, 2026 | Continuity pass (iteration 3). Almost now splits on the name box: with a typed name or with the box left empty, every beat after the shed reads differently (the poster, the card, Wren's line, the plank, the turtle note's signature, the walk to the curb, the van, the train, and CONTINUE?). With the box empty she signs with the first letter of the name she gave the girl at fourteen. Fixed endings that walked through rooms still locked (about a third of random runs): Found opens every door, Almost and Wren goes open the front room, and the turtle note opens the laundry room. Earlier choices now come back: the plank she levered an inch, the lipstick she tried or put back (Found and Almost), and in Wren goes her mother's keys only if she took them down. Seven new checks, each shown to fail on v0.5. |
 | v0.5 | Dec 3, 2026 | Monday and all four endings, built from BUILD-PLAN-MONDAY.md with Riley's answers. Sunday's CONTINUE? now goes on into Monday. The house opens two more routes when three locks cut it apart (the window over the sink, the computer room window), and the back staircase can come down in the dining room or the den. 114 checks pass, including every three-lock combination, one recorded run per ending, and the recorded weekends replaying unchanged. |
 | v0.4 | Dec 3, 2026 | Sunday, built from BUILD-PLAN-SUNDAY.md with Riley's answers, plus Saturday's afternoon with Wren. Fixed two v0.3 bugs: a Friday lock on the front room or the kitchen could cut off the rest of the house on Saturday, and the page never showed other people's lines (the neighbor, the call, his note). 92 checks pass, including every lock combination keeping the house connected and a replay of a recorded Friday-to-Monday run. |
 | v0.3 | Dec 3, 2026 | Saturday, built from BUILD-PLAN-SATURDAY.md with Riley's answers. 61 checks pass, including every Saturday room able to lock on Sunday and a replay of a recorded weekend. |
@@ -86,4 +87,4 @@ Add `?debug` to the page URL to see room pressure and Wren's variables under the
 
 ## Status
 
-Weekend v0.5: the whole weekend plays to all four endings. A careful Monday runs about 3,600 words over 51 choices, roughly 31 minutes. Saturday and Sunday still run about 22 minutes each for a careful player; the next pass paces them now that the whole weekend exists. Lines flagged for sensitivity readers: the neighbor's "your mother's boy", her brother's call and note, the two fragments from his room, the vanity, the dream of two doors, and now the night of the split's three pieces, the balcony, and the four endings.
+Weekend v0.6: the whole weekend plays to all four endings, and the endings remember the name box, the plank, the lipstick, and her mother's keys. A careful Monday runs about 3,600 words over 51 choices, roughly 31 minutes. Saturday and Sunday still run about 22 minutes each for a careful player; the next pass paces them now that the whole weekend exists. Lines flagged for sensitivity readers: the neighbor's "your mother's boy", her brother's call and note, the two fragments from his room, the vanity, the dream of two doors, and now the night of the split's three pieces, the balcony, and the four endings.
