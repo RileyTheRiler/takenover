@@ -50,6 +50,17 @@ Current version: **Weekend v0.6** (Dec 3, 2026): Friday night through the van on
 | `tests/test.js`, `tests/lib.js` | Every test from the build plan, plus guards |
 | `tests/fixtures/friday-01.json`, `weekend-01.json`, `weekend-02.json`, `monday-endings.json` | Recorded command lists and their exact transcripts (weekend-02 runs Friday to Monday 04:30; monday-endings holds one full run per ending) |
 
+## Typing experiment (branch `player-two/typing-experiment`)
+
+An experiment, kept apart from the game as designed. `python3 build.py` now writes two files: `dist/index.html` (buttons, unchanged in play) and `dist/typing.html`, where the player types what she does. `src/parser.js` matches the typed words against the choices open at that moment, with synonyms ("grab" for take, "mom" for mother), typo tolerance, and room names on their own ("kitchen"). It runs in the browser with no model and no network, and it only ever picks a choice the buttons would offer, so typed runs make the same command lists, replays, and saves.
+
+- Anything it can't match gets a line in the game's voice ("Your hands don't know how to do that here", or the handheld's "? NOT UNDERSTOOD"), and nothing happens. A clashing verb ("look at the keys" when the only choice takes them down) is refused rather than guessed. Two close matches get "Which one: ...?"
+- When a thought or an object in her hands is waiting, the prompt says so (WHAT DO YOU DO WITH THE THOUGHT?), and a refusal names what's open.
+- At fourteen, for WHAT DO YOU WANT TO BE WHEN YOU GROW UP?, whatever the player types is crossed out and taken as held DELETE. An empty box leaves it blank. A wrong animal gets THE CARTRIDGE ONLY KNOWS: FOX · CAT · TURTLE.
+- LOOK AROUND lists what's here; HINT shows the buttons, numbered; BOARD opens the case board; TIME gives the hours left.
+- The experiment saves in its own slot, and Copy the transcript adds every typed line and what it did, for tuning the matcher.
+- `node tests/parser-test.js` types every choice label in 600 random runs (about 146,000 situations) and checks each lands on itself, plus natural phrasings, refusals, and the questionnaire.
+
 ## Build and test
 
 ```sh
