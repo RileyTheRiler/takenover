@@ -86,6 +86,14 @@ var gk = situation(function (ch) { return ch.some(function (c) { return c.label 
   check('meta ' + t, !!r.meta, JSON.stringify(r));
 });
 
+/* 3b. The final question: the two detectives are never guessed between. */
+var gf = situation(has('who:girl'));
+[['the girl detective', 'who:girl'], ['girl with the lantern', 'who:girl'], ['the boy detective', 'who:detective'], ['boy', 'who:detective'], ['me', 'who:me']].forEach(function (k) {
+  var r = P.match(k[0], gf.choices(), gf.view(), 0); check('final ' + JSON.stringify(k[0]), r.id === k[1], JSON.stringify(r));
+});
+var rdet = P.match('detective', gf.choices(), gf.view(), 0);
+check('final "detective" asks which one', !!rdet.ask && rdet.ask.join('|').indexOf('boy') >= 0 && rdet.ask.join('|').indexOf('lantern') >= 0, JSON.stringify(rdet));
+
 /* 4. The questionnaire at 14: a typed career is deleted, an empty box is left blank, a wrong animal is told the options. */
 var gq = situation(function (ch) { return ch.some(function (c) { return /hold DELETE/.test(c.label); }); });
 var rq = P.match('astronaut', gq.choices(), gq.view(), 0); check('grow up: typed answer is deleted', rq.erase && rq.id === 'q:1', JSON.stringify(rq));

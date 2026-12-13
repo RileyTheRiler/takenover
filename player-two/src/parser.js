@@ -107,6 +107,7 @@ function aliases(c) {
   if (id === 'toss') extra.push('throw away');
   if (id === 'pinnone') extra.push('nothing none skip blank');
   if (id === 'who:me') extra.push('myself i self');
+  if (id === 'who:girl') extra.push('detective her she player two'); // the girl with the lantern is a detective too, so "detective" alone asks which
   if (id === 'later' || id === 'continue' || id === 'beat') extra.push('continue next onward');
   return extra.join(' ');
 }
@@ -213,6 +214,11 @@ function match(text, choices, view, n) {
   var top = ranked[0];
   if (top.p.c.disabled) return { disabled: top.p.c.note ? 'Not yet: ' + top.p.c.note.toLowerCase() + '.' : 'Not yet.' };
   var rival = ranked.filter(function (r) { return !r.p.c.disabled && r.p.c.id !== top.p.c.id && top.s - r.s < TIE; })[0];
+  /* An answer is never guessed: if another answer also covers every word typed, ask which. */
+  if (!rival && top.p.c.group === 'say') {
+    var covers = function (p) { return inp.every(function (x) { return weight(x) < 2 || p.all.some(function (w) { return same(x, w); }); }); };
+    if (covers(top.p)) rival = ps.filter(function (p) { return !p.c.disabled && p.c.group === 'say' && p.c.id !== top.p.c.id && covers(p); }).map(function (p) { return { p: p }; })[0];
+  }
   if (rival) return { ask: [top.p.c.label, rival.p.c.label] };
   return { id: top.p.c.id, label: top.p.c.label };
 }

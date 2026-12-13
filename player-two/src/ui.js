@@ -246,7 +246,7 @@ $('restart').onclick = function () {
   armed = setTimeout(function () { armed = null; b.textContent = 'Start over'; }, 4000);
 };
 $('copy').onclick = function () {
-  var text = 'PLAYER TWO · WEEKEND v0.6' + (TYPING ? ' · TYPING EXPERIMENT' : '') + ' · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
+  var text = 'PLAYER TWO · WEEKEND v0.7' + (TYPING ? ' · TYPING EXPERIMENT' : '') + ' · transcript\nCommands: ' + JSON.stringify(G.cmds) + '\n\n' + G.transcript();
   if (TYPING) text += '\n\n== What you typed, and what it did ==\n' + typedLog.map(function (e) { return e.t + '  ->  ' + e.r; }).join('\n');
   function fallback() { var t = $('copybox'); t.hidden = false; t.value = text; t.focus(); t.select(); $('copied').textContent = 'Select all and copy from the box below.'; }
   try {
