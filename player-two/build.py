@@ -37,7 +37,8 @@ for out, typing in (('index.html', False), ('typing.html', True)):
     b, n = bundle(typing)
     t = (src / 'template.html').read_text()
     if typing:
-        t = t.replace('<title>Player Two · Friday to Monday</title>', '<title>Player Two · Typing experiment</title>')
+        t = t.replace('<title>Player Two · Friday to Monday</title>', '<title>Player Two typing test</title>\n'
+                      '<meta name="claude:search" content="A short narrative game played by typing. You type what she does in a quiet house and on an old handheld, and the game matches it to what is possible. Pixel scenes, a dark page, and a command line, like a classic text adventure.">')
     t = t.replace('/*MODULES*/', b).replace('/*ART*/', (src / 'art.js').read_text()).replace('/*UI*/', (src / 'ui.js').read_text())
     (root / 'dist' / out).write_text(t)
     print('wrote dist/%s,' % out, len(t), 'bytes,', n, 'modules')
