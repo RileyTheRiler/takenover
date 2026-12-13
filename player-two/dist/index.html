@@ -4609,6 +4609,8 @@ function run(id, val, said) {
   return true;
 }
 
+window.P2UI = { run: function (id) { return run(id); }, choices: function () { return G.choices(); } }; // for the 3D view's clicks
+
 function para(e) {
   var d = document.createElement('p');
   d.className = 'e-' + e.type;

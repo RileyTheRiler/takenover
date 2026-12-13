@@ -61,6 +61,10 @@ An experiment, kept apart from the game as designed. `python3 build.py` now writ
 - The experiment saves in its own slot, and Copy the transcript adds every typed line and what it did, for tuning the matcher.
 - `node tests/parser-test.js` types every choice label in 600 random runs (about 146,000 situations) and checks each lands on itself, plus natural phrasings, refusals, and the questionnaire.
 
+## 3D prototype (same branch)
+
+`dist/3d.html` runs the same engine and page as the 2D build, with the five ground-floor rooms drawn as a lamplit 3D dollhouse (front walls cut away, high three-quarter camera) in Common Dream's Lamplight look. `src/art3d.js` answers the same `P2Art.draw(canvas, view)` call as `src/art.js`. Click a glowing object or another room to act, or use the buttons. Each room's lamp dims and cools as its pressure rises and gutters at 7 or more; a locked room goes dark behind a door with its note. Everything outside the ground floor, *Lantern Hollow* included, keeps the 2D pixel art. three.js 0.149.0 (MIT) is vendored in `vendor/` and inlined, so the page needs no network. It uses primitive shapes as stand-ins until ChatGPT's art arrives (Drive: Player Two > art > inbox; brief at https://claude.ai/artifact/Vb1qqUGGfszwRAhrRL7Ru5).
+
 ## Build and test
 
 ```sh
